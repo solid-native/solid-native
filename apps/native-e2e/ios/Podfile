@@ -59,6 +59,23 @@ target 'SolidNativeE2E' do
       :mac_catalyst_enabled => false
     )
 
+    # Align resource bundles with the app's existing React Native minimum.
+    # RN's deployment-target hook updates native targets but skips bundles;
+    # Xcode 27 rejects AsyncStorage's otherwise inherited iOS 13 target.
+    minimum_ios = Gem::Version.new(min_ios_version_supported)
+    installer.target_installation_results.pod_target_installation_results.each_value do |result|
+      result.resource_bundle_targets.each do |target|
+        next unless target.platform_name == :ios
+
+        target.build_configurations.each do |configuration|
+          current = configuration.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+          if current.nil? || Gem::Version.new(current) < minimum_ios
+            configuration.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = minimum_ios.to_s
+          end
+        end
+      end
+    end
+
     # CocoaPods resolves pnpm symlinks to a content-addressed store path. Keep
     # the checked-in application project portable by pointing Xcode back to the
     # package's stable direct dependency symlink after every pod install.

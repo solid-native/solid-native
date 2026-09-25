@@ -27,6 +27,47 @@ const optimizedRunners = [
   "ios-networking-test.sh",
 ];
 
+test(
+  "raises only obsolete iOS resource bundle targets to the RN minimum",
+  {
+    skip: process.platform !== "darwin",
+  },
+  async () => {
+    const podfile = await readFile(new URL("../ios/Podfile", scripts), "utf8");
+    const hook = podfile.slice(
+      podfile.indexOf("    minimum_ios ="),
+      podfile.indexOf("    # CocoaPods resolves pnpm"),
+    );
+    assert.match(hook, /resource_bundle_targets/u);
+    const result = spawnSync("ruby", ["-"], {
+      encoding: "utf8",
+      input: `
+require 'ostruct'
+def min_ios_version_supported; '15.1'; end
+versions = [nil, '13.0', '15.1', '15.10', '17.0']
+configurations = versions.map do |version|
+  OpenStruct.new(build_settings: { 'IPHONEOS_DEPLOYMENT_TARGET' => version })
+end
+mac = OpenStruct.new(build_settings: { 'IPHONEOS_DEPLOYMENT_TARGET' => '13.0' })
+targets = [
+  OpenStruct.new(platform_name: :ios, build_configurations: configurations),
+  OpenStruct.new(platform_name: :osx, build_configurations: [mac])
+]
+installer = OpenStruct.new(target_installation_results: OpenStruct.new(
+  pod_target_installation_results: {
+    'fixture' => OpenStruct.new(resource_bundle_targets: targets)
+  }
+))
+${hook}
+actual = configurations.map { |config| config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] }
+raise actual.inspect unless actual == ['15.1', '15.1', '15.1', '15.10', '17.0']
+raise 'Changed a non-iOS target' unless mac.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] == '13.0'
+`,
+    });
+    assert.equal(result.status, 0, result.stderr);
+  },
+);
+
 async function createPodFixture() {
   const directory = await mkdtemp(join(tmpdir(), "solid-native-pods-ensure-"));
   const repository = join(directory, "repository");
