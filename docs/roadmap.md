@@ -1807,8 +1807,9 @@ sign` validates a strict clean physical receipt before reading a
   generated starter now use a single UIKit scene with scene-bound windows,
   cold/warm URL forwarding, and native runtime cleanup on disconnect. Signed
   iOS 27 execution confirms cold-link startup through Hermes and Fabric mount;
-  the networking gate remains open because the first request to the Mac-local
-  server timed out before reaching it.
+  the networking gate remains open because iOS denied Local Network access to
+  the proof app. The explicit private-IPv4 trial exposes that native permission
+  error, and the runner reports it without including private request content.
   Server functions and Solid
   server-component framing remain intentionally deferred to their evolving
   protocol layers.

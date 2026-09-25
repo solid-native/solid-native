@@ -120,6 +120,9 @@ if [ "$XCODEBUILD_STATUS" -ne 0 ]; then
     --path "$RESULT_BUNDLE_PATH" \
     --output-path "$DIAGNOSTICS_DIRECTORY" >/dev/null 2>&1
   then
+    if grep -R -a -F -q 'Local network prohibited' "$DIAGNOSTICS_DIRECTORY"; then
+      echo "iOS denied Local Network access to the networking proof app. Authorize that app before rerunning; changing the server hostname cannot grant this permission." >&2
+    fi
     ABI_DIAGNOSTICS=$(
       grep -R -a -h -o -E \
         'Native network completion (tuple must contain two or three elements; received [0-9]+|timeout flag has unsupported kind (array|bigint|boolean|function|number|object|string|symbol|undefined))\.' \

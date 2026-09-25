@@ -286,7 +286,11 @@ access only in the disposable proof bundle. The generic Release app, XCTest
 bundle, Hermes bytecode, and composed source map compile and pass the same seam
 policy without signing. The signed physical URLSession run remains the iOS
 promotion gate. On 2026-09-25 the Xcode 27 signed Release build, source-map
-checks, and scene-based cold launch passed on iOS 27. The first native request
-then timed out without reaching the Mac-local server. Physical reconnect
-qualification remains open on both platforms pending reachable iOS transport
-and a connected Android rerun.
+checks, and scene-based cold launch passed on iOS 27. A `.local` request timed
+out; a retry using the Mac's explicit Wi-Fi IPv4 address revealed iOS's
+`Local network prohibited` error. The runner now reports that permission
+failure without copying request URLs or native payloads into its summary.
+Physical reconnect qualification remains open on both platforms pending iOS
+Local Network authorization and a connected Android rerun. On a dual-homed Mac,
+`SOLID_NATIVE_IOS_NETWORKING_HOST` can select a canonical private IPv4 address;
+it does not bypass the phone's permission check.

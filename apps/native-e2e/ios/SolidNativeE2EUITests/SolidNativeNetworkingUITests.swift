@@ -159,8 +159,12 @@ final class SolidNativeNetworkingUITests: XCTestCase {
       ) as? String,
       "The iOS networking runner did not inject its run-scoped local origin."
     )
-    XCTAssertTrue(origin.hasPrefix("http://"))
-    XCTAssertTrue(origin.contains(".local:"))
+    let originComponents = try XCTUnwrap(URLComponents(string: origin))
+    XCTAssertEqual(originComponents.scheme, "http")
+    XCTAssertNotNil(originComponents.host)
+    XCTAssertNotNil(originComponents.port)
+    // The orchestrator and app validate the exact local hostname or private
+    // IPv4 address. Do not reject the explicit interface override here.
 
     var componentAllowed = CharacterSet.alphanumerics
     componentAllowed.formUnion(CharacterSet(charactersIn: "-_.!~*'()"))

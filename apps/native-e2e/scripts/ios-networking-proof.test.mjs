@@ -116,6 +116,8 @@ test("keeps the physical iOS networking proof cross-layer complete", async () =>
 
   assert.match(automation, /SolidNativeNetworkingOrigin/u);
   assert.match(automation, /application\.open\(proofURL\)/u);
+  assert.match(automation, /URLComponents\(string: origin\)/u);
+  assert.doesNotMatch(automation, /origin\.contains\("\.local:"\)/u);
   assert.match(
     automation,
     /application\.alerts\.firstMatch[\s\S]*localNetworkAlert\.buttons\["Allow"\]/u,
@@ -150,6 +152,11 @@ test("keeps the physical iOS networking proof cross-layer complete", async () =>
   assert.match(runner, /clean build-for-testing/u);
   assert.match(runner, /test-without-building/u);
   assert.match(runner, /Privacy-safe iOS Networking ABI diagnostic/u);
+  assert.match(runner, /Local network prohibited/u);
+  assert.match(
+    runner,
+    /iOS denied Local Network access to the networking proof app/u,
+  );
   assert.match(runner, /tuple must contain two or three elements/u);
   assert.match(runner, /timeout flag has unsupported kind/u);
   assert.match(runner, /verify-networking-sourcemap\.mjs/u);
