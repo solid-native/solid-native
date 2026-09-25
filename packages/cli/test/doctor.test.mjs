@@ -1976,6 +1976,22 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
   assert.match(delegate, /SolidNativeFabricApplication\.start/u);
   assert.match(delegate, /SolidNativeStartupFailureView\.show/u);
   assert.match(delegate, /status\.hasSuffix\("-failed"\)/u);
+  assert.match(delegate, /UIWindow\(windowScene: scene\)/u);
+  assert.match(
+    delegate,
+    /class SolidNativeSceneDelegate: UIResponder, UIWindowSceneDelegate/u,
+  );
+  assert.match(delegate, /sceneDidDisconnect[\s\S]*disconnectScene\(scene\)/u);
+  assert.doesNotMatch(delegate, /UIWindow\(frame:|applicationDidBecomeActive/u);
+  assert.match(infoPlist, /UIApplicationSceneManifest/u);
+  assert.match(
+    infoPlist,
+    /UIApplicationSupportsMultipleScenes<\/key>\s*<false\/>/u,
+  );
+  assert.match(
+    infoPlist,
+    /\$\(PRODUCT_MODULE_NAME\)\.SolidNativeSceneDelegate/u,
+  );
   assert.doesNotMatch(infoPlist, /NSLocationWhenInUseUsageDescription/u);
   assert.match(
     infoPlist,

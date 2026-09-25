@@ -2,6 +2,13 @@
 
 Snapshot: 2026-08-27
 
+Compatibility follow-up, 2026-09-25: Xcode 27 requires a resource-bundle
+deployment-target correction, and iOS 27 requires UIKit scene adoption. Both
+are implemented; the signed physical iPhone now cold-launches into Hermes and
+Fabric through the scene delegate. This does not requalify every older device
+proof on iOS 27. In particular, native logs identify legacy UIApplication
+status-bar style APIs as no-ops, so status-bar control needs renewed coverage.
+
 ## Short version
 
 Solid Native is past the architectural-spike stage. A Solid 2 application can

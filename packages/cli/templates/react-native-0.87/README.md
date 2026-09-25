@@ -183,6 +183,13 @@ fatal handler and restores its predecessor after failed startup or explicit
 application disposal. Non-fatal development errors still belong to the
 recoverable Solid overlay.
 
+The iOS shell uses UIKit's scene lifecycle, including on iOS 27. One scene owns
+one native application: scene connection creates its window, activation starts
+Solid, backgrounding retains it, and disconnection stops the native runtime.
+Custom-scheme and universal-link URLs enter through the scene delegate for both
+cold starts and warm delivery. Multiple simultaneous scenes are disabled; this
+starter does not yet provide independent per-window runtimes.
+
 The trace artifact opens directly in Perfetto. The report is a self-contained
 offline debugger with search and causal navigation. Release/store builds leave
 the native request transport inactive and skip timeline allocation.

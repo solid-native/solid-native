@@ -3843,7 +3843,26 @@ platform :ios`;
   const nextInfoPlist = replaceGeneratedMarker(
     infoPlist,
     "\t<key>NSLocationWhenInUseUsageDescription</key>\n\t<string></string>\n",
-    "\t<key>UIViewControllerBasedStatusBarAppearance</key>\n\t<false/>\n",
+    `\t<key>UIViewControllerBasedStatusBarAppearance</key>
+\t<false/>
+\t<key>UIApplicationSceneManifest</key>
+\t<dict>
+\t\t<key>UIApplicationSupportsMultipleScenes</key>
+\t\t<false/>
+\t\t<key>UISceneConfigurations</key>
+\t\t<dict>
+\t\t\t<key>UIWindowSceneSessionRoleApplication</key>
+\t\t\t<array>
+\t\t\t\t<dict>
+\t\t\t\t\t<key>UISceneConfigurationName</key>
+\t\t\t\t\t<string>Solid Native</string>
+\t\t\t\t\t<key>UISceneDelegateClassName</key>
+\t\t\t\t\t<string>$(PRODUCT_MODULE_NAME).SolidNativeSceneDelegate</string>
+\t\t\t\t</dict>
+\t\t\t</array>
+\t\t</dict>
+\t</dict>
+`,
     "iOS Info.plist",
   );
 

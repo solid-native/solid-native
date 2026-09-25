@@ -21,11 +21,30 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
-    var runtimeLaunchOptions = launchOptions
-    if let requestURL = runtimeLaunchOptions?[.url] as? URL,
+    pendingLaunchOptions = launchOptions
+    return true
+  }
+
+  func connectScene(
+    _ scene: UIWindowScene,
+    options: UIScene.ConnectionOptions
+  ) -> UIWindow? {
+    guard window == nil else { return nil }
+    let application = UIApplication.shared
+    var runtimeLaunchOptions = pendingLaunchOptions ?? [:]
+    if let context = options.urlContexts.first {
+      runtimeLaunchOptions[.url] = context.url
+      runtimeLaunchOptions[.sourceApplication] = context.options.sourceApplication
+      runtimeLaunchOptions[.annotation] = context.options.annotation
+    } else if let activity = options.userActivities.first(where: {
+      $0.activityType == NSUserActivityTypeBrowsingWeb && $0.webpageURL != nil
+    }) {
+      runtimeLaunchOptions[.url] = activity.webpageURL
+    }
+    if let requestURL = runtimeLaunchOptions[.url] as? URL,
       SolidNativeDebugRequest.handle(url: requestURL)
     {
-      runtimeLaunchOptions?.removeValue(forKey: .url)
+      runtimeLaunchOptions.removeValue(forKey: .url)
     }
     NSLog(
       "SOLID_NATIVE_APP_PROCESS_ID_%d",
@@ -35,13 +54,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
       for: ProcessInfo.processInfo.arguments
     ) {
       isClipboardSourceProof = true
-      let window = UIWindow(frame: UIScreen.main.bounds)
+      let window = UIWindow(windowScene: scene)
       self.window = window
       window.rootViewController = SolidNativeClipboardSourceProofViewController(
         mode: clipboardMode
       )
       window.makeKeyAndVisible()
-      return true
+      return window
     }
     if ProcessInfo.processInfo.arguments.contains("--solid-native-memory-keep-awake") {
       application.isIdleTimerDisabled = true
@@ -105,7 +124,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     reactNativeDelegate = delegate
     reactNativeFactory = factory
 
-    let window = UIWindow(frame: UIScreen.main.bounds)
+    let window = UIWindow(windowScene: scene)
     self.window = window
     if isReactControl {
       factory.startReactNative(
@@ -113,7 +132,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         in: window,
         launchOptions: runtimeLaunchOptions
       )
-      return true
+      return window
     }
 
     let controller = UIViewController()
@@ -122,12 +141,23 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     window.makeKeyAndVisible()
     pendingLaunchOptions = runtimeLaunchOptions
 
-    return true
+    return window
   }
 
-  func applicationDidBecomeActive(_ application: UIApplication) {
-    guard !isClipboardSourceProof else { return }
+  func activateScene(_ scene: UIScene) {
+    guard window?.windowScene === scene, !isClipboardSourceProof else { return }
     startSolidApplicationIfNeeded()
+  }
+
+  func disconnectScene(_ scene: UIScene) {
+    guard window?.windowScene === scene else { return }
+    solidNativeApplication?.stop()
+    solidNativeApplication = nil
+    reactNativeFactory = nil
+    reactNativeDelegate = nil
+    pendingLaunchOptions = nil
+    pendingLaunchURL = nil
+    window = nil
   }
 
   func application(
@@ -202,6 +232,58 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
       window: window,
       launchURL: launchOptions[.url] as? URL
     )
+  }
+}
+
+// One scene owns one native application. Backgrounding retains it; disconnecting
+// releases the surface and runtime before a later scene connection can restart.
+class SolidNativeSceneDelegate: UIResponder, UIWindowSceneDelegate {
+  var window: UIWindow?
+
+  private var applicationDelegate: AppDelegate? {
+    UIApplication.shared.delegate as? AppDelegate
+  }
+
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    guard session.role == .windowApplication,
+      let windowScene = scene as? UIWindowScene
+    else { return }
+    window = applicationDelegate?.connectScene(windowScene, options: connectionOptions)
+  }
+
+  func sceneDidBecomeActive(_ scene: UIScene) {
+    applicationDelegate?.activateScene(scene)
+  }
+
+  func sceneDidDisconnect(_ scene: UIScene) {
+    applicationDelegate?.disconnectScene(scene)
+    window = nil
+  }
+
+  func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {
+    guard window?.windowScene === scene else { return }
+    for context in contexts {
+      var options: [UIApplication.OpenURLOptionsKey: Any] = [
+        .openInPlace: context.options.openInPlace
+      ]
+      options[.sourceApplication] = context.options.sourceApplication
+      options[.annotation] = context.options.annotation
+      _ = applicationDelegate?.application(
+        UIApplication.shared, open: context.url, options: options
+      )
+    }
+  }
+
+  func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+    guard window?.windowScene === scene,
+      userActivity.activityType == NSUserActivityTypeBrowsingWeb,
+      let url = userActivity.webpageURL
+    else { return }
+    _ = applicationDelegate?.application(UIApplication.shared, open: url)
   }
 }
 

@@ -1803,9 +1803,12 @@ sign` validates a strict clean physical receipt before reading a
   process exits. The complete signed server protocol, permission, cancellation,
   and teardown run over a reachable local interface remains the iOS promotion
   gate. A 2026-09-25 Xcode 27 signed Release build also passed the source-map
-  checks after aligning resource-bundle deployment targets, but iOS 27 rejected
-  the legacy AppDelegate lifecycle before JavaScript startup. UIScene migration
-  is required before the new reconnect path can be physically qualified there.
+  checks after aligning resource-bundle deployment targets. The test app and
+  generated starter now use a single UIKit scene with scene-bound windows,
+  cold/warm URL forwarding, and native runtime cleanup on disconnect. Signed
+  iOS 27 execution confirms cold-link startup through Hermes and Fabric mount;
+  the networking gate remains open because the first request to the Mac-local
+  server timed out before reaching it.
   Server functions and Solid
   server-component framing remain intentionally deferred to their evolving
   protocol layers.

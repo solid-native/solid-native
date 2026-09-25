@@ -285,7 +285,8 @@ malformed origin, keeps arbitrary ATS loads disabled, and declares local-network
 access only in the disposable proof bundle. The generic Release app, XCTest
 bundle, Hermes bytecode, and composed source map compile and pass the same seam
 policy without signing. The signed physical URLSession run remains the iOS
-promotion gate. On 2026-09-25 the Xcode 27 signed Release build and source-map
-checks passed, but iOS 27 rejected the app's legacy AppDelegate-only lifecycle
-before JavaScript started. Physical reconnect qualification remains open on
-both platforms until the iOS scene migration and a connected Android rerun.
+promotion gate. On 2026-09-25 the Xcode 27 signed Release build, source-map
+checks, and scene-based cold launch passed on iOS 27. The first native request
+then timed out without reaching the Mac-local server. Physical reconnect
+qualification remains open on both platforms pending reachable iOS transport
+and a connected Android rerun.
