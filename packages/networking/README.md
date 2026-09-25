@@ -149,7 +149,7 @@ const assistant = createServerEventStream(
 ```
 
 Changing the request cancels the obsolete native stream and resets its
-connection-specific state. `assistant.restart()` explicitly repeats the current
+logical-stream state. `assistant.restart()` explicitly repeats the current
 request, `assistant.restart(request)` starts a supplied request,
 `assistant.cancel()` closes it, and owner disposal cancels it. Event publication
 and the optional synchronous `onResponse` and `onEvent` callbacks retain each
@@ -163,12 +163,52 @@ out of the media-type check. Completion flushes a final event whose data was not
 followed by a blank line, which is useful when a server cleanly closes a finite
 AI response.
 
-`requestServerEvents` and `createServerEventStream` deliberately do not
-reconnect, sleep, or send `Last-Event-ID`; applications can implement an
-owner-aware policy using the returned ID and retry hint without hidden
-background work. `restart()` repeats the request exactly as supplied. This
-layer only defines SSE framing. It does not pre-empt Solid's server-function or
-server-component wire protocol.
+`requestServerEvents` always makes one connection. `createServerEventStream`
+also makes one connection by default. To resume an interrupted stream, opt into
+a bounded policy:
+
+```ts
+const assistant = createServerEventStream(network, request, {
+  onEvent(event) {
+    applyAssistantEvent(event.type, event.data);
+  },
+  reconnect: {
+    maxAttempts: 3, // At most three reconnects after the initial connection.
+    defaultRetryMilliseconds: 3_000,
+    minimumRetryMilliseconds: 250,
+    maximumRetryMilliseconds: 30_000,
+  },
+});
+```
+
+The default policy retries native transport failures, timeouts, and clean EOF.
+Set `reconnectOnCleanClose: false` for a finite response that should finish at
+EOF. Protocol, validation, and application callback failures are terminal by
+default; `shouldReconnect(error)` can synchronously select other failures,
+but application callback failures are never retried. Reaching the attempt bound
+closes a successful connection or reports its terminal error once through
+`onError`. The attempt count does not reset when a connection succeeds.
+
+Server `retry:` hints are clamped to the configured delay range. While waiting,
+`state` is `"waiting"`, `active` remains true, and `pendingRetryMilliseconds`
+exposes the owned delay. Automatic reconnects carry the latest nonempty ID in
+`Last-Event-ID`, replace any case-insensitive original ID header, and retain
+the decoder's ID and retry state, including ID-only blocks. An empty ID removes
+the header. IDs are limited to 16,384 characters; each connection retains the
+configured transport and decoder bounds. The stream retains only the latest
+event, not an accumulated history.
+
+`eventCount` counts events across the logical stream; `connectionEventCount`
+and event `sequence` are connection-local. `connectionCount` and `reconnectCount`
+count attempts actually started. `restart()` starts a fresh logical stream from
+the original request and configured initial decoder state, not the last
+automatic resume position. Its promise settles when that logical stream ends
+and returns the final connection's result. Cancellation, source replacement,
+restart, and owner disposal cancel pending timers and native work and reject
+the obsolete series with `NetworkRequestCancelledError`. Late callbacks cannot
+publish into a replacement stream, including when a callback itself cancels or
+restarts it. These framing and retry APIs do not define Solid's server-function
+or server-component wire protocol.
 
 The adapter normalizes two incompatible native ABIs. Android requires a
 caller-generated signed 32-bit request identifier, tuple headers, and positional
@@ -225,8 +265,10 @@ SOLID_NATIVE_IOS_TEAM=<development-team-id> \
 pnpm --filter @solid-native/native-e2e ios:networking:test
 ```
 
-It serves split SSE and JSON responses from a bounded local host server through
-an explicit `adb reverse`, forces a native transport failure, physically taps
+The Android runner serves split SSE and JSON responses from a bounded local
+host server through an explicit `adb reverse`. The proof also requires exactly
+two resumed SSE connections, a server-observed `Last-Event-ID`, the requested
+retry delay, and retained decoder state. It forces a native transport failure, physically taps
 explicit and Solid-owner cancellation paths, and requires response/chunk/
 completion-to-computation-to-Fabric-commit/mount/frame causality without the
 URL, headers, bodies, or streamed values entering telemetry. The runner rejects
@@ -243,4 +285,7 @@ malformed origin, keeps arbitrary ATS loads disabled, and declares local-network
 access only in the disposable proof bundle. The generic Release app, XCTest
 bundle, Hermes bytecode, and composed source map compile and pass the same seam
 policy without signing. The signed physical URLSession run remains the iOS
-promotion gate.
+promotion gate. On 2026-09-25 the Xcode 27 signed Release build and source-map
+checks passed, but iOS 27 rejected the app's legacy AppDelegate-only lifecycle
+before JavaScript started. Physical reconnect qualification remains open on
+both platforms until the iOS scene migration and a connected Android rerun.

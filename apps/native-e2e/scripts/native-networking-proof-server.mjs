@@ -76,6 +76,8 @@ export async function createNetworkingProofServer(options = {}) {
     jsonHeader: undefined,
     jsonMethod: undefined,
     requests: new Map(),
+    reconnectCompleted: false,
+    reconnectLastEventIds: [],
     serverErrors: [],
     streamCompleted: false,
     unauthorizedRequestCount: 0,
@@ -118,6 +120,32 @@ export async function createNetworkingProofServer(options = {}) {
         await delay(750);
         response.end("id: native-2\ndata: world");
         state.streamCompleted = true;
+        return;
+      }
+      if (pathName === "/reconnect") {
+        const attempt = state.requests.get(pathName);
+        state.reconnectLastEventIds.push(
+          request.headers["last-event-id"] ?? null,
+        );
+        response.writeHead(200, {
+          "Cache-Control": "no-store",
+          Connection: "keep-alive",
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "X-Solid-Native-Proof": "reconnect-stream",
+        });
+        response.flushHeaders();
+        if (attempt === 1) {
+          response.write("retry: 120\nid: reconnect-1\ndata: resume-");
+          await delay(40);
+          response.end("one\n\n");
+          return;
+        }
+        if (attempt === 2) {
+          response.end("data: resume-two\n\n");
+          state.reconnectCompleted = true;
+          return;
+        }
+        response.end("data: unexpected-reconnect\n\n");
         return;
       }
       if (pathName === "/json") {
@@ -202,6 +230,11 @@ export function assertNetworkingServerEvidence(state) {
       );
     }
   }
+  if (state.requests.get("/reconnect") !== 2) {
+    throw new Error(
+      `Expected two /reconnect requests, observed ${String(state.requests.get("/reconnect") ?? 0)}.`,
+    );
+  }
   const transportFailureAttempts = state.requests.get("/failure") ?? 0;
   if (transportFailureAttempts < 1 || transportFailureAttempts > 2) {
     throw new Error(
@@ -210,6 +243,10 @@ export function assertNetworkingServerEvidence(state) {
   }
   if (
     !state.streamCompleted ||
+    !state.reconnectCompleted ||
+    state.reconnectLastEventIds.length !== 2 ||
+    state.reconnectLastEventIds[0] !== null ||
+    state.reconnectLastEventIds[1] !== "reconnect-1" ||
     state.jsonMethod !== "POST" ||
     state.jsonHeader !== "network-header-secret-91ef" ||
     state.jsonBody !== '{"request":"network-body-secret-4b7a"}' ||
@@ -225,6 +262,7 @@ export function assertNetworkingServerEvidence(state) {
       0,
     ),
     streamedServerEvents: state.streamCompleted,
+    resumedServerEvents: state.reconnectCompleted,
     structuredJSONRequest: true,
     transportFailure: state.failureDestroyed,
     transportFailureAttempts,
@@ -244,6 +282,11 @@ export function summarizeNetworkingServerEvidence(state) {
       ),
     ),
     streamedServerEvents: state.streamCompleted,
+    resumedServerEvents:
+      state.reconnectCompleted &&
+      state.reconnectLastEventIds.length === 2 &&
+      state.reconnectLastEventIds[0] === null &&
+      state.reconnectLastEventIds[1] === "reconnect-1",
     structuredJSONRequest:
       state.jsonMethod === "POST" &&
       state.jsonHeader === "network-header-secret-91ef" &&

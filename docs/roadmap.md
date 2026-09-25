@@ -1763,8 +1763,13 @@ sign` validates a strict clean physical receipt before reading a
   native chunk/completion causality through parsed events and Fabric commits.
   Its Solid-owned stream exposes connection, response, latest-event, event-ID,
   retry, completion, and failure state; reactive request replacement and owner
-  disposal cancel stale native work, while restart remains explicit and adds no
-  hidden Last-Event-ID or sleep policy. A
+  disposal cancel stale native work. Reconnection remains disabled by default;
+  an opt-in bounded policy now owns retry timers, clamped server delay hints,
+  and Last-Event-ID resume headers. Logical-stream and per-connection counts
+  remain separate, and callback-triggered cancellation/restart cannot publish
+  obsolete events or settle a replacement stream. The shared native proof now
+  requires exactly two resumed SSE connections and server-observed resume
+  headers; physical qualification of this added reconnect path remains open. A
   separate finite JSON layer caps chunk count, characters, nesting, and value
   count, accepts standard and structured-suffix JSON media types, deeply
   freezes the parsed document, and preserves native completion causality for
@@ -1797,7 +1802,11 @@ sign` validates a strict clean physical receipt before reading a
   the app; the proof now scopes the alert to the app and fails promptly when the
   process exits. The complete signed server protocol, permission, cancellation,
   and teardown run over a reachable local interface remains the iOS promotion
-  gate. Server functions and Solid
+  gate. A 2026-09-25 Xcode 27 signed Release build also passed the source-map
+  checks after aligning resource-bundle deployment targets, but iOS 27 rejected
+  the legacy AppDelegate lifecycle before JavaScript startup. UIScene migration
+  is required before the new reconnect path can be physically qualified there.
+  Server functions and Solid
   server-component framing remain intentionally deferred to their evolving
   protocol layers.
 - Complete on Android and Release-compiled for iOS:

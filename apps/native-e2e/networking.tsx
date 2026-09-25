@@ -42,6 +42,7 @@ import {
   waitForNativeSurface,
 } from "@solid-native/runtime";
 import { getReactNativePlatformServices } from "@solid-native/runtime/react-native";
+import { createEffect } from "solid-js";
 
 const ANDROID_DEVICE_SERVER_ORIGIN = "http://127.0.0.1:38473";
 const IOS_PROOF_DEEP_LINK_PREFIX =
@@ -54,7 +55,7 @@ const RESPONSE_TEXT = "Native response metadata received";
 const SSE_TEXT = "Native SSE event reached Solid";
 const JSON_TEXT = "Native JSON completion reached Solid";
 const COMPLETE_TEXT =
-  "Networking proof complete (2 SSE events, JSON 2, failure, cancellation)";
+  "Networking proof complete (SSE reconnect, JSON 2, failure, cancellation)";
 const START_DISPOSAL_LABEL = "Start owner-disposal network request";
 const DISPOSAL_ACTIVE_TEXT = "Owner-disposal request active";
 const DISPOSE_LABEL = "Dispose active networking owner";
@@ -366,6 +367,41 @@ async function run(): Promise<void> {
           },
           request: { maxEvents: 2 },
         });
+        let reconnectEvents: ServerEvent[] = [];
+        let reconnectResponseCount = 0;
+        let sawReconnectWaiting = false;
+        let observedReconnectDelay: number | undefined;
+        const reconnectingStream = createServerEventStream(network, false, {
+          onResponse(response) {
+            invariant(
+              response.status === 200 &&
+                response.url === `${deviceServerOrigin}/reconnect` &&
+                responseHeader(response, "x-solid-native-proof") ===
+                  "reconnect-stream",
+              "The resumed native stream omitted its response metadata.",
+            );
+            reconnectResponseCount += 1;
+          },
+          onEvent(event) {
+            reconnectEvents.push(event);
+          },
+          request: { maxEvents: 1 },
+          reconnect: {
+            maxAttempts: 1,
+            defaultRetryMilliseconds: 250,
+            minimumRetryMilliseconds: 50,
+            maximumRetryMilliseconds: 500,
+          },
+        });
+        createEffect(
+          () => reconnectingStream.state,
+          (nextState) => {
+            if (nextState !== "waiting") return;
+            sawReconnectWaiting = true;
+            observedReconnectDelay =
+              reconnectingStream.pendingRetryMilliseconds;
+          },
+        );
 
         const executeProtocolProof = async (): Promise<void> => {
           serverEvents = [];
@@ -404,6 +440,38 @@ async function run(): Promise<void> {
             streamResult.chunkCount,
             streamResult.receivedCharacters,
           );
+
+          reconnectEvents = [];
+          reconnectResponseCount = 0;
+          sawReconnectWaiting = false;
+          observedReconnectDelay = undefined;
+          const reconnectResult = await reconnectingStream.restart({
+            url: `${deviceServerOrigin}/reconnect`,
+            headers: { Accept: "text/event-stream" },
+            timeoutMilliseconds: PROOF_TIMEOUT_MS,
+            maxResponseCharacters: 16_384,
+          });
+          invariant(
+            reconnectResult !== undefined &&
+              reconnectResult.eventCount === 1 &&
+              reconnectResponseCount === 2 &&
+              reconnectEvents.length === 2 &&
+              reconnectEvents[0]?.data === "resume-one" &&
+              reconnectEvents[0]?.lastEventId === "reconnect-1" &&
+              reconnectEvents[1]?.data === "resume-two" &&
+              reconnectEvents[1]?.lastEventId === "reconnect-1" &&
+              reconnectingStream.state === "closed" &&
+              reconnectingStream.eventCount === 2 &&
+              reconnectingStream.connectionEventCount === 1 &&
+              reconnectingStream.connectionCount === 2 &&
+              reconnectingStream.reconnectCount === 1 &&
+              reconnectingStream.lastEventId === "reconnect-1" &&
+              reconnectingStream.retryMilliseconds === 120 &&
+              sawReconnectWaiting &&
+              observedReconnectDelay === 120,
+            "The physical SSE reconnect lost its wait state, retry hint, Last-Event-ID, or bounded attempt.",
+          );
+          console.log("SOLID_NATIVE_NETWORKING_RECONNECT_SUCCEEDED");
 
           let jsonProof: Promise<void> | undefined;
           const document = requestJSON(
@@ -517,6 +585,8 @@ async function run(): Promise<void> {
             deviceServerOrigin,
             "hello",
             "world",
+            "resume-one",
+            "resume-two",
             "network-header-secret-91ef",
             "network-body-secret-4b7a",
           ]) {

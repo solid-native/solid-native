@@ -175,7 +175,7 @@ class SolidNativeNetworkingPhysicalTest {
     private const val READY_TEXT = "Solid Native networking ready"
     private const val RUN_LABEL = "Run native networking protocol proof"
     private const val COMPLETE_TEXT =
-        "Networking proof complete (2 SSE events, JSON 2, failure, cancellation)"
+        "Networking proof complete (SSE reconnect, JSON 2, failure, cancellation)"
     private const val START_DISPOSAL_LABEL = "Start owner-disposal network request"
     private const val DISPOSAL_ACTIVE_TEXT = "Owner-disposal request active"
     private const val DISPOSE_LABEL = "Dispose active networking owner"

@@ -213,7 +213,7 @@ final class SolidNativeNetworkingUITests: XCTestCase {
     }
 
     let protocolComplete = application.staticTexts[
-      "Networking proof complete (2 SSE events, JSON 2, failure, cancellation)"
+      "Networking proof complete (SSE reconnect, JSON 2, failure, cancellation)"
     ]
     guard
       waitForElementWhileApplicationRuns(

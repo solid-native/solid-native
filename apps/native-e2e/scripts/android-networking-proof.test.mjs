@@ -48,10 +48,26 @@ test("the local networking proof server exercises every bounded protocol path", 
   });
   assert.equal(json.status, 201);
   assert.deepEqual(await json.json(), { phase: "native", count: 2 });
+
+  const firstReconnect = await fetch(`${origin}/reconnect`, {
+    headers: { Accept: "text/event-stream" },
+  });
+  assert.equal(firstReconnect.status, 200);
+  assert.match(await firstReconnect.text(), /id: reconnect-1/u);
+  const secondReconnect = await fetch(`${origin}/reconnect`, {
+    headers: {
+      Accept: "text/event-stream",
+      "Last-Event-ID": "reconnect-1",
+    },
+  });
+  assert.equal(secondReconnect.status, 200);
+  assert.equal(await secondReconnect.text(), "data: resume-two\n\n");
+
   const progress = summarizeNetworkingServerEvidence(proof.state);
   assert.deepEqual(progress, {
-    requests: { "/events": 1, "/json": 1 },
+    requests: { "/events": 1, "/json": 1, "/reconnect": 2 },
     streamedServerEvents: true,
+    resumedServerEvents: true,
     structuredJSONRequest: true,
     transportFailure: false,
     abortedResponses: [],
@@ -81,8 +97,9 @@ test("the local networking proof server exercises every bounded protocol path", 
     }
   }
   assert.deepEqual(evidence, {
-    requestCount: 5,
+    requestCount: 7,
     streamedServerEvents: true,
+    resumedServerEvents: true,
     structuredJSONRequest: true,
     transportFailure: true,
     transportFailureAttempts: 1,
@@ -146,7 +163,7 @@ test("physical Android networking proof keeps app, runner, and instrumentation a
   for (const value of [
     "Solid Native networking ready",
     "Run native networking protocol proof",
-    "Networking proof complete (2 SSE events, JSON 2, failure, cancellation)",
+    "Networking proof complete (SSE reconnect, JSON 2, failure, cancellation)",
     "Start owner-disposal network request",
     "Owner-disposal request active",
     "Dispose active networking owner",
@@ -165,6 +182,10 @@ test("physical Android networking proof keeps app, runner, and instrumentation a
   assert.match(
     application,
     /createServerEventStream\([\s\S]*stream\.restart\([\s\S]*requestJSON\([\s\S]*NetworkTransportError[\s\S]*NetworkRequestCancelledError/u,
+  );
+  assert.match(
+    application,
+    /reconnect:[\s\S]*maxAttempts: 1[\s\S]*pendingRetryMilliseconds[\s\S]*SOLID_NATIVE_NETWORKING_RECONNECT_SUCCEEDED/u,
   );
   assert.match(
     application,
@@ -190,6 +211,7 @@ test("physical Android networking proof keeps app, runner, and instrumentation a
   assert.match(runner, /ENTRY_FILE: "networking\.tsx"/u);
   assert.match(runner, /assembleSolidReleaseAndroidTest/u);
   assert.match(runner, /assertNetworkingServerEvidence/u);
+  assert.match(runner, /SOLID_NATIVE_NETWORKING_RECONNECT_SUCCEEDED/u);
   assert.match(runner, /SOLID_NATIVE_NETWORKING_TEARDOWN_SUCCEEDED/u);
   assert.match(manifest, /android\.permission\.INTERNET/u);
   assert.match(manifest, /android:usesCleartextTraffic="true"/u);

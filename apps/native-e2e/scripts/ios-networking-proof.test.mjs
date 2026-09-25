@@ -108,6 +108,10 @@ test("keeps the physical iOS networking proof cross-layer complete", async () =>
   assert.match(application, /isPrivateIPv4Address\(origin\.hostname\)/u);
   assert.match(application, /IOS_RUN_PATH\.test\(origin\.pathname\)/u);
   assert.match(application, /deviceServerOrigin/u);
+  assert.match(
+    application,
+    /reconnect:[\s\S]*maxAttempts: 1[\s\S]*pendingRetryMilliseconds[\s\S]*SOLID_NATIVE_NETWORKING_RECONNECT_SUCCEEDED/u,
+  );
   assert.doesNotMatch(application, /const DEVICE_SERVER_ORIGIN/u);
 
   assert.match(automation, /SolidNativeNetworkingOrigin/u);
@@ -123,7 +127,7 @@ test("keeps the physical iOS networking proof cross-layer complete", async () =>
   for (const label of [
     "Solid Native networking ready",
     "Run native networking protocol proof",
-    "Networking proof complete (2 SSE events, JSON 2, failure, cancellation)",
+    "Networking proof complete (SSE reconnect, JSON 2, failure, cancellation)",
     "Start owner-disposal network request",
     "Owner-disposal request active",
     "Dispose active networking owner",
@@ -138,6 +142,8 @@ test("keeps the physical iOS networking proof cross-layer complete", async () =>
   assert.match(orchestrator, /SOLID_NATIVE_IOS_NETWORKING_HOST/u);
   assert.match(orchestrator, /assertNetworkingServerEvidence/u);
   assert.match(orchestrator, /summarizeNetworkingServerEvidence/u);
+  assert.match(application, /SOLID_NATIVE_NETWORKING_RECONNECT_SUCCEEDED/u);
+  assert.match(runner, /SOLID_NATIVE_NETWORKING_RECONNECT_SUCCEEDED/u);
   assert.match(runner, /ENTRY_FILE=networking\.tsx/u);
   assert.match(runner, /SOLID_NATIVE_NETWORKING_ORIGIN=/u);
   assert.match(runner, /SOURCEMAP_FILE=/u);

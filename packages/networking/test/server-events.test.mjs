@@ -106,6 +106,38 @@ test("applies field whitespace and persistent ID/retry semantics", () => {
   ]);
 });
 
+test("seeds resumed decoder state and bounds reconnect-safe event IDs", () => {
+  const decoder = createServerEventDecoder({
+    initialLastEventId: "prior-event",
+    initialRetryMilliseconds: 725,
+  });
+  assert.deepEqual(decoder.push("data: resumed\n\n"), [
+    {
+      sequence: 1,
+      type: "message",
+      data: "resumed",
+      lastEventId: "prior-event",
+      retryMilliseconds: 725,
+    },
+  ]);
+  assert.equal(decoder.lastEventId, "prior-event");
+  assert.equal(decoder.retryMilliseconds, 725);
+
+  assert.throws(
+    () => createServerEventDecoder({ initialLastEventId: "bad\nheader" }),
+    /initialLastEventId/u,
+  );
+  assert.throws(
+    () => createServerEventDecoder({ initialRetryMilliseconds: -1 }),
+    /initialRetryMilliseconds/u,
+  );
+  const longId = createServerEventDecoder();
+  assert.throws(
+    () => longId.push(`id: ${"x".repeat(16_385)}\n`),
+    /last event ID exceeded/u,
+  );
+});
+
 test("bounds decoder lines, data, line count, event count, and options", () => {
   assert.throws(
     () => createServerEventDecoder({ maxLineCharacters: 0 }),
@@ -165,6 +197,9 @@ test("requests one event stream over the bounded native text transport", async (
     loaded: 47,
     total: -1,
   });
+  assert.equal(handle.eventCount, 1);
+  assert.equal(handle.lastEventId, "7");
+  assert.equal(handle.retryMilliseconds, undefined);
   adapter.emit(0, {
     kind: "chunk",
     text: "data: final",
@@ -197,8 +232,36 @@ test("requests one event stream over the bounded native text transport", async (
     },
   ]);
   assert.ok(Object.isFrozen(await handle.result));
+  assert.equal(handle.eventCount, 2);
   handle.cancel();
   assert.deepEqual(adapter.cancellations, []);
+});
+
+test("exposes ID-only and retry decoder progress before transport settlement", async () => {
+  const adapter = memoryAdapter();
+  const service = createNetworkService(adapter);
+  const handle = requestServerEvents(service, {
+    url: "https://api.example.test/resume",
+  });
+  await Promise.resolve();
+  adapter.emit(0, {
+    kind: "response",
+    status: 200,
+    headers: { "Content-Type": "text/event-stream" },
+    url: null,
+  });
+  adapter.emit(0, {
+    kind: "chunk",
+    text: "retry: 90\nid: checkpoint-only\n\n",
+    loaded: 31,
+    total: -1,
+  });
+  assert.equal(handle.eventCount, 0);
+  assert.equal(handle.lastEventId, "checkpoint-only");
+  assert.equal(handle.retryMilliseconds, 90);
+  adapter.emit(0, { kind: "complete", error: "offline", timedOut: false });
+  await assert.rejects(handle.result);
+  assert.equal(handle.lastEventId, "checkpoint-only");
 });
 
 test("rejects wrong status or media type and aborts native work", async () => {

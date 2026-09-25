@@ -14,6 +14,7 @@ export const SERVER_EVENT_DEFAULT_MAX_LINES = 4_096;
 export const SERVER_EVENT_MAX_LINES = 65_536;
 export const SERVER_EVENT_DEFAULT_MAX_EVENTS = 10_000;
 export const SERVER_EVENT_MAX_EVENTS = 100_000;
+export const SERVER_EVENT_MAX_LAST_EVENT_ID_CHARACTERS = 16_384;
 export const SERVER_EVENT_MAX_RETRY_MILLISECONDS = 300_000;
 
 export interface ServerEventDecoderOptions {
@@ -21,6 +22,10 @@ export interface ServerEventDecoderOptions {
   readonly maxDataCharacters?: number;
   readonly maxLines?: number;
   readonly maxEvents?: number;
+  /** Seeds event IDs when decoding a resumed connection. */
+  readonly initialLastEventId?: string;
+  /** Seeds the persistent retry hint when decoding a resumed connection. */
+  readonly initialRetryMilliseconds?: number;
 }
 
 export interface ServerEvent {
@@ -57,6 +62,12 @@ export interface ServerEventResult extends NetworkTextResult {
 
 export interface ServerEventRequestHandle {
   readonly result: Promise<ServerEventResult>;
+  /** Connection-local events delivered so far. */
+  readonly eventCount: number;
+  /** Current decoder state, including ID-only blocks before settlement. */
+  readonly lastEventId: string;
+  /** Current decoder retry state before or after settlement. */
+  readonly retryMilliseconds: number | undefined;
   cancel(): void;
 }
 
@@ -108,11 +119,40 @@ function boundedInteger(
   return candidate;
 }
 
+function boundedRetryMilliseconds(value: unknown, path: string): number {
+  if (
+    typeof value !== "number" ||
+    !Number.isSafeInteger(value) ||
+    value < 0 ||
+    value > SERVER_EVENT_MAX_RETRY_MILLISECONDS
+  ) {
+    throw new TypeError(
+      `${path} must be an integer from 0 through ${SERVER_EVENT_MAX_RETRY_MILLISECONDS}.`,
+    );
+  }
+  return value;
+}
+
+function initialLastEventId(value: unknown): string {
+  if (
+    typeof value !== "string" ||
+    value.length > SERVER_EVENT_MAX_LAST_EVENT_ID_CHARACTERS ||
+    /[\u0000\r\n]/u.test(value)
+  ) {
+    throw new TypeError(
+      `Server-event initialLastEventId must be a string of at most ${SERVER_EVENT_MAX_LAST_EVENT_ID_CHARACTERS} characters without null bytes or line breaks.`,
+    );
+  }
+  return value;
+}
+
 function decoderOptions(value: ServerEventDecoderOptions): Readonly<{
   maxLineCharacters: number;
   maxDataCharacters: number;
   maxLines: number;
   maxEvents: number;
+  initialLastEventId: string;
+  initialRetryMilliseconds: number | undefined;
 }> {
   const source = record(value, "Server-event decoder options");
   return Object.freeze({
@@ -140,6 +180,17 @@ function decoderOptions(value: ServerEventDecoderOptions): Readonly<{
       SERVER_EVENT_DEFAULT_MAX_EVENTS,
       SERVER_EVENT_MAX_EVENTS,
     ),
+    initialLastEventId:
+      source.initialLastEventId === undefined
+        ? ""
+        : initialLastEventId(source.initialLastEventId),
+    initialRetryMilliseconds:
+      source.initialRetryMilliseconds === undefined
+        ? undefined
+        : boundedRetryMilliseconds(
+            source.initialRetryMilliseconds,
+            "Server-event initialRetryMilliseconds",
+          ),
   });
 }
 
@@ -156,8 +207,8 @@ export function createServerEventDecoder(
   let dataCharacters = 0;
   let eventType = "";
   let eventCount = 0;
-  let lastEventId = "";
-  let retryMilliseconds: number | undefined;
+  let lastEventId = options.initialLastEventId;
+  let retryMilliseconds = options.initialRetryMilliseconds;
 
   const resetEvent = (): void => {
     dataLines = [];
@@ -220,7 +271,14 @@ export function createServerEventDecoder(
       return;
     }
     if (field === "id") {
-      if (!value.includes("\u0000")) lastEventId = value;
+      if (!value.includes("\u0000")) {
+        if (value.length > SERVER_EVENT_MAX_LAST_EVENT_ID_CHARACTERS) {
+          throw new RangeError(
+            `Server-event last event ID exceeded ${SERVER_EVENT_MAX_LAST_EVENT_ID_CHARACTERS} characters.`,
+          );
+        }
+        lastEventId = value;
+      }
       return;
     }
     if (field === "retry" && /^\d+$/u.test(value)) {
@@ -354,6 +412,14 @@ function requestOptions(value: ServerEventRequestOptions): Readonly<{
       ...(source.maxEvents === undefined
         ? {}
         : { maxEvents: source.maxEvents as number }),
+      ...(source.initialLastEventId === undefined
+        ? {}
+        : { initialLastEventId: source.initialLastEventId as string }),
+      ...(source.initialRetryMilliseconds === undefined
+        ? {}
+        : {
+            initialRetryMilliseconds: source.initialRetryMilliseconds as number,
+          }),
     }),
     requireEventStreamContentType:
       source.requireEventStreamContentType !== false,
@@ -466,6 +532,15 @@ export function requestServerEvents(
   });
   return Object.freeze({
     result,
+    get eventCount() {
+      return eventCount;
+    },
+    get lastEventId() {
+      return decoder.lastEventId;
+    },
+    get retryMilliseconds() {
+      return decoder.retryMilliseconds;
+    },
     cancel(): void {
       base.cancel();
     },
