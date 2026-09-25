@@ -19,6 +19,24 @@ final class SolidNativeReloadUITests: XCTestCase {
       return
     }
 
+    func assertRowOrder(_ labels: [String]) {
+      let frames = labels.map { label -> CGRect in
+        let row = application.otherElements["Fabric reorder row \(label)"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        let frame = row.frame
+        XCTAssertGreaterThan(frame.width, 0)
+        XCTAssertEqual(frame.height, 36, accuracy: 0.5)
+        return frame
+      }
+      for index in 1..<frames.count {
+        XCTAssertEqual(
+          frames[index].minY - frames[index - 1].minY, 36, accuracy: 0.5,
+          "Fabric must move equally styled native rows, not just reorder shadow children."
+        )
+      }
+    }
+    assertRowOrder(["A", "B", "C"])
+
     let update = application.buttons["Update framework-free Fabric tree"]
     guard update.waitForExistence(timeout: 5), update.isHittable else {
       XCTFail("The framework-free Fabric update control was not hittable.")
@@ -31,6 +49,8 @@ final class SolidNativeReloadUITests: XCTestCase {
       XCTFail("The physical press did not update the framework-free Fabric tree.")
       return
     }
+
+    assertRowOrder(["C", "B", "A"])
 
     let dispose = application.buttons["Dispose framework-free Fabric tree"]
     guard dispose.waitForExistence(timeout: 5), dispose.isHittable else {

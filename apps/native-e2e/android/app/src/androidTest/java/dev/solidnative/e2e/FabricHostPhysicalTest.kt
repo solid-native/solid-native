@@ -28,8 +28,10 @@ class FabricHostPhysicalTest {
 
     waitForNode(READY_TIMEOUT_MS) { it.text?.toString() == ROOT_TITLE }
     waitForNode(PROOF_TIMEOUT_MS) { it.text?.toString() == INITIAL_STATE }
+    assertRowOrder(listOf("A", "B", "C"))
     tapCenter(waitForDescription(UPDATE_LABEL))
     waitForNode(PROOF_TIMEOUT_MS) { it.text?.toString() == UPDATED_STATE }
+    assertRowOrder(listOf("C", "B", "A"))
     tapCenter(waitForDescription(DISPOSE_LABEL))
     waitForNodeGone(PROOF_TIMEOUT_MS) {
       it.contentDescription?.toString() == DISPOSE_LABEL
@@ -50,6 +52,26 @@ class FabricHostPhysicalTest {
     val activity = instrumentation.startActivitySync(launchIntent)
     instrumentation.waitForIdleSync()
     return activity
+  }
+
+  private fun assertRowOrder(labels: List<String>) {
+    val density = instrumentation.targetContext.resources.displayMetrics.density
+    val expectedHeight = 36f * density
+    val bounds = labels.map { label ->
+      Rect().also { rectangle ->
+        waitForDescription("Fabric reorder row $label").getBoundsInScreen(rectangle)
+        assertTrue("A reordered row must have positive width.", rectangle.width() > 0)
+        assertEquals(expectedHeight, rectangle.height().toFloat(), 1f)
+      }
+    }
+    for (index in 1 until bounds.size) {
+      assertEquals(
+          "Fabric must move equally styled native rows, not just reorder shadow children.",
+          expectedHeight,
+          (bounds[index].top - bounds[index - 1].top).toFloat(),
+          1f,
+      )
+    }
   }
 
   private fun waitForDescription(description: String): AccessibilityNodeInfo =

@@ -55,6 +55,16 @@ Current executable status:
   event, commits a native update, observes exact mount and next-frame lifecycle
   events, deletes every node, and stops the surface. Its source map rejects
   Solid, renderer, runtime, core, and navigation sources.
+- Complete on iPhone 17 Pro / iOS 27 (2026-09-25): the framework-free proof now
+  covers constant-count reorders of equally styled rows. The original adapter
+  reproduced stale native positions after a reverse; the corrected adapter
+  passes reverse/restore/reverse, native measurements, onscreen geometry, text
+  update, lifecycle delivery, and exact teardown. Child-family order changes
+  use clone-empty/append to invalidate Yoga, while prop-only child clones keep
+  the direct clone path and newest-native-state rebasing. Android Release and
+  instrumentation compilation pass; this expanded regression still needs a
+  connected physical Android device. Full-map staging and full-tree traversal
+  remain separate, open performance work.
 - Complete: the iOS pod exposes a production `SolidNativeFabricApplication`
   bootstrap that publishes only an empty Fabric revision before JavaScript
   commit 1. The checked-in application consumes it instead of running the

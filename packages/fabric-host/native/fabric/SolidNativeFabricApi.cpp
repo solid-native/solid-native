@@ -1,5 +1,6 @@
 #include "SolidNativeFabricApi.h"
 
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
@@ -13,6 +14,19 @@ namespace solid_native::fabric::react_native {
 namespace {
 
 constexpr char NativeResourceReferenceKey[] = "__solidNativeResource";
+
+bool sameChildFamilies(
+    const ShadowNodeList &previous,
+    const ShadowNodeList &next) {
+  return previous.size() == next.size() &&
+      std::equal(
+          previous.begin(),
+          previous.end(),
+          next.begin(),
+          [](const ShadowNodePtr &left, const ShadowNodePtr &right) {
+            return ShadowNode::sameFamily(*left, *right);
+          });
+}
 
 const folly::dynamic *nativeResourcePayload(const folly::dynamic &value) {
   if (!value.isObject() || value.size() != 1 ||
@@ -123,18 +137,36 @@ ShadowNodePtr FabricApi::cloneNode(
   // correctly reject the following setTextAndSelection command as stale.
   const auto newestNode = uiManager.getNewestCloneOfShadowNode(node);
   const auto &sourceNode = newestNode ? *newestNode : node;
+  // RN 0.87's Yoga clone path compares child counts and styles, not identity
+  // order. Passing equally styled siblings in a new order can leave layout
+  // clean and retain their old positions. For structural changes, clone empty
+  // and append through UIManager so Yoga sees the changed structure. Comparing
+  // families (not clone pointers) preserves the cheaper path when only child
+  // props/state changed. Keep the newest native state as the clone source.
+  const bool rebuildChildren = children &&
+      !sameChildFamilies(sourceNode.getChildren(), *children);
+  auto cloneChildren = rebuildChildren
+      ? std::make_shared<const ShadowNodeList>()
+      : children;
+  ShadowNodePtr clone;
   if (runtime != nullptr) {
     auto value = rawPropsValue(*runtime, props, resourceResolver);
-    return uiManager.cloneNode(
+    clone = uiManager.cloneNode(
         sourceNode,
-        std::move(children),
+        std::move(cloneChildren),
         facebook::react::RawProps{*runtime, value});
+  } else {
+    clone = uiManager.cloneNode(
+        sourceNode,
+        std::move(cloneChildren),
+        facebook::react::RawProps{props});
   }
-
-  return uiManager.cloneNode(
-      sourceNode,
-      std::move(children),
-      facebook::react::RawProps{props});
+  if (rebuildChildren) {
+    for (const auto &child : *children) {
+      uiManager.appendChild(clone, child);
+    }
+  }
+  return clone;
 }
 
 void FabricApi::appendChild(

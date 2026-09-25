@@ -17,6 +17,25 @@ function read(relativePath) {
   return readFileSync(new URL(relativePath, import.meta.url), "utf8");
 }
 
+test("invalidates native layout for changed child families without treating prop clones as reorders", () => {
+  const adapter = read(
+    "../../../packages/fabric-host/native/fabric/SolidNativeFabricApi.cpp",
+  );
+  assert.match(adapter, /ShadowNode::sameFamily\(\*left, \*right\)/u);
+  assert.match(
+    adapter,
+    /getNewestCloneOfShadowNode\(node\)[\s\S]*!sameChildFamilies\(sourceNode\.getChildren\(\), \*children\)/u,
+  );
+  assert.match(
+    adapter,
+    /auto cloneChildren = rebuildChildren\s*\? std::make_shared<const ShadowNodeList>\(\)\s*: children/u,
+  );
+  assert.match(
+    adapter,
+    /if \(rebuildChildren\) \{\s*for \(const auto &child : \*children\) \{\s*uiManager\.appendChild\(clone, child\)/u,
+  );
+});
+
 test("keeps package, runtime, Hermes, and native host identities aligned", () => {
   const release = REACT_NATIVE_0_87_BACKEND;
   const applicationManifest = JSON.parse(read("../package.json"));

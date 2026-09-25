@@ -21,6 +21,9 @@ const INITIAL_STATE = "Fabric Host mounted without a framework renderer";
 const UPDATED_STATE = "Physical press updated Fabric through NativeHost";
 const UPDATE_LABEL = "Update framework-free Fabric tree";
 const DISPOSE_LABEL = "Dispose framework-free Fabric tree";
+const ROW_HEIGHT = 36;
+const UPDATED_SEQUENCE = 5;
+const TEARDOWN_SEQUENCE = 6;
 
 const DESCRIPTORS: readonly NativeComponentDescriptor[] = [
   {
@@ -110,6 +113,7 @@ async function run(): Promise<void> {
       titleText: host.allocateNode(surface),
       state: host.allocateNode(surface),
       stateText: host.allocateNode(surface),
+      rowContainer: host.allocateNode(surface),
       update: host.allocateNode(surface),
       updateLabel: host.allocateNode(surface),
       updateLabelText: host.allocateNode(surface),
@@ -117,6 +121,12 @@ async function run(): Promise<void> {
       disposeLabel: host.allocateNode(surface),
       disposeLabelText: host.allocateNode(surface),
     } as const;
+    const rows = ["A", "B", "C"].map((label) => ({
+      label: `Fabric reorder row ${label}`,
+      node: host.allocateNode(surface),
+      text: host.allocateNode(surface),
+      rawText: host.allocateNode(surface),
+    }));
     const mountedSequences = new Set<number>();
     const framedSequences = new Set<number>();
     const lifecycle: HostLifecycleEvent[] = [];
@@ -145,6 +155,20 @@ async function run(): Promise<void> {
       { type: "delete-node", node: nodes.stateText },
       { type: "remove-child", parent: nodes.content, child: nodes.state },
       { type: "delete-node", node: nodes.state },
+      ...rows.flatMap<HostMutation>((row) => [
+        { type: "remove-child", parent: row.text, child: row.rawText },
+        { type: "delete-node", node: row.rawText },
+        { type: "remove-child", parent: row.node, child: row.text },
+        { type: "delete-node", node: row.text },
+        { type: "remove-child", parent: nodes.rowContainer, child: row.node },
+        { type: "delete-node", node: row.node },
+      ]),
+      {
+        type: "remove-child",
+        parent: nodes.content,
+        child: nodes.rowContainer,
+      },
+      { type: "delete-node", node: nodes.rowContainer },
       {
         type: "remove-child",
         parent: nodes.updateLabel,
@@ -198,10 +222,63 @@ async function run(): Promise<void> {
             event.target === nodes.update && event.observedSequence >= 1,
             "The first physical press did not target the update node.",
           );
+          await waitFor(
+            () => mountedSequences.has(1) && framedSequences.has(1),
+            "Fabric Host did not mount and frame the initial rows.",
+          );
+          const initialRows = rows.map((row) =>
+            host.measure(surface, row.node, 1),
+          );
+          for (const [index, measurement] of initialRows.entries()) {
+            invariant(
+              measurement.observedSequence >= 1 &&
+                measurement.width > 0 &&
+                Math.abs(measurement.height - ROW_HEIGHT) < 0.5 &&
+                Math.abs(measurement.y - index * ROW_HEIGHT) < 0.5,
+              `Invalid initial row geometry: ${JSON.stringify(initialRows)}.`,
+            );
+          }
+          // Keep the count, styles, identities, and surrounding tree unchanged.
+          // A simultaneous prop/text update can dirty Yoga and mask a reorder
+          // bug. Exercise the reverse and the return path in separate commits.
+          for (const sequence of [2, 3, 4]) {
+            const orderedRows = sequence === 3 ? rows : [...rows].reverse();
+            requireStructuralCommit(
+              host.commit({
+                surface,
+                sequence,
+                priority: "user-blocking",
+                mutations: orderedRows.map((row) => ({
+                  type: "insert-child",
+                  parent: nodes.rowContainer,
+                  child: row.node,
+                })),
+              }),
+              sequence,
+            );
+            await waitFor(
+              () =>
+                mountedSequences.has(sequence) && framedSequences.has(sequence),
+              `Fabric Host did not mount and frame reorder ${String(sequence)}.`,
+            );
+            const measurements = orderedRows.map((row) =>
+              host.measure(surface, row.node, sequence),
+            );
+            for (const [index, measurement] of measurements.entries()) {
+              invariant(
+                measurement.observedSequence >= sequence &&
+                  measurement.width > 0 &&
+                  Math.abs(measurement.height - ROW_HEIGHT) < 0.5 &&
+                  Math.abs(measurement.y - index * ROW_HEIGHT) < 0.5,
+                `Fabric Host retained stale row positions after reorder ${String(sequence)}: ${JSON.stringify(measurements)}.`,
+              );
+            }
+          }
+          console.log("SOLID_NATIVE_FABRIC_HOST_REORDER_SUCCEEDED");
           const revision = requireStructuralCommit(
             host.commit({
               surface,
-              sequence: 2,
+              sequence: UPDATED_SEQUENCE,
               priority: "user-blocking",
               causalContext: { operationId: "fabric-host-physical-update" },
               mutations: [
@@ -212,7 +289,7 @@ async function run(): Promise<void> {
                 },
               ],
             }),
-            2,
+            UPDATED_SEQUENCE,
           );
           phase = "updated";
           console.log(
@@ -228,16 +305,16 @@ async function run(): Promise<void> {
         invariant(
           phase === "updated" &&
             event.target === nodes.dispose &&
-            event.observedSequence >= 2,
+            event.observedSequence >= UPDATED_SEQUENCE,
           "The second physical press did not target the disposal node after the update.",
         );
         phase = "disposing";
         await waitFor(
           () =>
-            mountedSequences.has(1) &&
-            framedSequences.has(1) &&
-            mountedSequences.has(2) &&
-            framedSequences.has(2),
+            [1, 2, 3, 4, UPDATED_SEQUENCE].every(
+              (sequence) =>
+                mountedSequences.has(sequence) && framedSequences.has(sequence),
+            ),
           "Fabric Host did not publish the initial and updated mount-to-frame boundaries.",
         );
         console.log(
@@ -247,15 +324,15 @@ async function run(): Promise<void> {
         const revision = requireStructuralCommit(
           host.commit({
             surface,
-            sequence: 3,
+            sequence: TEARDOWN_SEQUENCE,
             priority: "user-blocking",
             causalContext: { operationId: "fabric-host-physical-teardown" },
             mutations: teardownMutations(),
           }),
-          3,
+          TEARDOWN_SEQUENCE,
         );
         await waitFor(
-          () => mountedSequences.has(3),
+          () => mountedSequences.has(TEARDOWN_SEQUENCE),
           "Fabric Host did not publish the teardown mount boundary.",
         );
         await host.destroySurface(surface);
@@ -324,6 +401,40 @@ async function run(): Promise<void> {
             },
           },
           { type: "create-text", node: nodes.stateText, text: INITIAL_STATE },
+          {
+            type: "create-element",
+            node: nodes.rowContainer,
+            component: "View",
+            props: {
+              style: { height: rows.length * ROW_HEIGHT, marginBottom: 16 },
+            },
+          },
+          ...rows.flatMap<HostMutation>((row) => [
+            {
+              type: "create-element",
+              node: row.node,
+              component: "View",
+              props: {
+                accessible: true,
+                accessibilityLabel: row.label,
+                style: { height: ROW_HEIGHT, backgroundColor: "#dbeafe" },
+              },
+            },
+            {
+              type: "create-element",
+              node: row.text,
+              component: "Text",
+              props: { style: { fontSize: 16, color: "#111827" } },
+            },
+            { type: "create-text", node: row.rawText, text: row.label },
+            { type: "insert-child", parent: row.text, child: row.rawText },
+            { type: "insert-child", parent: row.node, child: row.text },
+            {
+              type: "insert-child",
+              parent: nodes.rowContainer,
+              child: row.node,
+            },
+          ]),
           {
             type: "create-element",
             node: nodes.update,
@@ -411,6 +522,11 @@ async function run(): Promise<void> {
           },
           { type: "insert-child", parent: nodes.content, child: nodes.title },
           { type: "insert-child", parent: nodes.content, child: nodes.state },
+          {
+            type: "insert-child",
+            parent: nodes.content,
+            child: nodes.rowContainer,
+          },
           { type: "insert-child", parent: nodes.content, child: nodes.update },
           { type: "insert-child", parent: nodes.content, child: nodes.dispose },
           { type: "insert-child", parent: nodes.root, child: nodes.content },
@@ -422,7 +538,7 @@ async function run(): Promise<void> {
       "SOLID_NATIVE_FABRIC_HOST_READY",
       JSON.stringify({
         initialRevision,
-        nodeCount: Object.keys(nodes).length,
+        nodeCount: Object.keys(nodes).length + rows.length * 3,
         platform: host.platform,
       }),
     );

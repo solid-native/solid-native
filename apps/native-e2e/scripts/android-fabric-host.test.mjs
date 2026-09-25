@@ -49,6 +49,15 @@ test("physical framework-free Fabric Host proof keeps its layers aligned", async
   assert.match(runner, /assembleSolidReleaseAndroidTest/u);
   assert.match(runner, /trap cleanup EXIT HUP INT TERM/u);
   assert.match(runner, /SOLID_NATIVE_FABRIC_HOST_FAILED/u);
+  assert.match(runner, /SOLID_NATIVE_FABRIC_HOST_REORDER_SUCCEEDED/u);
+  assert.match(application, /for \(const sequence of \[2, 3, 4\]\)/u);
+  assert.match(application, /host\.measure\(surface, row\.node, sequence\)/u);
+  assert.match(instrumentation, /assertRowOrder\(listOf\("A", "B", "C"\)\)/u);
+  assert.match(instrumentation, /assertRowOrder\(listOf\("C", "B", "A"\)\)/u);
+  assert.match(
+    instrumentation,
+    /bounds\[index\]\.top - bounds\[index - 1\]\.top/u,
+  );
   assert.match(runner, /finish_cleanup/u);
   assert.ok(
     runner.lastIndexOf("finish_cleanup") <

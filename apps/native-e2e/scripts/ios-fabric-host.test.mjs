@@ -55,6 +55,16 @@ test("physical framework-free iOS Fabric Host proof keeps its layers aligned", a
     /codesign --verify --deep --strict "\$TEST_BUNDLE_PATH"/u,
   );
   assert.match(runner, /SOLID_NATIVE_FABRIC_HOST_FRAME_SUCCEEDED/u);
+  assert.match(runner, /SOLID_NATIVE_FABRIC_HOST_REORDER_SUCCEEDED/u);
+  assert.match(application, /for \(const sequence of \[2, 3, 4\]\)/u);
+  assert.match(application, /host\.measure\(surface, row\.node, sequence\)/u);
+  assert.match(application, /measurement\.y - index \* ROW_HEIGHT/u);
+  assert.match(automation, /assertRowOrder\(\["A", "B", "C"\]\)/u);
+  assert.match(automation, /assertRowOrder\(\["C", "B", "A"\]\)/u);
+  assert.match(
+    automation,
+    /frames\[index\]\.minY - frames\[index - 1\]\.minY/u,
+  );
   assert.match(runner, /device uninstall app/u);
   assert.match(runner, /The disposable iOS framework-free Fabric Host/u);
   assert.equal(

@@ -100,6 +100,22 @@ The first implementation should favor correctness over cleverness. A transaction
 
 Potential synchronous boundaries include imperative measurement, focus, text selection, and platform callbacks that require a committed view. These should be explicit and rare.
 
+The current Fabric coordinator receives mutation deltas, but still copies its
+logical node map and traverses the mounted tree on each structural commit.
+Unchanged Fabric shadow nodes are reused; a full traversal does not mean a full
+native remount. Incremental staging and dirty-path materialization remain
+performance work, not a limitation imposed by the batched host contract. Fewer
+JSI calls alone do not establish a performance advantage.
+
+Native child identity changes require particular care in the pinned RN 0.87
+adapter: its direct clone-with-children path can retain clean Yoga layout when
+equally styled siblings swap positions. Fabric Host compares child families and
+uses an empty clone followed by native appends when their membership or order
+changes. Prop-only clones of the same child families keep the direct clone path,
+and both paths rebase on the newest native state. The framework-free hardware
+proof reverses, restores, and reverses the same fixed-height rows without
+changing their styles or count, then checks their geometry and exact teardown.
+
 ## Solid 2 async boundaries and actions
 
 Solid 2 computations can return promises or async iterables directly. A

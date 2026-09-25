@@ -78,7 +78,11 @@ pnpm --filter @solid-native/native-e2e ios:fabric-host:test
 ```
 
 On a connected phone, each proof mounts a native tree from raw host transactions,
-receives a physical touchscreen press through Fabric, commits a native text
-update, observes the exact mount and next-frame lifecycle events, then deletes
-every node and stops the surface. Their source-map gates also reject any
-accidental framework source in the Release bundle.
+receives a physical touchscreen press through Fabric, reverses and restores
+equally styled rows without changing their count or identity, and commits a
+native text update. The proof checks native row measurements after each reorder
+and onscreen row positions through platform automation, observes the exact mount
+and next-frame lifecycle events, then deletes every node and stops the surface.
+Their source-map gates also reject any accidental framework source in the
+Release bundle. A passing build or source-contract test is not physical-device
+qualification of this scenario.
