@@ -446,16 +446,37 @@ const RootProvider = NativeRootContext as Component<{
 }>;
 
 function renderIntoRoot(code: () => unknown, root: NativeRoot): () => void {
-  return universal.render(
-    () =>
-      solidCreateComponent(RootProvider, {
-        value: root,
-        get children() {
-          return code();
-        },
-      }) as NativeNode,
-    root.container,
-  );
+  let setupFailed = false;
+  let setupError: unknown;
+  try {
+    return universal.render(
+      () =>
+        solidCreateComponent(RootProvider, {
+          value: root,
+          get children() {
+            try {
+              return code();
+            } catch (error) {
+              setupFailed = true;
+              setupError = error;
+              throw error;
+            }
+          },
+        }) as NativeNode,
+      root.container,
+    );
+  } catch (error) {
+    if (
+      !setupFailed ||
+      error === setupError ||
+      (error instanceof Error && error.cause === setupError)
+    ) {
+      throw error;
+    }
+    // Universal's rollback can replace the original setup error if a reactive
+    // owner cleanup throws while unwinding. Preserve the setup failure.
+    throw setupError;
+  }
 }
 
 function createNativeApplication(

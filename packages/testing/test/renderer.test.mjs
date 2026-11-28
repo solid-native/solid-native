@@ -115,12 +115,15 @@ import {
 } from "@solid-native/navigation";
 import {
   Errored,
+  For,
   Loading,
   Show,
+  compareNativeNodeOrder,
   createComponent,
   createElement,
   createSignal,
   insert,
+  insertNode,
   mount,
   mountAsync,
 } from "@solid-native/renderer";
@@ -17988,3 +17991,129 @@ test("retains every distinct native root disposal failure", async () => {
     return true;
   });
 });
+
+test("maintains intrusive sibling links across keyed reversals, moves, and ordering", async () => {
+  const host = createRendererHost();
+  const initialRows = Array.from({ length: 250 }, (_, index) => ({
+    id: `row-${String(index)}`,
+  }));
+  const [rows, setRows] = createSignal(initialRows);
+  const refs = new Map();
+  let containerNode;
+  const app = mount(
+    () =>
+      createComponent(View, {
+        ref(node) {
+          containerNode = node;
+        },
+        get children() {
+          return createComponent(For, {
+            get each() {
+              return rows();
+            },
+            children: (row) =>
+              createComponent(View, {
+                testID: row.id,
+                ref(node) {
+                  refs.set(row.id, node);
+                },
+              }),
+          });
+        },
+      }),
+    host,
+    { surface: { name: "intrusive-sibling-links" }, autoCommit: false },
+  );
+  await app.root.flush();
+
+  const walkElementTestIds = (parent) => {
+    const ids = [];
+    for (
+      let child = parent.firstChild;
+      child !== undefined;
+      child = child.nextSibling
+    ) {
+      if (child.kind !== "element") continue;
+      for (const [id, node] of refs) {
+        if (node === child) {
+          ids.push(id);
+          break;
+        }
+      }
+    }
+    return ids;
+  };
+
+  assert.equal(refs.size, 250);
+  assert.ok(compareNativeNodeOrder(refs.get("row-0"), refs.get("row-249")) < 0);
+  assert.ok(compareNativeNodeOrder(refs.get("row-249"), refs.get("row-0")) > 0);
+  assert.equal(compareNativeNodeOrder(refs.get("row-5"), refs.get("row-5")), 0);
+
+  // Self-anchor insertion is a no-op that preserves sibling links and emits no mutation.
+  const commitsBeforeSelfAnchor = host.commits.length;
+  insertNode(containerNode, refs.get("row-10"), refs.get("row-10"));
+  assert.equal(await app.root.flush(), undefined);
+  assert.equal(host.commits.length, commitsBeforeSelfAnchor);
+
+  const reversed = initialRows.toReversed();
+  setRows(reversed);
+  await app.root.flush();
+
+  const snapshot = host.getSurfaceSnapshot(app.root.surfaceId);
+  const hostView = snapshot.nodes.find(
+    (node) =>
+      node.kind === "element" &&
+      node.component === "View" &&
+      node.children.length === 250,
+  );
+  assert.ok(hostView !== undefined);
+  const hostTestIds = hostView.children.map(
+    (handle) =>
+      snapshot.nodes.find((node) => node.node === handle)?.props.testID,
+  );
+  assert.deepEqual(
+    hostTestIds,
+    reversed.map((row) => row.id),
+  );
+  assert.deepEqual(
+    walkElementTestIds(containerNode),
+    reversed.map((row) => row.id),
+  );
+  assert.ok(compareNativeNodeOrder(refs.get("row-249"), refs.get("row-0")) < 0);
+
+  await app.dispose();
+  assert.equal(containerNode.firstChild, undefined);
+  assert.equal(refs.get("row-0").nextSibling, undefined);
+});
+
+test(
+  "preserves the initial render setup error when owner cleanup also throws",
+  terminalSolidFailureOnly,
+  async () => {
+    const host = createRendererHost();
+    const setupFailure = new Error("initial setup failure");
+    const cleanupFailure = new Error("unwind cleanup failure");
+    try {
+      await assert.rejects(
+        () =>
+          mountAsync(
+            () => {
+              onCleanup(() => {
+                throw cleanupFailure;
+              });
+              throw setupFailure;
+            },
+            host,
+            {
+              surface: { name: "setup-error-vs-cleanup-error" },
+              autoCommit: false,
+            },
+          ),
+        (error) => error === setupFailure || error?.cause === setupFailure,
+      );
+    } finally {
+      resetErrorHalt();
+    }
+    assert.equal(host.hasSurface(1), false);
+  },
+);

@@ -194,8 +194,11 @@ interface NodeState {
   handle?: NodeHandle;
   readonly component?: string;
   text?: string;
-  parent?: NativeNode;
-  readonly children: NativeNode[];
+  parent?: NativeNode | undefined;
+  firstChild?: NativeNode | undefined;
+  lastChild?: NativeNode | undefined;
+  previousSibling?: NativeNode | undefined;
+  nextSibling?: NativeNode | undefined;
   readonly props: Map<string, HostValue>;
   readonly events: Map<string, EventRegistration>;
   readonly captureEvents: Map<string, EventRegistration>;
@@ -324,15 +327,11 @@ export class NativeNode {
   }
 
   get firstChild(): NativeNode | undefined {
-    return stateOf(this).children[0];
+    return stateOf(this).firstChild;
   }
 
   get nextSibling(): NativeNode | undefined {
-    const state = stateOf(this);
-    if (state.parent === undefined) return undefined;
-    const siblings = stateOf(state.parent).children;
-    const index = siblings.indexOf(this);
-    return index === -1 ? undefined : siblings[index + 1];
+    return stateOf(this).nextSibling;
   }
 
   measure(): Promise<NativeMeasurement> {
@@ -382,6 +381,43 @@ function createNode(state: NodeState): NativeNode {
   return node;
 }
 
+function unlinkChild(
+  parentState: NodeState,
+  node: NativeNode,
+  nodeState: NodeState,
+): void {
+  const previous = nodeState.previousSibling;
+  const next = nodeState.nextSibling;
+  if (previous !== undefined) stateOf(previous).nextSibling = next;
+  else if (parentState.firstChild === node) parentState.firstChild = next;
+  if (next !== undefined) stateOf(next).previousSibling = previous;
+  else if (parentState.lastChild === node) parentState.lastChild = previous;
+  nodeState.previousSibling = undefined;
+  nodeState.nextSibling = undefined;
+  nodeState.parent = undefined;
+}
+
+function linkChild(
+  parent: NativeNode,
+  parentState: NodeState,
+  node: NativeNode,
+  nodeState: NodeState,
+  anchor?: NativeNode,
+): void {
+  const anchorState = anchor === undefined ? undefined : stateOf(anchor);
+  const previous =
+    anchorState === undefined
+      ? parentState.lastChild
+      : anchorState.previousSibling;
+  nodeState.parent = parent;
+  nodeState.previousSibling = previous;
+  nodeState.nextSibling = anchor;
+  if (previous !== undefined) stateOf(previous).nextSibling = node;
+  else parentState.firstChild = node;
+  if (anchorState !== undefined) anchorState.previousSibling = node;
+  else parentState.lastChild = node;
+}
+
 /** @internal Runs a host mutation with the causal annotations of a node. */
 export function runWithNativeNodeCausalContext<T>(
   node: NativeNode,
@@ -414,7 +450,6 @@ export function createDetachedNativeText(value: string): NativeNode {
   return createNode({
     kind: "text",
     text: value,
-    children: [],
     props: new Map(),
     events: new Map(),
     captureEvents: new Map(),
@@ -425,7 +460,6 @@ export function createDetachedNativeText(value: string): NativeNode {
 export function createDetachedNativeSentinel(): NativeNode {
   return createNode({
     kind: "sentinel",
-    children: [],
     props: new Map(),
     events: new Map(),
     captureEvents: new Map(),
@@ -519,7 +553,6 @@ export class NativeRoot {
         kind: "element",
         handle,
         component,
-        children: [],
         props: new Map(),
         events: new Map(),
         captureEvents: new Map(),
@@ -993,7 +1026,6 @@ export class NativeRoot {
       kind: "element",
       handle,
       component: resolvedComponent,
-      children: [],
       props: new Map(Object.entries(props)),
       events: new Map(),
       captureEvents: new Map(),
@@ -1145,27 +1177,23 @@ export class NativeRoot {
       ancestor = stateOf(ancestor).parent;
     }
 
+    if (anchor === node) return;
+
     if (nodeState.parent !== undefined) {
-      const oldSiblings = stateOf(nodeState.parent).children;
-      const oldIndex = oldSiblings.indexOf(node);
-      if (oldIndex !== -1) oldSiblings.splice(oldIndex, 1);
+      unlinkChild(stateOf(nodeState.parent), node, nodeState);
     }
 
-    let index =
-      anchor === undefined
-        ? parentState.children.length
-        : parentState.children.indexOf(anchor);
-    if (index < 0) index = parentState.children.length;
-    parentState.children.splice(index, 0, node);
-    nodeState.parent = parent;
+    linkChild(parent, parentState, node, nodeState, anchor);
     this.#pendingDetached.delete(node);
 
     if (nodeState.kind !== "sentinel") {
       let before: NodeHandle | undefined;
-      for (let next = index + 1; next < parentState.children.length; next++) {
-        const candidate = stateOf(
-          parentState.children[next] as NativeNode,
-        ).handle;
+      for (
+        let next = nodeState.nextSibling;
+        next !== undefined;
+        next = stateOf(next).nextSibling
+      ) {
+        const candidate = stateOf(next).handle;
         if (candidate !== undefined) {
           before = candidate;
           break;
@@ -1184,10 +1212,8 @@ export class NativeRoot {
   removeNode(parent: NativeNode, node: NativeNode): void {
     const parentState = this.#requireNode(parent);
     const nodeState = this.#requireNode(node);
-    const index = parentState.children.indexOf(node);
-    if (index === -1 || nodeState.parent !== parent) return;
-    parentState.children.splice(index, 1);
-    delete nodeState.parent;
+    if (nodeState.parent !== parent) return;
+    unlinkChild(parentState, node, nodeState);
     this.#pendingDetached.add(node);
     if (nodeState.kind !== "sentinel") {
       this.#queueMutation({
@@ -1525,9 +1551,12 @@ export class NativeRoot {
             child: requireHandle(node),
           });
         }
-        delete state.parent;
+        state.parent = undefined;
+        state.firstChild = undefined;
+        state.lastChild = undefined;
+        state.previousSibling = undefined;
+        state.nextSibling = undefined;
       }
-      for (const node of this.#nodes) stateOf(node).children.length = 0;
       this.#pendingDetached.clear();
       for (const node of this.#nodes) {
         if (stateOf(node).kind !== "sentinel") {
@@ -1670,7 +1699,11 @@ export class NativeRoot {
       this.#scheduleCommit();
     }
 
-    for (const child of state.children) {
+    for (
+      let child = state.firstChild;
+      child !== undefined;
+      child = stateOf(child).nextSibling
+    ) {
       const childState = stateOf(child);
       if (childState.parent !== node) {
         throw new Error("Retained native subtree has an invalid child link.");
@@ -1689,7 +1722,11 @@ export class NativeRoot {
     const reclaim = (node: NativeNode): void => {
       if (!this.#nodes.has(node)) return;
       const state = stateOf(node);
-      for (const child of [...state.children]) {
+      for (
+        let child = state.firstChild;
+        child !== undefined;
+        child = stateOf(child).nextSibling
+      ) {
         const childState = stateOf(child);
         if (childState.kind !== "sentinel") {
           this.#pending.push({
@@ -2282,14 +2319,14 @@ export function nativeNodeParent(node: NativeNode): NativeNode | undefined {
 
 /** @internal */
 export function nativeNodeFirstChild(node: NativeNode): NativeNode | undefined {
-  return stateOf(node).children[0];
+  return stateOf(node).firstChild;
 }
 
 /** @internal */
 export function nativeNodeNextSibling(
   node: NativeNode,
 ): NativeNode | undefined {
-  return node.nextSibling;
+  return stateOf(node).nextSibling;
 }
 
 /** @internal Component facades use this for current logical tree ordering. */
@@ -2335,9 +2372,22 @@ export function compareNativeNodeOrder(
   ) {
     throw new Error("Cannot compare incomplete native node paths.");
   }
-  const siblings = stateOf(parent).children;
-  const leftIndex = siblings.indexOf(leftChild);
-  const rightIndex = siblings.indexOf(rightChild);
+  let leftIndex = -1;
+  let rightIndex = -1;
+  let index = 0;
+  for (
+    let child = stateOf(parent).firstChild;
+    child !== undefined;
+    child = stateOf(child).nextSibling, index++
+  ) {
+    if (child === leftChild) {
+      leftIndex = index;
+      if (rightIndex >= 0) break;
+    } else if (child === rightChild) {
+      rightIndex = index;
+      if (leftIndex >= 0) break;
+    }
+  }
   if (leftIndex < 0 || rightIndex < 0) {
     throw new Error("Cannot compare native nodes outside their parent tree.");
   }

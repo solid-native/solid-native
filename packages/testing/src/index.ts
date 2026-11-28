@@ -95,12 +95,75 @@ type MutableText = {
 
 type MutableNode = MutableElement | MutableText;
 
-interface MutableSurface {
+interface MutableNodeStore {
+  get(node: NodeHandle): MutableNode | undefined;
+  has(node: NodeHandle): boolean;
+  set(node: NodeHandle, value: MutableNode): unknown;
+  delete(node: NodeHandle): boolean;
+}
+
+class StagedNodeStore implements MutableNodeStore {
+  readonly #committed: Map<NodeHandle, MutableNode>;
+  readonly #changes = new Map<NodeHandle, MutableNode>();
+  readonly #removed = new Set<NodeHandle>();
+
+  constructor(committed: Map<NodeHandle, MutableNode>) {
+    this.#committed = committed;
+  }
+
+  has(node: NodeHandle): boolean {
+    if (this.#changes.has(node)) return true;
+    if (this.#removed.has(node)) return false;
+    return this.#committed.has(node);
+  }
+
+  get(node: NodeHandle): MutableNode | undefined {
+    const changed = this.#changes.get(node);
+    if (changed !== undefined) return changed;
+    if (this.#removed.has(node)) return undefined;
+    const committed = this.#committed.get(node);
+    if (committed === undefined) return undefined;
+    const copy = cloneNode(committed);
+    this.#changes.set(node, copy);
+    return copy;
+  }
+
+  set(node: NodeHandle, value: MutableNode): this {
+    this.#removed.delete(node);
+    this.#changes.set(node, value);
+    return this;
+  }
+
+  delete(node: NodeHandle): boolean {
+    if (!this.has(node)) return false;
+    this.#changes.delete(node);
+    if (this.#committed.has(node)) this.#removed.add(node);
+    return true;
+  }
+
+  publish(): readonly NodeHandle[] {
+    const deleted: NodeHandle[] = [];
+    for (const node of this.#removed) {
+      this.#committed.delete(node);
+      deleted.push(node);
+    }
+    for (const [node, value] of this.#changes) {
+      this.#committed.set(node, value);
+    }
+    return deleted;
+  }
+}
+
+interface MutableSurfaceBase {
   readonly id: SurfaceId;
   readonly name: string;
   readonly initialProps: HostProps;
   nextNode: NodeHandle;
   sequence: CommitSequence;
+  nodes: MutableNodeStore;
+}
+
+interface MutableSurface extends MutableSurfaceBase {
   nodes: Map<NodeHandle, MutableNode>;
 }
 
@@ -204,7 +267,7 @@ function cloneDescriptor(
 }
 
 function getNode(
-  surface: MutableSurface,
+  surface: MutableSurfaceBase,
   node: NodeHandle,
   operation: string,
 ): MutableNode {
@@ -218,7 +281,7 @@ function getNode(
 }
 
 function getElement(
-  surface: MutableSurface,
+  surface: MutableSurfaceBase,
   node: NodeHandle,
   operation: string,
 ): MutableElement {
@@ -304,23 +367,20 @@ export class InMemoryHost implements NativeHost {
       );
     }
 
-    const staged: MutableSurface = {
+    const stagedNodes = new StagedNodeStore(current.nodes);
+    const staged: MutableSurfaceBase = {
       ...current,
-      nodes: new Map(
-        [...current.nodes].map(([handle, node]) => [handle, cloneNode(node)]),
-      ),
+      nodes: stagedNodes,
     };
 
     for (const mutation of transaction.mutations) {
       this.#applyMutation(staged, mutation);
     }
 
-    staged.sequence = transaction.sequence;
-    this.#surfaces.set(staged.id, staged);
-    for (const node of current.nodes.keys()) {
-      if (!staged.nodes.has(node)) {
-        this.#measurements.delete(this.#measurementKey(staged.id, node));
-      }
+    const deletedNodes = stagedNodes.publish();
+    current.sequence = transaction.sequence;
+    for (const node of deletedNodes) {
+      this.#measurements.delete(this.#measurementKey(current.id, node));
     }
     this.#commits.push(cloneCommit(transaction));
 
@@ -331,9 +391,9 @@ export class InMemoryHost implements NativeHost {
       const mountedAt = this.#clock();
       const mountEvent: HostLifecycleEvent = {
         type: "commit-mounted",
-        surface: staged.id,
-        sequence: staged.sequence,
-        hostRevision: staged.sequence,
+        surface: current.id,
+        sequence: current.sequence,
+        hostRevision: current.sequence,
         commitStartedAt,
         mountedAt,
         mountLatency: Math.max(0, mountedAt - commitStartedAt),
@@ -345,9 +405,9 @@ export class InMemoryHost implements NativeHost {
       const frameStartedAt = this.#clock();
       const frameEvent: HostLifecycleEvent = {
         type: "commit-frame",
-        surface: staged.id,
-        sequence: staged.sequence,
-        hostRevision: staged.sequence,
+        surface: current.id,
+        sequence: current.sequence,
+        hostRevision: current.sequence,
         mountedAt,
         frameStartedAt,
         frameLatency: Math.max(0, frameStartedAt - commitStartedAt),
@@ -360,10 +420,10 @@ export class InMemoryHost implements NativeHost {
     }
 
     return {
-      surface: staged.id,
-      sequence: staged.sequence,
+      surface: current.id,
+      sequence: current.sequence,
       mounted: true,
-      ...(producedRevision ? { hostRevision: staged.sequence } : {}),
+      ...(producedRevision ? { hostRevision: current.sequence } : {}),
     };
   }
 
@@ -526,7 +586,7 @@ export class InMemoryHost implements NativeHost {
     return `${surface}:${node}`;
   }
 
-  #applyMutation(surface: MutableSurface, mutation: HostMutation): void {
+  #applyMutation(surface: MutableSurfaceBase, mutation: HostMutation): void {
     switch (mutation.type) {
       case "create-element": {
         this.#assertNodeCanBeCreated(surface, mutation.node);
@@ -662,7 +722,7 @@ export class InMemoryHost implements NativeHost {
     }
   }
 
-  #assertNodeCanBeCreated(surface: MutableSurface, node: NodeHandle): void {
+  #assertNodeCanBeCreated(surface: MutableSurfaceBase, node: NodeHandle): void {
     if (node <= 0 || node >= surface.nextNode) {
       throw new Error(
         `Node ${node} was not allocated on surface ${surface.id}.`,
@@ -674,7 +734,7 @@ export class InMemoryHost implements NativeHost {
   }
 
   #insertChild(
-    surface: MutableSurface,
+    surface: MutableSurfaceBase,
     mutation: Extract<HostMutation, { readonly type: "insert-child" }>,
   ): void {
     const parent = getElement(

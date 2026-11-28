@@ -27,7 +27,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit && node --check benchmark/*.mjs && node --check test/strict-solid-diagnostics.mjs",
-    "benchmark": "pnpm --filter '@solid-native/testing...' build && node --conditions=browser --expose-gc benchmark/causal-overhead.mjs && node --conditions=browser --expose-gc benchmark/native-navigation.mjs && node --conditions=browser --expose-gc benchmark/virtualized-list.mjs",
+    "benchmark": "pnpm --filter '@solid-native/testing...' build && node --conditions=browser --expose-gc benchmark/causal-overhead.mjs && node --conditions=browser --expose-gc benchmark/native-navigation.mjs && node --conditions=browser --expose-gc benchmark/virtualized-list.mjs && node --conditions=browser --expose-gc benchmark/renderer-scaling.mjs",
     "test": "pnpm --filter '@solid-native/testing...' build && node --conditions=browser --test test/*.test.mjs && node --conditions=browser --conditions=development --import ./test/strict-solid-diagnostics.mjs --test test/*.test.mjs"
   },
   "dependencies": {
