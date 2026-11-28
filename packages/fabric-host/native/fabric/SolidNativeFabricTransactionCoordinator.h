@@ -42,8 +42,8 @@ struct NodeMeasurement final {
 };
 
 // Applies the versioned Solid Native host transaction envelope to one Fabric
-// surface. The coordinator owns the logical tree and only swaps it after the
-// entire mutation list has validated and Fabric has accepted the root commit.
+// surface. The coordinator owns the logical tree, stages only edited records,
+// and publishes them after validation and the Fabric root commit return.
 class TransactionCoordinator final {
  public:
   explicit TransactionCoordinator(int32_t surfaceId);

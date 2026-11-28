@@ -24,6 +24,7 @@ Pod::Spec.new do |spec|
   spec.source_files = [
     "apple/SolidNativeDebugRequest.mm",
     "fabric/SolidNativeDebugRequest.h",
+    "fabric/SolidNativeDirtyNodes.h",
     "fabric/SolidNativeFabricApi.cpp",
     "fabric/SolidNativeFabricApi.h",
     "fabric/SolidNativeFabricApplication.h",
@@ -35,6 +36,7 @@ Pod::Spec.new do |spec|
     "fabric/SolidNativeFabricTransactionCoordinator.cpp",
     "fabric/SolidNativeFabricTransactionCoordinator.h",
     "fabric/SolidNativeFabricTransactionCoordinatorApple.mm",
+    "fabric/SolidNativeStagedNodeMap.h",
     "fabric/SolidNativeStartupFailureView.h",
     "fabric/SolidNativeStartupFailureView.mm",
     "worklets/SolidNativeUIWorklet.cpp"
@@ -46,10 +48,12 @@ Pod::Spec.new do |spec|
     "fabric/SolidNativeStartupFailureView.h"
   ]
   spec.private_header_files = [
+    "fabric/SolidNativeDirtyNodes.h",
     "fabric/SolidNativeFabricApi.h",
     "fabric/SolidNativeFabricJSIBinding.h",
     "fabric/SolidNativeFabricSurface.h",
-    "fabric/SolidNativeFabricTransactionCoordinator.h"
+    "fabric/SolidNativeFabricTransactionCoordinator.h",
+    "fabric/SolidNativeStagedNodeMap.h"
   ]
   spec.header_mappings_dir = "fabric"
   spec.pod_target_xcconfig = {

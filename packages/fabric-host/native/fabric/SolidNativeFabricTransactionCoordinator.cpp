@@ -20,6 +20,8 @@
 #include <react/renderer/uimanager/UIManager.h>
 
 #include "SolidNativeFabricApi.h"
+#include "SolidNativeDirtyNodes.h"
+#include "SolidNativeStagedNodeMap.h"
 
 namespace solid_native::fabric::react_native {
 namespace {
@@ -50,7 +52,10 @@ struct NodeRecord {
   folly::dynamic fabricProps{folly::dynamic::object};
   std::vector<ShadowNodePtr> fabricChildren;
   ShadowNodePtr shadowNode;
+  bool dirty{true};
 };
+
+using StagedNodes = StagedNodeMap<NodeRecord>;
 
 struct Command {
   Handle node;
@@ -143,7 +148,8 @@ folly::dynamic requireProps(
   return requireObject(value, path);
 }
 
-NodeRecord &requireNode(NodeMap &nodes, Handle handle, const char *operation) {
+const NodeRecord &requireNode(
+    const NodeMap &nodes, Handle handle, const char *operation) {
   auto iterator = nodes.find(handle);
   if (iterator == nodes.end()) {
     throw std::invalid_argument(
@@ -153,11 +159,23 @@ NodeRecord &requireNode(NodeMap &nodes, Handle handle, const char *operation) {
   return iterator->second;
 }
 
-NodeRecord &requireElement(
-    NodeMap &nodes,
+const NodeRecord &requireNode(
+    const StagedNodes &nodes, Handle handle, const char *operation) {
+  const auto *node = nodes.get(handle);
+  if (node == nullptr) {
+    throw std::invalid_argument(
+        std::string("Cannot ") + operation + ": node " +
+        std::to_string(handle) + " does not exist.");
+  }
+  return *node;
+}
+
+template <typename Nodes>
+const NodeRecord &requireElement(
+    const Nodes &nodes,
     Handle handle,
     const char *operation) {
-  auto &node = requireNode(nodes, handle, operation);
+  const auto &node = requireNode(nodes, handle, operation);
   if (node.kind != NodeRecord::Kind::Element) {
     throw std::invalid_argument(
         std::string("Cannot ") + operation + ": node " +
@@ -166,20 +184,19 @@ NodeRecord &requireElement(
   return node;
 }
 
-const NodeRecord &requireNode(
-    const NodeMap &nodes,
-    Handle handle,
-    const char *operation) {
-  auto iterator = nodes.find(handle);
-  if (iterator == nodes.end()) {
-    throw std::invalid_argument(
-        std::string("Cannot ") + operation + ": node " +
-        std::to_string(handle) + " does not exist.");
-  }
-  return iterator->second;
+NodeRecord &editNode(
+    StagedNodes &nodes, Handle handle, const char *operation) {
+  (void)requireNode(nodes, handle, operation);
+  return *nodes.edit(handle);
 }
 
-std::string fabricComponentFor(const NodeRecord &node, const NodeMap &nodes) {
+NodeRecord &editElement(
+    StagedNodes &nodes, Handle handle, const char *operation) {
+  (void)requireElement(nodes, handle, operation);
+  return *nodes.edit(handle);
+}
+
+std::string fabricComponentFor(const NodeRecord &node, const StagedNodes &nodes) {
   if (node.kind == NodeRecord::Kind::Text) {
     return "RCTRawText";
   }
@@ -624,13 +641,15 @@ bool sameChildren(
 
 ShadowNodePtr materializeNode(
     Handle handle,
-    NodeMap &nodes,
+    StagedNodes &nodes,
     facebook::react::UIManager &uiManager,
     facebook::react::SurfaceId surfaceId,
     facebook::jsi::Runtime *runtime,
     const NativeResourceResolver *resourceResolver,
     std::unordered_set<Handle> &visiting) {
-  auto &node = requireNode(nodes, handle, "materialize node");
+  const auto &existing = requireNode(nodes, handle, "materialize node");
+  if (!existing.dirty && existing.shadowNode) return existing.shadowNode;
+  auto &node = editNode(nodes, handle, "materialize node");
   if (!visiting.insert(handle).second) {
     throw std::invalid_argument("The staged native tree contains a cycle.");
   }
@@ -692,10 +711,12 @@ ShadowNodePtr materializeNode(
   node.fabricComponent = component;
   node.fabricProps = nextProps;
   node.fabricChildren = std::move(children);
+  node.dirty = false;
   return node.shadowNode;
 }
 
-bool isMounted(const NodeRecord &node, const NodeMap &nodes) {
+template <typename Nodes>
+bool isMounted(const NodeRecord &node, const Nodes &nodes) {
   const NodeRecord *current = &node;
   std::unordered_set<Handle> seen;
   while (true) {
@@ -704,9 +725,7 @@ bool isMounted(const NodeRecord &node, const NodeMap &nodes) {
       return current->kind == NodeRecord::Kind::Element &&
           current->component == "RootView";
     }
-    auto iterator = nodes.find(*current->parent);
-    if (iterator == nodes.end()) return false;
-    current = &iterator->second;
+    current = &requireNode(nodes, *current->parent, "resolve mounted ancestor");
   }
 }
 
@@ -767,7 +786,8 @@ class TransactionCoordinator::Impl {
     }
     validateCausalContext(transaction);
 
-    NodeMap staged = nodes_;
+    StagedNodes staged(nodes_);
+    auto roots = roots_;
     std::vector<Command> commands;
     const auto &mutations = requireArray(
         requireMember(transaction, "mutations", "transaction"),
@@ -781,6 +801,7 @@ class TransactionCoordinator::Impl {
           requireMember(mutation, "type", path), path + ".type");
       applyMutation(
           staged,
+          roots,
           commands,
           mutation,
           type,
@@ -816,13 +837,6 @@ class TransactionCoordinator::Impl {
       return sequence_;
     }
 
-    std::vector<Handle> roots;
-    for (const auto &[handle, node] : staged) {
-      if (node.kind == NodeRecord::Kind::Element &&
-          node.component == "RootView" && !node.parent.has_value()) {
-        roots.push_back(handle);
-      }
-    }
     if (roots.size() > 1) {
       throw std::invalid_argument(
           "A Fabric surface cannot contain multiple RootView nodes.");
@@ -832,7 +846,7 @@ class TransactionCoordinator::Impl {
     if (!roots.empty()) {
       std::unordered_set<Handle> visiting;
       rootChildren->push_back(materializeNode(
-          roots.front(),
+          *roots.begin(),
           staged,
           uiManager,
           surfaceId_,
@@ -840,11 +854,13 @@ class TransactionCoordinator::Impl {
           resourceResolver,
           visiting));
     }
+    staged.preparePublish();
     FabricApi::completeSurface(uiManager, surfaceId_, rootChildren);
     const auto fabricRevision =
         FabricApi::currentRevisionNumber(uiManager, surfaceId_);
 
-    nodes_ = std::move(staged);
+    staged.publish();
+    roots_ = std::move(roots);
     sequence_ = sequence;
     fabricRevision_ = fabricRevision;
     return sequence_;
@@ -896,6 +912,7 @@ class TransactionCoordinator::Impl {
   void reset() {
     std::lock_guard lock(mutex_);
     nodes_.clear();
+    roots_.clear();
     sequence_ = 0;
     fabricRevision_ = 0;
   }
@@ -917,7 +934,8 @@ class TransactionCoordinator::Impl {
 
  private:
   static void applyMutation(
-      NodeMap &nodes,
+      StagedNodes &nodes,
+      std::unordered_set<Handle> &roots,
       std::vector<Command> &commands,
       const folly::dynamic &mutation,
       const std::string &type,
@@ -957,7 +975,8 @@ class TransactionCoordinator::Impl {
             "Node " + std::to_string(handle) +
             " is missing its Fabric instance identity.");
       }
-      nodes.emplace(handle, std::move(node));
+      nodes.insert(handle, std::move(node));
+      if (component == "RootView") roots.insert(handle);
       return;
     }
     if (type == "create-text") {
@@ -986,13 +1005,19 @@ class TransactionCoordinator::Impl {
             "Node " + std::to_string(handle) +
             " is missing its Fabric instance identity.");
       }
-      nodes.emplace(handle, std::move(node));
+      nodes.insert(handle, std::move(node));
       return;
     }
     if (type == "update-props") {
       const auto handle = requireInteger(
           requireMember(mutation, "node", path), memberPath, true);
-      auto &node = requireElement(nodes, handle, "update props");
+      auto &node = editElement(nodes, handle, "update props");
+      invalidateNodeAncestors(nodes, handle);
+#if defined(__ANDROID__)
+      const auto previousScrollComponent = node.component == "ScrollView"
+          ? fabricComponentFor(node, nodes)
+          : std::string{};
+#endif
       auto props = requireProps(
           requireMember(mutation, "props", path), path + ".props");
       const auto &removed = requireArray(
@@ -1009,16 +1034,30 @@ class TransactionCoordinator::Impl {
       for (const auto &item : props.items()) {
         node.props[item.first] = item.second;
       }
+#if defined(__ANDROID__)
+      // Scroll content's native descriptor depends on its parent's horizontal
+      // prop. Its own props need not change when the parent switches axes.
+      if (node.component == "ScrollView" &&
+          previousScrollComponent != fabricComponentFor(node, nodes)) {
+        for (const auto child : node.children) {
+          if (requireNode(nodes, child, "resolve scroll child").component ==
+              "ScrollContentView") {
+            invalidateNodeAncestors(nodes, child);
+          }
+        }
+      }
+#endif
       return;
     }
     if (type == "update-text") {
       const auto handle = requireInteger(
           requireMember(mutation, "node", path), memberPath, true);
-      auto &node = requireNode(nodes, handle, "update text");
+      auto &node = editNode(nodes, handle, "update text");
       if (node.kind != NodeRecord::Kind::Text) {
         throw std::invalid_argument(
             "Cannot update text on an element node.");
       }
+      invalidateNodeAncestors(nodes, handle);
       node.text = requireString(
           requireMember(mutation, "text", path), path + ".text");
       return;
@@ -1026,7 +1065,8 @@ class TransactionCoordinator::Impl {
     if (type == "update-event-listeners") {
       const auto handle = requireInteger(
           requireMember(mutation, "node", path), memberPath, true);
-      auto &node = requireElement(nodes, handle, "update event listeners");
+      auto &node = editElement(nodes, handle, "update event listeners");
+      invalidateNodeAncestors(nodes, handle);
       const auto &events = requireArray(
           requireMember(mutation, "events", path), path + ".events");
       std::vector<std::string> nextEvents;
@@ -1060,8 +1100,8 @@ class TransactionCoordinator::Impl {
           requireMember(mutation, "parent", path), path + ".parent", true);
       const auto childHandle = requireInteger(
           requireMember(mutation, "child", path), path + ".child", true);
-      auto &parent = requireElement(nodes, parentHandle, "insert child");
-      auto &child = requireNode(nodes, childHandle, "insert child");
+      auto &parent = editElement(nodes, parentHandle, "insert child");
+      auto &child = editNode(nodes, childHandle, "insert child");
       if (parentHandle == childHandle) {
         throw std::invalid_argument("A node cannot be its own parent.");
       }
@@ -1098,7 +1138,7 @@ class TransactionCoordinator::Impl {
 
       if (child.parent.has_value()) {
         auto &oldParent =
-            requireElement(nodes, *child.parent, "move child from parent");
+            editElement(nodes, *child.parent, "move child from parent");
         auto iterator = std::find(
             oldParent.children.begin(), oldParent.children.end(), childHandle);
         if (iterator == oldParent.children.end()) {
@@ -1106,11 +1146,17 @@ class TransactionCoordinator::Impl {
         }
         const auto oldIndex =
             static_cast<size_t>(iterator - oldParent.children.begin());
+        invalidateNodeAncestors(nodes, oldParent.handle);
         oldParent.children.erase(iterator);
         if (oldParent.handle == parent.handle && oldIndex < beforeIndex) {
           beforeIndex--;
         }
       }
+      invalidateNodeAncestors(nodes, parentHandle);
+      // Text and Android scroll-content descriptors depend on their immediate
+      // parent. A moved subtree must recompute its root even if its props did
+      // not change; unchanged descendants can still keep their cached nodes.
+      if (child.parent != parentHandle) child.dirty = true;
       parent.children.insert(parent.children.begin() + beforeIndex, childHandle);
       child.parent = parentHandle;
       return;
@@ -1120,16 +1166,18 @@ class TransactionCoordinator::Impl {
           requireMember(mutation, "parent", path), path + ".parent", true);
       const auto childHandle = requireInteger(
           requireMember(mutation, "child", path), path + ".child", true);
-      auto &parent = requireElement(nodes, parentHandle, "remove child");
-      auto &child = requireNode(nodes, childHandle, "remove child");
+      auto &parent = editElement(nodes, parentHandle, "remove child");
+      auto &child = editNode(nodes, childHandle, "remove child");
       auto iterator =
           std::find(parent.children.begin(), parent.children.end(), childHandle);
       if (iterator == parent.children.end() || child.parent != parentHandle) {
         throw std::invalid_argument(
             "The requested node is not a child of the requested parent.");
       }
+      invalidateNodeAncestors(nodes, parentHandle);
       parent.children.erase(iterator);
       child.parent.reset();
+      child.dirty = true;
       return;
     }
     if (type == "delete-node") {
@@ -1139,6 +1187,9 @@ class TransactionCoordinator::Impl {
       if (node.parent.has_value() || !node.children.empty()) {
         throw std::invalid_argument(
             "A node must be detached and childless before deletion.");
+      }
+      if (node.kind == NodeRecord::Kind::Element && node.component == "RootView") {
+        roots.erase(handle);
       }
       nodes.erase(handle);
       return;
@@ -1165,6 +1216,7 @@ class TransactionCoordinator::Impl {
   int64_t sequence_{0};
   int64_t fabricRevision_{0};
   NodeMap nodes_;
+  std::unordered_set<Handle> roots_;
 };
 
 TransactionCoordinator::TransactionCoordinator(int32_t surfaceId)
