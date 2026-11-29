@@ -36,7 +36,7 @@ async function temporaryProject(t, manifest = {}) {
       {
         name: "fixture",
         private: true,
-        packageManager: "pnpm@9.15.0",
+        packageManager: "pnpm@12.23.0",
         dependencies: {
           "@solid-native/core": "0.0.0",
           "react-native": "0.88.1",
@@ -133,7 +133,7 @@ test("plans the exact reviewed navigation installation without mutation", async 
   assert.equal(plan.operation, "add");
   assert.equal(plan.installMode, "add");
   assert.equal(plan.projectRoot, await realpath(project));
-  assert.equal(plan.packageManager, "pnpm@9.15.0");
+  assert.equal(plan.packageManager, "pnpm@12.23.0");
   assert.deepEqual(plan.packages, [
     { name: "@solid-native/navigation", version: "0.0.0" },
     { name: "react-native-screens", version: "4.27.0" },
@@ -160,19 +160,23 @@ test("plans the exact reviewed navigation installation without mutation", async 
 });
 
 test("installs and reapplies the content-addressed navigation patch", async (t) => {
-  const project = await temporaryProject(t, {
-    pnpm: {
-      onlyBuiltDependencies: ["react-native-screens"],
-      patchedDependencies: {
-        "another-package@1.0.0": "patches/another.patch",
-      },
-    },
-  });
+  const project = await temporaryProject(t);
+  const workspacePath = path.join(project, "pnpm-workspace.yaml");
+  await writeFile(
+    workspacePath,
+    [
+      "onlyBuiltDependencies:",
+      "  - react-native-screens",
+      "patchedDependencies:",
+      "  another-package@1.0.0: patches/another.patch",
+      "",
+    ].join("\n"),
+  );
   const plan = await createNativePackageAddPlan({
     capability: "navigation",
     cwd: project,
   });
-  await chmod(path.join(project, "package.json"), 0o600);
+  await chmod(workspacePath, 0o600);
   assert.equal(plan.installMode, "add");
   assert.deepEqual(plan.installCommand.args, [
     "add",
@@ -195,19 +199,18 @@ test("installs and reapplies the content-addressed navigation patch", async (t) 
         await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
         await installNavigationFixture(project, "0.0.0", patchSource);
       } else {
-        const manifest = JSON.parse(
-          await readFile(path.join(project, "package.json"), "utf8"),
+        const workspace = await readFile(workspacePath, "utf8");
+        assert.match(
+          workspace,
+          /onlyBuiltDependencies:\n  - react-native-screens/u,
         );
-        assert.deepEqual(manifest.pnpm.onlyBuiltDependencies, [
-          "react-native-screens",
-        ]);
-        assert.equal(
-          manifest.pnpm.patchedDependencies["another-package@1.0.0"],
-          "patches/another.patch",
+        assert.match(
+          workspace,
+          /another-package@1\.0\.0: patches\/another\.patch/u,
         );
-        assert.equal(
-          manifest.pnpm.patchedDependencies["react-native-screens@4.27.0"],
-          "patches/react-native-screens@4.27.0.patch",
+        assert.match(
+          workspace,
+          /react-native-screens@4\.27\.0: patches\/react-native-screens@4\.27\.0\.patch/u,
         );
         assert.equal(
           await readFile(plan.patch.targetPath, "utf8"),
@@ -220,16 +223,19 @@ test("installs and reapplies the content-addressed navigation patch", async (t) 
 
   assert.equal(exitCode, 0);
   assert.equal(commands.length, 2);
-  assert.equal(
-    (await stat(path.join(project, "package.json"))).mode & 0o777,
-    0o600,
-  );
+  assert.equal((await stat(workspacePath)).mode & 0o777, 0o600);
 
   const secondPass = await executeNativePackageAddPlan(plan, {
     executor: async () => 0,
   });
   assert.equal(secondPass, 0);
   assert.equal(await readFile(plan.patch.targetPath, "utf8"), patchSource);
+  assert.equal(
+    (await readFile(workspacePath, "utf8")).match(
+      /react-native-screens@4\.27\.0:/gu,
+    )?.length,
+    1,
+  );
 });
 
 test("fails closed on dependency, package-manager, and patch conflicts", async (t) => {
@@ -241,7 +247,35 @@ test("fails closed on dependency, package-manager, and patch conflicts", async (
       capability: "navigation",
       cwd: wrongManager,
     }),
-    /requires pnpm@9\.15\.0/u,
+    /requires pnpm@12\.23\.0/u,
+  );
+
+  const conflictingWorkspacePatch = await temporaryProject(t, {
+    dependencies: {
+      "@solid-native/core": "0.0.0",
+      "@solid-native/navigation": "0.0.0",
+      "react-native": "0.88.1",
+      "react-native-screens": "4.27.0",
+    },
+  });
+  await writeFile(
+    path.join(conflictingWorkspacePatch, "pnpm-workspace.yaml"),
+    "patchedDependencies:\n  react-native-screens@4.27.0: patches/custom.patch\n",
+  );
+  await installNavigationFixture(
+    conflictingWorkspacePatch,
+    "0.0.0",
+    "verified patch\n",
+  );
+  const conflictingWorkspacePlan = await createNativePackageAddPlan({
+    capability: "navigation",
+    cwd: conflictingWorkspacePatch,
+  });
+  await assert.rejects(
+    executeNativePackageAddPlan(conflictingWorkspacePlan, {
+      executor: async () => 0,
+    }),
+    /Refusing to replace the existing react-native-screens@4\.27\.0 patch mapping patches\/custom\.patch/u,
   );
 
   const conflictingDependency = await temporaryProject(t, {

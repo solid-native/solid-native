@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "A Solid-owned native application platform, initially backed by React Native's lower-level runtime.",
-  "packageManager": "pnpm@9.15.0",
+  "packageManager": "pnpm@12.23.0",
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
   },
@@ -26,10 +26,5 @@
   "devDependencies": {
     "prettier": "^3.6.2",
     "typescript": "^5.9.2"
-  },
-  "pnpm": {
-    "patchedDependencies": {
-      "react-native-screens@4.27.0": "packages/navigation/patches/react-native-screens@4.27.0.patch"
-    }
   }
 }

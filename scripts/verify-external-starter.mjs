@@ -337,9 +337,8 @@ async function installPackedCli(driverDirectory, overrides) {
       {
         name: "solid-native-packed-starter-driver",
         private: true,
-        packageManager: "pnpm@9.15.0",
+        packageManager: "pnpm@12.23.0",
         dependencies: { "@solid-native/cli": cliArchive },
-        pnpm: { overrides },
       },
       null,
       2,
@@ -380,7 +379,6 @@ async function installPackedApplication(applicationRoot, overrides) {
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   manifest.dependencies["@solid-native/navigation"] = "0.0.0";
   manifest.dependencies["react-native-screens"] = "4.27.0";
-  manifest.pnpm = { ...manifest.pnpm, overrides };
   await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   await writePnpmWorkspace(applicationRoot, overrides);
   runCommand("pnpm", ["install", "--config.engine-strict=true"], {
@@ -395,13 +393,16 @@ async function installPackedApplication(applicationRoot, overrides) {
       configuredManifest.dependencies?.["react-native-screens"] === "4.27.0",
     "The packed navigation recipe did not retain its exact package identities.",
   );
-  const patchRelativePath =
-    configuredManifest.pnpm?.patchedDependencies?.[
-      "react-native-screens@4.27.0"
-    ];
+  const workspaceConfig = await readFile(
+    path.join(applicationRoot, "pnpm-workspace.yaml"),
+    "utf8",
+  );
+  const patchRelativePath = "patches/react-native-screens@4.27.0.patch";
   invariant(
-    patchRelativePath === "patches/react-native-screens@4.27.0.patch",
-    "The packed navigation recipe did not configure its application-owned patch.",
+    workspaceConfig.includes(
+      `react-native-screens@4.27.0: ${patchRelativePath}`,
+    ),
+    "The packed navigation recipe did not configure its application-owned patch in pnpm-workspace.yaml.",
   );
   const contract = JSON.parse(
     await readFile(

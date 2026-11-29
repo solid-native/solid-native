@@ -639,7 +639,7 @@ test("accepts a fully configured device-verified application", async (t) => {
       path.join(project, "package.json"),
       JSON.stringify({
         name: "doctor-fixture",
-        packageManager: "pnpm@9.15.0",
+        packageManager: "pnpm@12.23.0",
         codegenConfig: {
           name: "SolidNativeAppSpec",
           type: "modules",
@@ -1022,7 +1022,7 @@ test("rejects an incomplete Solid compiler and application bootstrap", async (t)
   await writeFile(
     path.join(project, "package.json"),
     JSON.stringify({
-      packageManager: "pnpm@9.15.0",
+      packageManager: "pnpm@12.23.0",
       dependencies: {
         "@solid-native/core": "0.0.0",
         "@solid-native/fabric-host": "0.0.0",
@@ -1230,7 +1230,7 @@ test("rejects Metro wiring that leaves Solid modules to React Refresh", async (t
     writeFile(
       path.join(project, "package.json"),
       JSON.stringify({
-        packageManager: "pnpm@9.15.0",
+        packageManager: "pnpm@12.23.0",
         dependencies: verifiedApplicationDependencies,
         devDependencies: verifiedApplicationDevDependencies,
       }),
@@ -1364,7 +1364,7 @@ test("rejects an Android project with an incomplete native startup chain", async
     writeFile(
       path.join(project, "package.json"),
       JSON.stringify({
-        packageManager: "pnpm@9.15.0",
+        packageManager: "pnpm@12.23.0",
         dependencies: {
           "@solid-native/core": "0.0.0",
           "@solid-native/fabric-host": "0.0.0",
@@ -1426,7 +1426,7 @@ test("rejects mismatched declared Solid Native releases", async (t) => {
   await writeFile(
     path.join(project, "package.json"),
     JSON.stringify({
-      packageManager: "pnpm@9.15.0",
+      packageManager: "pnpm@12.23.0",
       dependencies: {
         "@solid-native/core": "0.4.0",
         "@solid-native/fabric-host": "0.4.0",
@@ -1473,7 +1473,7 @@ test("rejects an installed Fabric Host missing its platform export", async (t) =
     writeFile(
       path.join(project, "package.json"),
       JSON.stringify({
-        packageManager: "pnpm@9.15.0",
+        packageManager: "pnpm@12.23.0",
         dependencies: {
           "@solid-native/core": "0.4.0",
           "@solid-native/fabric-host": "0.4.0",
@@ -1515,7 +1515,7 @@ test("rejects an installed Fabric Host missing its platform export", async (t) =
 
 test("rejects a missing or incompatible installed React Native boundary", async (t) => {
   const packageManifest = {
-    packageManager: "pnpm@9.15.0",
+    packageManager: "pnpm@12.23.0",
     dependencies: {
       "@solid-native/core": "0.4.0",
       "@solid-native/fabric-host": "0.4.0",
@@ -1615,7 +1615,7 @@ test("discovers the project manifest from a nested working directory", async (t)
   await Promise.all([
     writeFile(
       path.join(project, "package.json"),
-      JSON.stringify({ name: "workspace", packageManager: "pnpm@9.15.0" }),
+      JSON.stringify({ name: "workspace", packageManager: "pnpm@12.23.0" }),
     ),
     writeFile(path.join(project, "pnpm-workspace.yaml"), "packages: []\n"),
   ]);
@@ -1638,7 +1638,7 @@ test("inherits the pinned package manager from a monorepo root", async (t) => {
   await Promise.all([
     writeFile(
       path.join(workspace, "package.json"),
-      JSON.stringify({ name: "root", packageManager: "pnpm@9.15.0" }),
+      JSON.stringify({ name: "root", packageManager: "pnpm@12.23.0" }),
     ),
     writeFile(
       path.join(project, "package.json"),
@@ -1704,7 +1704,7 @@ test("builds a fail-closed React Native 0.87 create plan", async (t) => {
 
   assert.equal(plan.operation, "create");
   assert.equal(plan.targetDirectory, targetDirectory);
-  assert.equal(plan.packageManager, "pnpm@9.15.0");
+  assert.equal(plan.packageManager, "pnpm@12.23.0");
   assert.equal(plan.installCommand, undefined);
   assert.deepEqual(plan.args.slice(1, 7), [
     "init",
@@ -1766,7 +1766,7 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
     packageName: "dev.solidnative.demo",
     title: 'Solid </Text>{"owned"}',
     targetDirectory: project,
-    packageManager: "pnpm@9.15.0",
+    packageManager: "pnpm@12.23.0",
     projectRoot: root,
     command: process.execPath,
     args: [],
@@ -1777,7 +1777,7 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
     await readFile(path.join(project, "package.json"), "utf8"),
   );
   assert.equal(manifest.name, "demo-app");
-  assert.equal(manifest.packageManager, "pnpm@9.15.0");
+  assert.equal(manifest.packageManager, "pnpm@12.23.0");
   assert.equal(manifest.dependencies["react-native"], "0.88.1");
   assert.equal(manifest.dependencies["@solid-native/accessibility"], "0.0.0");
   assert.equal(manifest.dependencies["@solid-native/animation"], "0.0.0");
@@ -2153,7 +2153,7 @@ test("refuses template drift before rewriting generated files", async (t) => {
       packageName: "dev.solidnative.drifted",
       title: "Drifted",
       targetDirectory: project,
-      packageManager: "pnpm@9.15.0",
+      packageManager: "pnpm@12.23.0",
       projectRoot: root,
       command: process.execPath,
       args: [],

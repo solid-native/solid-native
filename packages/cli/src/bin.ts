@@ -354,7 +354,7 @@ const ADD_HELP = `Usage:
 Installs one reviewed Solid Native capability recipe. The navigation recipe
 pins the supported react-native-screens backend, copies its content-addressed
 patch into the application without overwriting a different file, merges the
-pnpm patch mapping, and reinstalls so the native dependency is actually
+pnpm-workspace.yaml patch mapping, and reinstalls so the native dependency is actually
 patched. Use --dry-run to inspect every package and filesystem action.`;
 
 const CREATE_HELP = `Usage:
@@ -363,7 +363,7 @@ const CREATE_HELP = `Usage:
 
 Creates an application-owned React Native 0.88 shell, replaces its React root
 with Solid Native's OXC/Metro and JSI/Fabric bootstrap, and installs with the
-validated pnpm 9 toolchain. Use --dry-run to inspect the upstream init command.`;
+validated pnpm 12 toolchain. Use --dry-run to inspect the upstream init command.`;
 
 const GENERATE_HELP = `Usage:
   solid-native generate [--platform all|ios|android] [--cwd PATH]

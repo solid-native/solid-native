@@ -735,18 +735,13 @@ solid-native add navigation
 ```
 
 The command verifies the shipped contract and patch digest, refuses to replace
-a different application-owned file or mapping, merges the following pnpm
-configuration, reinstalls the dependency graph, and verifies every reviewed
-patched native file before reporting success:
+a different application-owned file or mapping, merges the following
+`pnpm-workspace.yaml` configuration, reinstalls the dependency graph, and
+verifies every reviewed patched native file before reporting success:
 
-```json
-{
-  "pnpm": {
-    "patchedDependencies": {
-      "react-native-screens@4.27.0": "patches/react-native-screens@4.27.0.patch"
-    }
-  }
-}
+```yaml
+patchedDependencies:
+  react-native-screens@4.27.0: patches/react-native-screens@4.27.0.patch
 ```
 
 Exact declarations that already resolve through a private registry or local

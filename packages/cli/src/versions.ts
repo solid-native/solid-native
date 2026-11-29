@@ -1,6 +1,9 @@
 import { REACT_NATIVE_0_88_RELEASE } from "@solid-native/react-native-compat";
 
 export const SOLID_NATIVE_CLI_VERSION = "0.0.0";
+export const VERIFIED_PNPM_VERSION = "12.23.0";
+export const VERIFIED_PACKAGE_MANAGER =
+  `pnpm@${VERIFIED_PNPM_VERSION}` as const;
 export const VERIFIED_REACT_NATIVE_PACKAGE_VERSION =
   REACT_NATIVE_0_88_RELEASE.packageVersion;
 export const VERIFIED_REACT_NATIVE_RUNTIME_VERSION =

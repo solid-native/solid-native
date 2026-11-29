@@ -24,11 +24,15 @@ function compareInventoryEntries(left, right) {
 function readPnpmLicenseInventory() {
   const environment = { ...process.env, NO_COLOR: "1" };
   delete environment.FORCE_COLOR;
-  const result = spawnSync("pnpm", ["licenses", "list", "--json"], {
-    cwd: workspaceRoot,
-    encoding: "utf8",
-    env: environment,
-  });
+  const result = spawnSync(
+    "pnpm",
+    ["licenses", "list", "--recursive", "--json"],
+    {
+      cwd: workspaceRoot,
+      encoding: "utf8",
+      env: environment,
+    },
+  );
   invariant(
     result.status === 0,
     `pnpm licenses failed: ${result.error?.message ?? result.stderr.trim()}`,

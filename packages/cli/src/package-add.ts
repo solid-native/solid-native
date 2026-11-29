@@ -15,6 +15,7 @@ import path from "node:path";
 
 import {
   SOLID_NATIVE_CLI_VERSION,
+  VERIFIED_PACKAGE_MANAGER,
   VERIFIED_REACT_NATIVE_PACKAGE_VERSION,
   VERIFIED_REACT_NATIVE_SCREENS_VERSION,
 } from "./versions.js";
@@ -24,7 +25,7 @@ const MAX_BACKEND_CONTRACT_BYTES = 32 * 1024;
 const MAX_PATCH_BYTES = 1024 * 1024;
 const MAX_INSTALLED_BACKEND_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_INSTALLED_BACKEND_FILES = 16;
-const PACKAGE_MANAGER = "pnpm@9.15.0";
+const PACKAGE_MANAGER = VERIFIED_PACKAGE_MANAGER;
 const NAVIGATION_PACKAGE = "@solid-native/navigation";
 const SCREENS_PACKAGE = "react-native-screens";
 const NAVIGATION_BACKEND_CONTRACT = `backend/react-native-screens-${VERIFIED_REACT_NATIVE_SCREENS_VERSION}.json`;
@@ -500,6 +501,259 @@ async function installPatchFile(
   }
 }
 
+function stripYamlInlineComment(value: string): string {
+  let inSingleQuote = false;
+  let inDoubleQuote = false;
+  for (let index = 0; index < value.length; index += 1) {
+    const character = value[index];
+    if (inDoubleQuote) {
+      if (character === "\\") {
+        index += 1;
+        continue;
+      }
+      if (character === '"') inDoubleQuote = false;
+      continue;
+    }
+    if (inSingleQuote) {
+      if (character === "'" && value[index + 1] === "'") {
+        index += 1;
+        continue;
+      }
+      if (character === "'") inSingleQuote = false;
+      continue;
+    }
+    if (character === '"') {
+      inDoubleQuote = true;
+    } else if (character === "'") {
+      inSingleQuote = true;
+    } else if (
+      character === "#" &&
+      (index === 0 || value[index - 1] === " " || value[index - 1] === "\t")
+    ) {
+      return value.slice(0, index).trimEnd();
+    }
+  }
+  return value.trimEnd();
+}
+
+function parseYamlScalar(raw: string, label: string): string {
+  const trimmed = stripYamlInlineComment(raw).trim();
+  if (trimmed.length === 0) {
+    throw new TypeError(`${label} must not be empty.`);
+  }
+  if (trimmed.startsWith('"')) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      throw new TypeError(
+        `${label} contains an invalid double-quoted YAML string.`,
+      );
+    }
+    if (typeof parsed !== "string") {
+      throw new TypeError(`${label} must be a string.`);
+    }
+    return parsed;
+  }
+  if (trimmed.startsWith("'")) {
+    if (!trimmed.endsWith("'") || trimmed.length < 2) {
+      throw new TypeError(
+        `${label} contains an unterminated single-quoted YAML string.`,
+      );
+    }
+    return trimmed.slice(1, -1).replaceAll("''", "'");
+  }
+  if (/^[&*[\]{}|>!%@`]/u.test(trimmed)) {
+    throw new TypeError(`${label} uses unsupported YAML syntax.`);
+  }
+  return trimmed;
+}
+
+function parseYamlMappingLine(
+  trimmedLine: string,
+  label: string,
+): Readonly<{ key: string; rawValue: string }> {
+  let colonIndex = -1;
+  if (trimmedLine.startsWith('"')) {
+    let escaped = false;
+    for (let index = 1; index < trimmedLine.length; index += 1) {
+      const character = trimmedLine[index];
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (character === "\\") {
+        escaped = true;
+        continue;
+      }
+      if (character === '"') {
+        const afterQuote = trimmedLine.slice(index + 1);
+        const match = /^\s*:/u.exec(afterQuote);
+        if (match !== null) {
+          colonIndex = index + 1 + match[0].length - 1;
+        }
+        break;
+      }
+    }
+  } else if (trimmedLine.startsWith("'")) {
+    for (let index = 1; index < trimmedLine.length; index += 1) {
+      if (trimmedLine[index] === "'") {
+        if (trimmedLine[index + 1] === "'") {
+          index += 1;
+          continue;
+        }
+        const afterQuote = trimmedLine.slice(index + 1);
+        const match = /^\s*:/u.exec(afterQuote);
+        if (match !== null) {
+          colonIndex = index + 1 + match[0].length - 1;
+        }
+        break;
+      }
+    }
+  } else {
+    for (let index = 0; index < trimmedLine.length; index += 1) {
+      if (
+        trimmedLine[index] === ":" &&
+        (index + 1 === trimmedLine.length ||
+          trimmedLine[index + 1] === " " ||
+          trimmedLine[index + 1] === "\t")
+      ) {
+        colonIndex = index;
+        break;
+      }
+    }
+  }
+  if (colonIndex <= 0) {
+    throw new TypeError(`${label} contains an invalid YAML mapping entry.`);
+  }
+  const key = parseYamlScalar(trimmedLine.slice(0, colonIndex), `${label} key`);
+  const rawValue = trimmedLine.slice(colonIndex + 1);
+  return { key, rawValue };
+}
+
+function mergePnpmWorkspacePatchConfig(
+  source: string,
+  patchKey: string,
+  patchRelativePath: string,
+): string {
+  const newline = source.includes("\r\n") ? "\r\n" : "\n";
+  const hadTrailingNewline = source.endsWith("\n");
+  const rawLines = source.length === 0 ? [] : source.split(/\r?\n/u);
+  if (hadTrailingNewline) rawLines.pop();
+
+  let headerIndex = -1;
+  for (let index = 0; index < rawLines.length; index += 1) {
+    const line = rawLines[index] ?? "";
+    const trimmed = line.trim();
+    if (trimmed === "" || trimmed.startsWith("#")) continue;
+    if (trimmed === "---" || trimmed === "...") {
+      throw new TypeError(
+        "pnpm-workspace.yaml multi-document YAML is not supported by solid-native add.",
+      );
+    }
+    if (/^[ \t]/u.test(line)) continue;
+    const { key } = parseYamlMappingLine(line, "pnpm-workspace.yaml");
+    if (key === "patchedDependencies") {
+      if (headerIndex !== -1) {
+        throw new TypeError(
+          "pnpm-workspace.yaml contains duplicate patchedDependencies entries.",
+        );
+      }
+      headerIndex = index;
+    }
+  }
+
+  if (headerIndex === -1) {
+    const nextLines = [
+      ...rawLines,
+      "patchedDependencies:",
+      `  ${patchKey}: ${patchRelativePath}`,
+    ];
+    return `${nextLines.join(newline)}${newline}`;
+  }
+
+  const headerLine = rawLines[headerIndex] ?? "";
+  const { rawValue: headerRemainder } = parseYamlMappingLine(
+    headerLine,
+    "pnpm-workspace.yaml",
+  );
+  const normalizedRemainder = stripYamlInlineComment(headerRemainder).trim();
+  if (normalizedRemainder === "{}") {
+    const nextLines = [
+      ...rawLines.slice(0, headerIndex),
+      "patchedDependencies:",
+      `  ${patchKey}: ${patchRelativePath}`,
+      ...rawLines.slice(headerIndex + 1),
+    ];
+    return `${nextLines.join(newline)}${newline}`;
+  }
+  if (normalizedRemainder !== "") {
+    throw new TypeError(
+      "pnpm-workspace.yaml patchedDependencies must be a YAML block mapping.",
+    );
+  }
+
+  let sectionIndent: string | undefined;
+  let lastEntryIndex = headerIndex;
+  let matchedCount = 0;
+  for (let index = headerIndex + 1; index < rawLines.length; index += 1) {
+    const line = rawLines[index] ?? "";
+    const trimmed = line.trim();
+    if (trimmed === "" || trimmed.startsWith("#")) continue;
+    const indentMatch = /^([ ]+)/u.exec(line);
+    if (indentMatch === null) {
+      if (line.startsWith("\t")) {
+        throw new TypeError(
+          "pnpm-workspace.yaml patchedDependencies must use spaces for indentation.",
+        );
+      }
+      break;
+    }
+    const indent = indentMatch[1] ?? "  ";
+    if (sectionIndent === undefined) {
+      sectionIndent = indent;
+    } else if (indent !== sectionIndent) {
+      throw new TypeError(
+        "pnpm-workspace.yaml patchedDependencies contains unsupported nested or misaligned entries.",
+      );
+    }
+    const { key, rawValue } = parseYamlMappingLine(
+      trimmed,
+      "pnpm-workspace.yaml patchedDependencies",
+    );
+    const value = parseYamlScalar(
+      rawValue,
+      `pnpm-workspace.yaml patchedDependencies.${key}`,
+    );
+    if (key === patchKey) {
+      if (value !== patchRelativePath) {
+        throw new TypeError(
+          `Refusing to replace the existing ${patchKey} patch mapping ${value}.`,
+        );
+      }
+      matchedCount += 1;
+    }
+    lastEntryIndex = index;
+  }
+
+  if (matchedCount > 1) {
+    throw new TypeError(
+      `pnpm-workspace.yaml patchedDependencies contains duplicate ${patchKey} entries.`,
+    );
+  }
+  if (matchedCount === 1) {
+    return source;
+  }
+
+  const entryIndent = sectionIndent ?? "  ";
+  const nextLines = [
+    ...rawLines.slice(0, lastEntryIndex + 1),
+    `${entryIndent}${patchKey}: ${patchRelativePath}`,
+    ...rawLines.slice(lastEntryIndex + 1),
+  ];
+  return `${nextLines.join(newline)}${newline}`;
+}
+
 async function updateApplicationManifest(
   plan: NativePackageAddPlan,
 ): Promise<void> {
@@ -535,46 +789,88 @@ async function updateApplicationManifest(
     );
   }
   const pnpm = manifest.pnpm;
-  if (pnpm !== undefined && !isObject(pnpm)) {
-    throw new TypeError("package.json pnpm must be an object.");
-  }
-  const patchedDependencies = pnpm?.patchedDependencies;
-  const existingPatches = stringRecord(
-    patchedDependencies,
-    "package.json pnpm.patchedDependencies",
-  );
-  const existingPatch = existingPatches[plan.patch.key];
-  if (
-    existingPatch !== undefined &&
-    existingPatch !== NAVIGATION_PATCH_RELATIVE_PATH
-  ) {
-    throw new TypeError(
-      `Refusing to replace the existing ${plan.patch.key} patch mapping ${existingPatch}.`,
+  if (pnpm !== undefined) {
+    if (!isObject(pnpm)) {
+      throw new TypeError("package.json pnpm must be an object.");
+    }
+    const legacyPatches = stringRecord(
+      pnpm.patchedDependencies,
+      "package.json pnpm.patchedDependencies",
     );
-  }
-  manifest.pnpm = {
-    ...(pnpm ?? {}),
-    patchedDependencies: {
-      ...existingPatches,
-      [plan.patch.key]: NAVIGATION_PATCH_RELATIVE_PATH,
-    },
-  };
-  const next = `${JSON.stringify(manifest, null, 2)}\n`;
-  if (next === original) return;
-  const temporaryPath = `${manifestPath}.solid-native-${randomUUID()}.tmp`;
-  try {
-    await writeFile(temporaryPath, next, {
-      encoding: "utf8",
-      flag: "wx",
-      mode: manifestStatus.mode & 0o777,
-    });
-    const current = await readFile(manifestPath, "utf8");
-    if (current !== original) {
+    const legacyPatch = legacyPatches[plan.patch.key];
+    if (
+      legacyPatch !== undefined &&
+      legacyPatch !== NAVIGATION_PATCH_RELATIVE_PATH
+    ) {
       throw new TypeError(
-        "package.json changed while solid-native add was configuring the navigation patch; no manifest update was written.",
+        `Refusing to replace the existing ${plan.patch.key} patch mapping ${legacyPatch}.`,
       );
     }
-    await rename(temporaryPath, manifestPath);
+  }
+
+  const workspaceConfigPath = path.join(
+    plan.projectRoot,
+    "pnpm-workspace.yaml",
+  );
+  const exists = await pathExists(workspaceConfigPath);
+  if (!exists) {
+    const next = mergePnpmWorkspacePatchConfig(
+      "",
+      plan.patch.key,
+      NAVIGATION_PATCH_RELATIVE_PATH,
+    );
+    const temporaryPath = `${workspaceConfigPath}.solid-native-${randomUUID()}.tmp`;
+    try {
+      await writeFile(temporaryPath, next, {
+        encoding: "utf8",
+        flag: "wx",
+        mode: 0o644,
+      });
+      await link(temporaryPath, workspaceConfigPath);
+      return;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException | undefined)?.code !== "EEXIST") {
+        throw error;
+      }
+      throw new TypeError(
+        "pnpm-workspace.yaml was created while solid-native add was configuring the navigation patch; no workspace update was written.",
+      );
+    } finally {
+      await rm(temporaryPath, { force: true });
+    }
+  }
+
+  const workspaceStatus = await lstat(workspaceConfigPath);
+  if (workspaceStatus.isSymbolicLink() || !workspaceStatus.isFile()) {
+    throw new TypeError(
+      "The application pnpm-workspace.yaml must be a regular file before solid-native add can update it.",
+    );
+  }
+  const originalWorkspace = await readBoundedText(
+    workspaceConfigPath,
+    MAX_MANIFEST_BYTES,
+    "Application pnpm-workspace.yaml",
+  );
+  const nextWorkspace = mergePnpmWorkspacePatchConfig(
+    originalWorkspace,
+    plan.patch.key,
+    NAVIGATION_PATCH_RELATIVE_PATH,
+  );
+  if (nextWorkspace === originalWorkspace) return;
+  const temporaryPath = `${workspaceConfigPath}.solid-native-${randomUUID()}.tmp`;
+  try {
+    await writeFile(temporaryPath, nextWorkspace, {
+      encoding: "utf8",
+      flag: "wx",
+      mode: workspaceStatus.mode & 0o777,
+    });
+    const currentWorkspace = await readFile(workspaceConfigPath, "utf8");
+    if (currentWorkspace !== originalWorkspace) {
+      throw new TypeError(
+        "pnpm-workspace.yaml changed while solid-native add was configuring the navigation patch; no workspace update was written.",
+      );
+    }
+    await rename(temporaryPath, workspaceConfigPath);
   } finally {
     await rm(temporaryPath, { force: true });
   }

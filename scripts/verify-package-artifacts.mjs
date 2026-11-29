@@ -308,10 +308,17 @@ function runCommand(command, arguments_, options, failureMessage) {
 }
 
 async function readUniqueLockedOverrides() {
-  const lockfile = await readFile(
+  const rawLockfile = await readFile(
     join(workspaceRoot, "pnpm-lock.yaml"),
     "utf8",
   );
+  // pnpm 12 writes a leading YAML document for packageManagerDependencies
+  // before the workspace lockfile document.
+  const documentSeparator = rawLockfile.lastIndexOf("\n---\n");
+  const lockfile =
+    documentSeparator === -1
+      ? rawLockfile
+      : rawLockfile.slice(documentSeparator + 5);
   const packagesStart = lockfile.indexOf("\npackages:\n");
   if (packagesStart === -1) return {};
   const snapshotsStart = lockfile.indexOf("\nsnapshots:\n", packagesStart);
@@ -383,7 +390,7 @@ async function verifyConsumerInstallation(destination, packages) {
         name: "solid-native-package-consumer",
         private: true,
         type: "module",
-        packageManager: "pnpm@9.15.0",
+        packageManager: "pnpm@12.23.0",
         dependencies: {
           ...localPackages,
           "@types/node": "26.2.0",
@@ -393,12 +400,6 @@ async function verifyConsumerInstallation(destination, packages) {
           "solid-js": "2.0.4",
           typescript: "5.9.3",
         },
-        pnpm: {
-          overrides: consumerOverrides,
-          patchedDependencies: {
-            "react-native-screens@4.27.0": `patches/${screensPatchName}`,
-          },
-        },
       },
       null,
       2,
@@ -406,16 +407,27 @@ async function verifyConsumerInstallation(destination, packages) {
   );
   await writeFile(
     join(consumerDirectory, "pnpm-workspace.yaml"),
-    `packages:\n  - "."\noverrides:\n${Object.entries(consumerOverrides)
+    `packages:\n  - "."\npatchedDependencies:\n  "react-native-screens@4.27.0": ${JSON.stringify(`patches/${screensPatchName}`)}\noverrides:\n${Object.entries(
+      consumerOverrides,
+    )
       .map(
         ([name, version]) =>
           `  ${JSON.stringify(name)}: ${JSON.stringify(version)}`,
       )
       .join("\n")}\n`,
   );
+  // pnpm 12 frozen-lockfile installs populate the tarball store without
+  // writing registry packument cache entries for optional platform bindings
+  // (such as @oxc-transform/binding-*), so prefer-offline reuses cached
+  // tarballs while still resolving optional bindings on cold CI runners.
   runCommand(
     "pnpm",
-    ["install", "--offline", "--ignore-scripts", "--config.engine-strict=true"],
+    [
+      "install",
+      "--prefer-offline",
+      "--ignore-scripts",
+      "--config.engine-strict=true",
+    ],
     { cwd: consumerDirectory },
     "Isolated package installation failed",
   );

@@ -625,7 +625,7 @@ export interface NativeCreatePlan extends NativeCreateCommand {
   readonly packageName: string;
   readonly title: string;
   readonly targetDirectory: string;
-  readonly packageManager: "pnpm@9.15.0";
+  readonly packageManager: "pnpm@12.23.0";
   readonly installCommand?: NativeCreateCommand;
 }
 
@@ -3327,10 +3327,10 @@ export async function runDoctor(
             "Package manager",
             "warn",
             "package.json does not declare packageManager; reproducible pnpm selection is not enforced.",
-            "Add a packageManager field such as pnpm@9.15.0.",
+            "Add a packageManager field such as pnpm@12.23.0.",
           ),
         );
-      } else if (/^pnpm@9(?:\.|$)/u.test(packageManager)) {
+      } else if (/^pnpm@12(?:\.|$)/u.test(packageManager)) {
         checks.push(
           check(
             "project.package-manager",
@@ -3347,14 +3347,14 @@ export async function runDoctor(
             "project.package-manager",
             "Package manager",
             "warn",
-            `The repository currently validates pnpm 9, but packageManager is ${packageManager}.`,
-            "Use the repository-pinned pnpm 9 release or validate the alternate package manager explicitly.",
+            `The repository currently validates pnpm 12, but packageManager is ${packageManager}.`,
+            "Use the repository-pinned pnpm 12 release or validate the alternate package manager explicitly.",
           ),
         );
       }
       if (
         reactNativeVersion === VERIFIED_REACT_NATIVE_VERSION &&
-        /^pnpm@9(?:\.|$)/u.test(packageManager ?? "")
+        /^pnpm@12(?:\.|$)/u.test(packageManager ?? "")
       ) {
         const lockfile = await findAncestorFile(
           projectRoot,
@@ -3505,7 +3505,7 @@ export async function createNativeCreatePlan(
     packageName,
     title,
     targetDirectory,
-    packageManager: "pnpm@9.15.0",
+    packageManager: "pnpm@12.23.0",
     projectRoot: creationRoot,
     command: process.execPath,
     args: [
@@ -3630,7 +3630,7 @@ function generatedPackageManifest(source: string, projectName: string): string {
     {
       ...manifest,
       name: npmPackageName(projectName),
-      packageManager: "pnpm@9.15.0",
+      packageManager: "pnpm@12.23.0",
       codegenConfig: {
         name: "SolidNativeAppSpec",
         type: "modules",

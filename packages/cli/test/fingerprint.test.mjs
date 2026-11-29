@@ -30,7 +30,7 @@ async function writeFixture(project) {
       `${JSON.stringify(
         {
           name: "fingerprint-fixture",
-          packageManager: "pnpm@9.15.0",
+          packageManager: "pnpm@12.23.0",
           dependencies: {
             "@solid-native/core": "0.0.0",
             "@solid-native/fabric-host": "0.0.0",

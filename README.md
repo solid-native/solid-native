@@ -98,7 +98,7 @@ in the [roadmap](docs/roadmap.md).
 Requirements:
 
 - Node.js `^22.13.0`, `^24.3.0`, or `>=26.0.0`
-- pnpm 9.15.0 through Corepack
+- pnpm 12.23.0 through Corepack
 - Xcode for iOS work
 - Android Studio and the Android SDK for Android work
 
@@ -106,7 +106,7 @@ Install and verify the workspace:
 
 ```sh
 corepack enable
-corepack prepare pnpm@9.15.0 --activate
+corepack prepare pnpm@12.23.0 --activate
 pnpm install --frozen-lockfile
 pnpm ci:verify
 ```

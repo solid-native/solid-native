@@ -73,7 +73,7 @@ BindingsInstaller, app-level CMake/JNI entrypoint, OXC Metro worker, and a small
 Solid starter whose typed graph drives a native UI-thread animation through the
 application-facing ref API. The generated `ios` and `android` projects stay visible and
 application-owned. JavaScript dependencies are installed only after the
-manifest contains the complete Solid Native and pnpm 9 pins plus the verified
+manifest contains the complete Solid Native and pnpm 12 pins plus the verified
 `react-native-safe-area-context` 5.8.1 native-component dependency. The latter
 is consumed through Solid-owned core facades; its React wrapper is not part of
 the generated root. `--skip-install` leaves that final step to the caller.
@@ -95,7 +95,7 @@ fails.
 `add navigation` installs the CLI-matched `@solid-native/navigation` release and
 the exact verified `react-native-screens` backend. It copies the
 content-addressed patch shipped by the navigation package into the
-application, merges only its `pnpm.patchedDependencies` entry, and reinstalls
+application, merges only its `pnpm-workspace.yaml` `patchedDependencies` entry, and reinstalls
 so the patch is applied to native sources. A different application-owned patch,
 dependency declaration, package identity, backend contract, digest, redirected
 path, or concurrently changed manifest fails closed. Existing exact

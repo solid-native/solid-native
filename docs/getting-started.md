@@ -12,7 +12,7 @@ Use a supported Node.js release and the repository's pinned pnpm version:
 
 ```sh
 corepack enable
-corepack prepare pnpm@9.15.0 --activate
+corepack prepare pnpm@12.23.0 --activate
 pnpm install --frozen-lockfile
 pnpm build
 pnpm check

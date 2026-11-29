@@ -1,3 +1,5 @@
 packages:
   - "apps/*"
   - "packages/*"
+patchedDependencies:
+  react-native-screens@4.27.0: packages/navigation/patches/react-native-screens@4.27.0.patch
