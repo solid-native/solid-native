@@ -8,9 +8,14 @@
  * Reads directly from README.md, docs/*.md, and docs/adr/*.md without adding
  * any third-party npm dependencies to the workspace license inventory.
  */
+import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+function assetFingerprint(content) {
+  return createHash("sha256").update(content, "utf8").digest("hex").slice(0, 8);
+}
 
 const REPO_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -24,18 +29,14 @@ const REPOSITORY_BLOB_BASE = `${REPOSITORY_URL}/blob/main`;
 export const SIDEBAR_GROUPS = Object.freeze([
   Object.freeze({
     title: "Overview",
+    defaultOpen: true,
     items: Object.freeze([
-      { docPath: "README.md", slug: "", label: "Home" },
+      { docPath: "README.md", slug: "overview", label: "Overview" },
       { docPath: "docs/vision.md", slug: "vision", label: "Vision" },
       {
         docPath: "docs/why-solid-native.md",
         slug: "why-solid-native",
         label: "Why Solid Native",
-      },
-      {
-        docPath: "docs/nativescript-comparison.md",
-        slug: "nativescript-comparison",
-        label: "NativeScript Comparison",
       },
       {
         docPath: "docs/project-status.md",
@@ -47,6 +48,7 @@ export const SIDEBAR_GROUPS = Object.freeze([
   }),
   Object.freeze({
     title: "Guides & Platform",
+    defaultOpen: true,
     items: Object.freeze([
       {
         docPath: "docs/getting-started.md",
@@ -77,6 +79,7 @@ export const SIDEBAR_GROUPS = Object.freeze([
   }),
   Object.freeze({
     title: "Architecture",
+    defaultOpen: true,
     items: Object.freeze([
       {
         docPath: "docs/architecture.md",
@@ -117,6 +120,7 @@ export const SIDEBAR_GROUPS = Object.freeze([
   }),
   Object.freeze({
     title: "Compatibility & Releases",
+    defaultOpen: false,
     items: Object.freeze([
       {
         docPath: "docs/react-native-compatibility.md",
@@ -157,11 +161,17 @@ export const SIDEBAR_GROUPS = Object.freeze([
   }),
   Object.freeze({
     title: "Research & Decisions",
+    defaultOpen: false,
     items: Object.freeze([
       {
         docPath: "docs/benchmarks.md",
         slug: "benchmarks",
         label: "Benchmarks",
+      },
+      {
+        docPath: "docs/nativescript-comparison.md",
+        slug: "nativescript-comparison",
+        label: "NativeScript Comparison",
       },
       {
         docPath: "docs/fabric-spike-react-native-0.87.md",
@@ -756,7 +766,11 @@ function buildSidebarAndPages(discoveredDocs) {
       items.push(item);
     }
     if (items.length > 0) {
-      groups.push({ title: group.title, items });
+      groups.push({
+        title: group.title,
+        defaultOpen: group.defaultOpen !== false,
+        items,
+      });
     }
   }
 
@@ -787,6 +801,7 @@ function buildSidebarAndPages(discoveredDocs) {
 function renderSidebarHtml(groups, currentSlug) {
   return groups
     .map((group) => {
+      const hasCurrent = group.items.some((item) => item.slug === currentSlug);
       const links = group.items
         .map((item) => {
           const active =
@@ -794,7 +809,11 @@ function renderSidebarHtml(groups, currentSlug) {
           return `<li><a href="${escapeHtml(routeHrefForSlug(item.slug))}"${active}>${escapeHtml(item.label)}</a></li>`;
         })
         .join("");
-      return `<section class="nav-group"><h2>${escapeHtml(group.title)}</h2><ul>${links}</ul></section>`;
+      if (group.defaultOpen !== false) {
+        return `<section class="nav-group"><h2>${escapeHtml(group.title)}</h2><ul>${links}</ul></section>`;
+      }
+      const openAttr = hasCurrent ? " open" : "";
+      return `<details class="nav-group nav-collapsible"${openAttr}><summary>${escapeHtml(group.title)}</summary><ul>${links}</ul></details>`;
     })
     .join("");
 }
@@ -876,55 +895,105 @@ function renderStandaloneLogoSvg(theme) {
 `;
 }
 
-function renderLandingHero() {
+const HOME_SNIPPET_TSX = `import { createSignal } from "solid-js";
+import { Button, Text, View } from "@solid-native/core";
+import { createUIWorkletGraph } from "@solid-native/animation";
+import {
+  createNativeViewAnimation,
+} from "@solid-native/animation/native";
+
+const lift = createUIWorkletGraph(
+  { progress: 0 },
+  ({ progress }, { interpolate }) => ({
+    translateY: interpolate(progress, [0, 1], [0, -14]),
+    scaleX: interpolate(progress, [0, 1], [1, 1.04]),
+    scaleY: interpolate(progress, [0, 1], [1, 1.04]),
+  }),
+);
+
+export function Counter() {
+  const [count, setCount] = createSignal(0);
+  const anim = createNativeViewAnimation(lift);
+  const tap = () => {
+    const next = count() + 1;
+    setCount(next);
+    anim.animate({ progress: next % 2 }, { durationMilliseconds: 220 });
+  };
+
+  return (
+    <View ref={anim.ref}>
+      <Text>Taps: {count()}</Text>
+      <Button title="Tap" onPress={tap} />
+    </View>
+  );
+}`;
+
+function renderLandingPage() {
   return `
-<section class="hero">
-  <div class="hero-top">
-    <div class="hero-copy">
-      <div class="hero-badge">Technical Preview · Solid 2.0.4 · React Native 0.88.1 Fabric Backend</div>
-      <h1>Solid 2 for real iOS and Android apps.</h1>
-      <p class="hero-lead">
-        Solid owns the component, reactive, async, and resource lifetime model.
-        A versioned host contract connects directly to Fabric, Yoga, Hermes, JSI,
-        and native platform views — with zero React or Fiber renderer overhead.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="/getting-started/">Get Started</a>
-        <a class="btn btn-secondary" href="/architecture/">Read Architecture</a>
-        <a class="btn btn-ghost" href="${REPOSITORY_URL}" target="_blank" rel="noopener noreferrer">GitHub</a>
-      </div>
+<section class="home-hero">
+  <div class="home-hero-copy">
+    <div class="hero-badge">Solid 2 · iOS &amp; Android · Technical Preview</div>
+    <h1>Solid 2, native to the metal.</h1>
+    <p class="home-lead">
+      Fine-grained signals compiled straight to native Fabric views—zero React,
+      zero Fiber, 120&nbsp;Hz UI-thread animations.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="/getting-started/">Get Started</a>
+      <a class="btn btn-secondary" href="/architecture/">Architecture</a>
+      <a class="btn btn-ghost" href="${REPOSITORY_URL}" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
-    <div class="hero-emblem" aria-hidden="true">
-      ${renderBrandMarkSvg({ idPrefix: "hero-sn", className: "hero-logo", width: 120, height: 120 })}
-    </div>
+  </div>
+  <div class="hero-emblem" aria-hidden="true">
+    ${renderBrandMarkSvg({ idPrefix: "hero-sn", className: "hero-logo", width: 132, height: 132 })}
   </div>
 </section>
 
-<section class="feature-grid" aria-label="Core capabilities">
-  <article class="feature-card">
-    <h3>Fine-grained native commits</h3>
-    <p>Signal updates target exact native props and text leaves, coalescing into atomic Fabric shadow-tree transactions.</p>
-  </article>
-  <article class="feature-card">
-    <h3>Babel-free OXC compiler</h3>
-    <p>Compiles Solid 2 universal TSX directly with Metro source-map composition and zero Babel transform overhead.</p>
-  </article>
-  <article class="feature-card">
-    <h3>Native navigation &amp; tabs</h3>
-    <p>TanStack Router core drives native stacks, headers, sheets, tabs, blockers, deep links, and process restoration.</p>
-  </article>
-  <article class="feature-card">
-    <h3>120 Hz UI-thread worklets</h3>
-    <p>Bounded animation graphs run directly on CADisplayLink / Choreographer with springs, decay, keyframes, and native pan handoff.</p>
-  </article>
-  <article class="feature-card">
-    <h3>Causal observability &amp; UI tree</h3>
-    <p>Privacy-safe causal tracing links native input through Solid updates, commits, mounts, frames, and an on-device visual UI Tree inspector.</p>
-  </article>
-  <article class="feature-card">
-    <h3>Physical-device evidence</h3>
-    <p>Release-mode proofs continuously qualify iPhone 17 Pro (iOS 27.2.1) and Pixel 9a hardware alongside deterministic CI.</p>
-  </article>
+<section class="home-showcase" aria-label="Example and highlights">
+  <div class="code-block home-code">
+    <div class="code-header">
+      <span class="code-lang">App.tsx</span>
+      <button class="copy-btn" type="button" data-copy>Copy</button>
+    </div>
+    <pre><code class="language-tsx">${escapeHtml(HOME_SNIPPET_TSX)}</code></pre>
+  </div>
+  <div class="home-pillars">
+    <article class="pillar">
+      <h3>Direct Fabric commits</h3>
+      <p>Signals patch exact native props and text leaves with zero virtual DOM diffing.</p>
+    </article>
+    <article class="pillar">
+      <h3>Babel-free OXC compiler</h3>
+      <p>Compiles Solid 2 universal TSX straight inside Metro with composed source maps.</p>
+    </article>
+    <article class="pillar">
+      <h3>Native navigation</h3>
+      <p>TanStack Router drives real iOS &amp; Android stacks, headers, sheets, and tabs.</p>
+    </article>
+    <article class="pillar">
+      <h3>120&nbsp;Hz UI-thread worklets</h3>
+      <p>Springs, decay, and gestures run directly on CADisplayLink and Choreographer.</p>
+    </article>
+  </div>
+</section>
+
+<section class="home-links" aria-label="Explore documentation">
+  <a class="home-link-card" href="/getting-started/">
+    <strong>Getting Started</strong>
+    <span>Build and run from source</span>
+  </a>
+  <a class="home-link-card" href="/architecture/">
+    <strong>Architecture</strong>
+    <span>Host contract &amp; Fabric commits</span>
+  </a>
+  <a class="home-link-card" href="/project-status/">
+    <strong>Project Status</strong>
+    <span>Device proofs &amp; benchmarks</span>
+  </a>
+  <a class="home-link-card" href="/overview/">
+    <strong>Repository Overview</strong>
+    <span>Full README &amp; package map</span>
+  </a>
 </section>`;
 }
 
@@ -939,6 +1008,7 @@ function renderLayout({
   prevPage,
   nextPage,
   sourceDocPath,
+  assets,
   isHome = false,
 }) {
   const canonicalUrl = `${origin.replace(/\/$/u, "")}${routeHrefForSlug(slug)}`;
@@ -1002,9 +1072,9 @@ function renderLayout({
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#03152c" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon-dark.svg" media="(prefers-color-scheme: dark)" data-favicon />
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon-light.svg" media="(prefers-color-scheme: light)" data-favicon />
-  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="icon" type="image/svg+xml" href="${escapeHtml(assets.faviconDarkHref)}" media="(prefers-color-scheme: dark)" data-favicon />
+  <link rel="icon" type="image/svg+xml" href="${escapeHtml(assets.faviconLightHref)}" media="(prefers-color-scheme: light)" data-favicon />
+  <link rel="stylesheet" href="${escapeHtml(assets.stylesHref)}" />
   <script>
     (function () {
       try {
@@ -1015,7 +1085,7 @@ function renderLayout({
           if (icons.length) {
             for (var i = 1; i < icons.length; i++) icons[i].remove();
             icons[0].removeAttribute("media");
-            icons[0].href = saved === "light" ? "/assets/favicon-light.svg" : "/assets/favicon-dark.svg";
+            icons[0].href = saved === "light" ? ${JSON.stringify(assets.faviconLightHref)} : ${JSON.stringify(assets.faviconDarkHref)};
           }
         }
       } catch (e) {}
@@ -1026,11 +1096,16 @@ function renderLayout({
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-left">
-        <button class="icon-btn mobile-menu-btn" type="button" data-menu-toggle aria-label="Toggle navigation" aria-expanded="false">☰</button>
+        ${isHome ? "" : '<button class="icon-btn mobile-menu-btn" type="button" data-menu-toggle aria-label="Toggle navigation" aria-expanded="false">☰</button>'}
         <a class="brand" href="/">
           ${renderBrandMarkSvg({ idPrefix: "nav-sn", className: "brand-logo", width: 30, height: 30 })}
           <span class="brand-name">Solid Native</span>
         </a>
+        <nav class="topbar-nav" aria-label="Primary">
+          <a class="topbar-link" href="/getting-started/">Docs</a>
+          <a class="topbar-link" href="/architecture/">Architecture</a>
+          <a class="topbar-link" href="/project-status/">Status</a>
+        </nav>
       </div>
       <div class="topbar-right">
         <button class="search-trigger" type="button" data-search-open aria-label="Search documentation">
@@ -1043,14 +1118,27 @@ function renderLayout({
     </div>
   </header>
 
-  <div class="layout">
+  ${
+    isHome
+      ? `<main class="home-shell">
+    ${renderLandingPage()}
+    <footer class="home-footer">
+      <span>Solid Native · Technical Preview (Solid 2.0.4 · RN 0.88.1 Fabric)</span>
+      <nav aria-label="Footer">
+        <a href="/getting-started/">Docs</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/contributing/">Contributing</a>
+        <a href="${REPOSITORY_URL}" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </footer>
+  </main>`
+      : `<div class="layout">
     <nav class="sidebar" data-sidebar aria-label="Documentation navigation">
       ${renderSidebarHtml(groups, slug)}
     </nav>
     <div class="sidebar-backdrop" data-sidebar-backdrop hidden></div>
 
     <main class="content">
-      ${isHome ? renderLandingHero() : ""}
       <article class="prose">
         ${bodyHtml}
       </article>
@@ -1059,7 +1147,8 @@ function renderLayout({
     </main>
 
     ${tocHtml}
-  </div>
+  </div>`
+  }
 
   <div class="search-modal" data-search-modal hidden role="dialog" aria-modal="true" aria-label="Search documentation">
     <div class="search-panel">
@@ -1071,7 +1160,7 @@ function renderLayout({
     </div>
   </div>
 
-  <script src="/assets/site.js" defer></script>
+  <script src="${escapeHtml(assets.siteJsHref)}" defer></script>
 </body>
 </html>
 `;
@@ -1210,6 +1299,7 @@ a:hover { text-decoration: underline; }
   gap: 16px;
 }
 .topbar-left, .topbar-right { display: flex; align-items: center; gap: 12px; }
+.topbar-nav { display: flex; align-items: center; gap: 16px; margin-left: 16px; }
 .brand {
   display: inline-flex;
   align-items: center;
@@ -1280,8 +1370,9 @@ a:hover { text-decoration: underline; }
   padding: 24px 16px 40px 20px;
   border-right: 1px solid var(--border);
 }
-.nav-group { margin-bottom: 22px; }
-.nav-group h2 {
+.nav-group { margin-bottom: 20px; }
+.nav-group h2,
+.nav-collapsible > summary {
   margin: 0 0 8px 10px;
   font-size: 11px;
   font-weight: 700;
@@ -1289,6 +1380,23 @@ a:hover { text-decoration: underline; }
   text-transform: uppercase;
   color: var(--text-muted);
 }
+.nav-collapsible > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 4px 0;
+  user-select: none;
+}
+.nav-collapsible > summary::-webkit-details-marker { display: none; }
+.nav-collapsible > summary::after {
+  content: "▸";
+  font-size: 11px;
+  transition: transform 0.14s ease;
+}
+.nav-collapsible[open] > summary::after { transform: rotate(90deg); }
+.nav-collapsible > summary:hover { color: var(--text); }
 .nav-group ul { list-style: none; margin: 0; padding: 0; }
 .nav-group a {
   display: block;
@@ -1310,24 +1418,40 @@ a:hover { text-decoration: underline; }
   padding: 32px 44px 72px;
 }
 
-.hero {
-  margin-bottom: 36px;
-  padding: 32px;
-  border-radius: 16px;
-  background: var(--hero-bg);
-  border: 1px solid var(--border);
+.home-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 52px 24px 64px;
 }
-.hero-top {
+.home-hero {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 28px;
+  gap: 36px;
+  padding: 44px;
+  border-radius: 20px;
+  background: var(--hero-bg);
+  border: 1px solid var(--border);
+  margin-bottom: 28px;
 }
-.hero-copy { min-width: 0; flex: 1; }
+.home-hero-copy { min-width: 0; flex: 1; }
+.home-hero h1 {
+  margin: 0 0 14px;
+  font-size: clamp(32px, 4.6vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.home-lead {
+  margin: 0 0 26px;
+  max-width: 54ch;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
 .hero-emblem {
   flex: 0 0 auto;
-  width: 132px;
-  height: 132px;
+  width: 152px;
+  height: 152px;
   border-radius: 999px;
   display: flex;
   align-items: center;
@@ -1336,9 +1460,9 @@ a:hover { text-decoration: underline; }
 }
 .hero-logo {
   display: block;
-  width: 116px;
-  height: 116px;
-  filter: drop-shadow(0 12px 24px rgba(2, 101, 178, 0.28));
+  width: 132px;
+  height: 132px;
+  filter: drop-shadow(0 14px 28px rgba(2, 101, 178, 0.3));
 }
 .logo-ribbon {
   filter: drop-shadow(0 2px 4px rgba(3, 21, 44, 0.35));
@@ -1350,21 +1474,9 @@ a:hover { text-decoration: underline; }
   color: var(--accent-strong);
   background: var(--accent-soft);
   border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  margin-bottom: 14px;
-}
-.hero h1 {
-  margin: 0 0 12px;
-  font-size: clamp(28px, 4vw, 42px);
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-}
-.hero-lead {
-  margin: 0 0 22px;
-  max-width: 68ch;
-  font-size: 17px;
-  color: var(--text-muted);
+  margin-bottom: 16px;
 }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .btn {
@@ -1384,20 +1496,62 @@ a:hover { text-decoration: underline; }
 .btn-ghost { color: var(--text-muted); border-color: var(--border); }
 .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
 
-.feature-grid {
+.home-showcase {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
-  margin-bottom: 40px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 24px;
 }
-.feature-card {
-  padding: 18px;
+.home-code { margin: 0; }
+.home-code pre { font-size: 12.5px; line-height: 1.5; }
+.home-pillars {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.pillar {
+  padding: 15px 18px;
   border-radius: 12px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
 }
-.feature-card h3 { margin: 0 0 6px; font-size: 15px; }
-.feature-card p { margin: 0; font-size: 13.5px; color: var(--text-muted); line-height: 1.55; }
+.pillar h3 { margin: 0 0 4px; font-size: 15px; letter-spacing: -0.01em; }
+.pillar p { margin: 0; font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
+
+.home-links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 40px;
+}
+.home-link-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+.home-link-card:hover { border-color: var(--accent); transform: translateY(-1px); text-decoration: none; }
+.home-link-card strong { color: var(--text); font-size: 14.5px; }
+.home-link-card span { color: var(--text-muted); font-size: 13px; }
+
+.home-footer {
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.home-footer nav { display: flex; gap: 16px; }
+.home-footer a { color: var(--text-muted); }
+.home-footer a:hover { color: var(--text); }
 
 .prose h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.025em; margin: 0 0 18px; }
 .prose h2 {
@@ -1647,15 +1801,19 @@ a:hover { text-decoration: underline; }
     background: rgba(0, 0, 0, 0.45);
   }
   .content { padding: 22px 18px 56px; }
-  .hero { padding: 22px; }
-  .hero-top { flex-direction: column-reverse; align-items: flex-start; gap: 18px; }
-  .hero-emblem { width: 84px; height: 84px; border-radius: 20px; }
-  .hero-logo { width: 64px; height: 64px; }
+  .topbar-nav { display: none; }
+  .home-shell { padding: 24px 16px 48px; }
+  .home-hero { flex-direction: column-reverse; align-items: flex-start; padding: 26px 22px; gap: 18px; }
+  .hero-emblem { width: 92px; height: 92px; }
+  .hero-logo { width: 80px; height: 80px; }
+  .home-showcase { grid-template-columns: 1fr; }
+  .home-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .search-trigger span { display: none; }
 }
 `;
 
-const SITE_JS = `(() => {
+function renderSiteJs(faviconDarkHref, faviconLightHref) {
+  return `(() => {
   const root = document.documentElement;
   const themeBtn = document.querySelector("[data-theme-toggle]");
   if (themeBtn) {
@@ -1668,7 +1826,7 @@ const SITE_JS = `(() => {
       if (icons.length) {
         for (let i = 1; i < icons.length; i += 1) icons[i].remove();
         icons[0].removeAttribute("media");
-        icons[0].href = next === "light" ? "/assets/favicon-light.svg" : "/assets/favicon-dark.svg";
+        icons[0].href = next === "light" ? ${JSON.stringify(faviconLightHref)} : ${JSON.stringify(faviconDarkHref)};
       }
       try { localStorage.setItem("sn-theme", next); } catch {}
     });
@@ -1766,6 +1924,7 @@ const SITE_JS = `(() => {
   });
 })();
 `;
+}
 
 const CLOUDFLARE_HEADERS = `/*
   X-Content-Type-Options: nosniff
@@ -1789,17 +1948,35 @@ export async function buildDocsSite(options = {}) {
   await rm(outDir, { recursive: true, force: true });
   await mkdir(path.join(outDir, "assets"), { recursive: true });
 
+  const stylesName = `styles.${assetFingerprint(STYLES_CSS)}.css`;
+  const faviconDarkName = `favicon-dark.${assetFingerprint(FAVICON_DARK_SVG)}.svg`;
+  const faviconLightName = `favicon-light.${assetFingerprint(FAVICON_LIGHT_SVG)}.svg`;
+  const faviconDarkHref = `/assets/${faviconDarkName}`;
+  const faviconLightHref = `/assets/${faviconLightName}`;
+  const siteJsSource = renderSiteJs(faviconDarkHref, faviconLightHref);
+  const siteJsName = `site.${assetFingerprint(siteJsSource)}.js`;
+  const assets = {
+    stylesName,
+    stylesHref: `/assets/${stylesName}`,
+    siteJsName,
+    siteJsHref: `/assets/${siteJsName}`,
+    faviconDarkName,
+    faviconDarkHref,
+    faviconLightName,
+    faviconLightHref,
+  };
+
   await Promise.all([
-    writeFile(path.join(outDir, "assets", "styles.css"), STYLES_CSS, "utf8"),
-    writeFile(path.join(outDir, "assets", "site.js"), SITE_JS, "utf8"),
+    writeFile(path.join(outDir, "assets", stylesName), STYLES_CSS, "utf8"),
+    writeFile(path.join(outDir, "assets", siteJsName), siteJsSource, "utf8"),
     writeFile(path.join(outDir, "assets", "favicon.svg"), FAVICON_SVG, "utf8"),
     writeFile(
-      path.join(outDir, "assets", "favicon-dark.svg"),
+      path.join(outDir, "assets", faviconDarkName),
       FAVICON_DARK_SVG,
       "utf8",
     ),
     writeFile(
-      path.join(outDir, "assets", "favicon-light.svg"),
+      path.join(outDir, "assets", faviconLightName),
       FAVICON_LIGHT_SVG,
       "utf8",
     ),
@@ -1807,8 +1984,22 @@ export async function buildDocsSite(options = {}) {
   ]);
 
   const searchIndex = [];
-  const sitemapUrls = [];
+  const sitemapUrls = [`${origin}/`];
   const unresolvedMarkdownLinks = [];
+
+  const homeHtml = renderLayout({
+    origin,
+    title: "Solid Native",
+    description:
+      "Solid 2 for real iOS and Android apps—fine-grained signals compiled directly to native Fabric views with zero React or Fiber overhead.",
+    slug: "",
+    groups,
+    bodyHtml: "",
+    tocHeadings: [],
+    assets,
+    isHome: true,
+  });
+  await writeFile(path.join(outDir, "index.html"), homeHtml, "utf8");
 
   for (let index = 0; index < orderedPages.length; index += 1) {
     const page = orderedPages[index];
@@ -1825,7 +2016,6 @@ export async function buildDocsSite(options = {}) {
     const description =
       extractDescription(rawMarkdown) ||
       `${title} — Solid Native documentation.`;
-    const isHome = page.slug === "";
     const prevPage = index > 0 ? orderedPages[index - 1] : undefined;
     const nextPage =
       index + 1 < orderedPages.length ? orderedPages[index + 1] : undefined;
@@ -1841,7 +2031,8 @@ export async function buildDocsSite(options = {}) {
       prevPage,
       nextPage,
       sourceDocPath: page.docPath,
-      isHome,
+      assets,
+      isHome: false,
     });
 
     const pageDir =
@@ -1877,6 +2068,7 @@ export async function buildDocsSite(options = {}) {
     groups,
     bodyHtml: `<h1>Page not found</h1><p>This documentation route does not exist on <code>solidnative.dev</code>.</p><p><a href="/">Return to the Solid Native documentation home</a> or press <kbd>⌘K</kbd> / <kbd>/</kbd> to search.</p>`,
     tocHeadings: [],
+    assets,
   });
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -1903,6 +2095,7 @@ Sitemap: ${origin}/sitemap.xml
   return {
     outDir,
     origin,
+    assets,
     pageCount: orderedPages.length,
     pages: orderedPages.map((page) => ({
       docPath: page.docPath,

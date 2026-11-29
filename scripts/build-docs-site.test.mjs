@@ -124,16 +124,27 @@ test("builds the complete static docs site for solidnative.dev with zero broken 
       readFile(path.join(outDir, "robots.txt"), "utf8"),
       readFile(path.join(outDir, "_headers"), "utf8"),
       readFile(path.join(outDir, "404.html"), "utf8"),
-      readFile(path.join(outDir, "assets", "styles.css"), "utf8"),
-      readFile(path.join(outDir, "assets", "favicon-dark.svg"), "utf8"),
-      readFile(path.join(outDir, "assets", "favicon-light.svg"), "utf8"),
+      readFile(path.join(outDir, "assets", summary.assets.stylesName), "utf8"),
+      readFile(
+        path.join(outDir, "assets", summary.assets.faviconDarkName),
+        "utf8",
+      ),
+      readFile(
+        path.join(outDir, "assets", summary.assets.faviconLightName),
+        "utf8",
+      ),
     ]);
+
+    assert.match(summary.assets.stylesName, /^styles\.[a-f0-9]{8}\.css$/u);
+    assert.match(summary.assets.siteJsName, /^site\.[a-f0-9]{8}\.js$/u);
+    assert.match(homeHtml, new RegExp(summary.assets.stylesName, "u"));
 
     assert.match(
       homeHtml,
       /<link rel="canonical" href="https:\/\/solidnative\.dev\/" \/>/u,
     );
-    assert.match(homeHtml, /Solid 2 for real iOS and Android apps\./u);
+    assert.match(homeHtml, /Solid 2, native to the metal\./u);
+    assert.doesNotMatch(homeHtml, /class="sidebar"/u);
     assert.match(homeHtml, /class="brand-logo"/u);
     assert.match(homeHtml, /class="hero-logo"/u);
     assert.match(stylesCss, /--bg:\s*#03152c;/u);
@@ -144,6 +155,7 @@ test("builds the complete static docs site for solidnative.dev with zero broken 
       archHtml,
       /<link rel="canonical" href="https:\/\/solidnative\.dev\/architecture\/" \/>/u,
     );
+    assert.match(archHtml, /class="sidebar"/u);
     assert.match(
       adrHtml,
       /<link rel="canonical" href="https:\/\/solidnative\.dev\/adr\/0001-first-host-backend\/" \/>/u,
