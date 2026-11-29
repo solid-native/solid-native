@@ -5,6 +5,7 @@ import test from "node:test";
 import {
   createIOSNativeBuildArguments,
   formatStarterVerificationError,
+  installIOSPods,
   parseArguments,
 } from "./verify-external-starter.mjs";
 import { createIOSStarterGateBundleIdentifier } from "./verify-ios-starter-device.mjs";
@@ -115,4 +116,35 @@ test("separates unsigned generic and signed physical Xcode builds", () => {
   assert.ok(physical.includes("-allowProvisioningUpdates"));
   assert.equal(physical.includes("CODE_SIGNING_ALLOWED=NO"), false);
   assert.equal(physical.at(-1), "build");
+});
+
+test("falls back to direct pod install only when bundler fails and pod is available", () => {
+  const calls = [];
+  const mode = installIOSPods("/external/packed-starter", {
+    run(command, args, options) {
+      calls.push([command, args, options.cwd]);
+      if (command === "bundle") {
+        throw new Error("bundle install failed: native extension error");
+      }
+    },
+    probePod: () => ({ status: 0, stdout: "1.17.0\n" }),
+  });
+  assert.equal(mode, "pod");
+  assert.deepEqual(calls, [
+    ["bundle", ["install"], "/external/packed-starter"],
+    ["pod", ["install"], "/external/packed-starter/ios"],
+  ]);
+
+  assert.throws(
+    () =>
+      installIOSPods("/external/packed-starter", {
+        run(command) {
+          if (command === "bundle") {
+            throw new Error("bundle install failed");
+          }
+        },
+        probePod: () => ({ status: 1, stdout: "" }),
+      }),
+    /bundle install failed/u,
+  );
 });

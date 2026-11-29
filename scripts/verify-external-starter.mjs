@@ -515,6 +515,31 @@ export function createIOSNativeBuildArguments(applicationRoot, options) {
   ];
 }
 
+export function installIOSPods(
+  applicationRoot,
+  {
+    run = runCommand,
+    probePod = () => spawnSync("pod", ["--version"], { encoding: "utf8" }),
+  } = {},
+) {
+  const iosRoot = path.join(applicationRoot, "ios");
+  try {
+    run("bundle", ["install"], { cwd: applicationRoot });
+    run("bundle", ["exec", "pod", "install"], { cwd: iosRoot });
+    return "bundler";
+  } catch (bundlerError) {
+    const podCheck = probePod();
+    if (podCheck.status !== 0) {
+      throw bundlerError;
+    }
+    process.stdout.write(
+      "\nBundler gem installation failed on this host; falling back to installed CocoaPods (`pod install`).\n",
+    );
+    run("pod", ["install"], { cwd: iosRoot });
+    return "pod";
+  }
+}
+
 function buildNativeApplication(applicationRoot, platforms, options) {
   if (platforms.includes("android")) {
     runCommand(
@@ -528,10 +553,7 @@ function buildNativeApplication(applicationRoot, platforms, options) {
     );
   }
   if (platforms.includes("ios")) {
-    runCommand("bundle", ["install"], { cwd: applicationRoot });
-    runCommand("bundle", ["exec", "pod", "install"], {
-      cwd: path.join(applicationRoot, "ios"),
-    });
+    installIOSPods(applicationRoot);
     runCommand(
       "xcodebuild",
       createIOSNativeBuildArguments(applicationRoot, options),
