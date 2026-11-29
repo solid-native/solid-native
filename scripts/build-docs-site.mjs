@@ -1098,7 +1098,7 @@ function renderLandingPage() {
 <section class="home-links" aria-label="Explore documentation">
   <a class="home-link-card" href="/guides/quickstart/">
     <strong>Quickstart</strong>
-    <span>Install &amp; run from source</span>
+    <span>Create your first app via npm</span>
   </a>
   <a class="home-link-card" href="/guides/navigation/">
     <strong>Navigation</strong>
