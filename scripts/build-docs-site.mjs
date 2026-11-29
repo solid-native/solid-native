@@ -799,20 +799,104 @@ function renderSidebarHtml(groups, currentSlug) {
     .join("");
 }
 
+function renderBrandMarkSvg({
+  idPrefix,
+  className = "brand-logo",
+  width = 28,
+  height = 28,
+}) {
+  return `<svg class="${escapeHtml(className)}" xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="${idPrefix}-shell" x1="14" y1="3" x2="50" y2="61" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--logo-shell-top)"/>
+      <stop offset="100%" stop-color="var(--logo-shell-bottom)"/>
+    </linearGradient>
+    <linearGradient id="${idPrefix}-rim" x1="14" y1="3" x2="50" y2="61" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--logo-sheen-start)"/>
+      <stop offset="100%" stop-color="var(--logo-sheen-end)"/>
+    </linearGradient>
+    <linearGradient id="${idPrefix}-sheen-a" x1="22" y1="15" x2="55" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--logo-sheen-start)"/>
+      <stop offset="100%" stop-color="var(--logo-sheen-end)"/>
+    </linearGradient>
+    <linearGradient id="${idPrefix}-sheen-b" x1="48" y1="31" x2="9" y2="45" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--logo-sheen-end)"/>
+      <stop offset="100%" stop-color="var(--logo-sheen-start)"/>
+    </linearGradient>
+  </defs>
+  <rect x="14" y="3" width="36" height="58" rx="9.5" fill="url(#${idPrefix}-shell)" stroke="url(#${idPrefix}-rim)" stroke-opacity="var(--logo-rim-opacity)" stroke-width="1.8"/>
+  <rect x="17" y="6" width="30" height="52" rx="6.8" fill="var(--logo-screen)"/>
+  <rect x="26.5" y="7.4" width="11" height="2.2" rx="1.1" fill="var(--logo-pill)"/>
+  <rect x="25" y="54.4" width="14" height="2.1" rx="1.05" fill="var(--logo-pill)"/>
+  <g class="logo-ribbon">
+    <path d="M55.5 21.0C45.8 13.8 33.4 13.2 24.4 16.4C21.8 17.4 19.8 18.8 18.5 20.6L14.4 27.6L26.0 29.2C31.4 31.2 38.0 31.4 44.2 30.2L50.6 28.8L55.5 21.0Z" fill="url(#${idPrefix}-sheen-a)"/>
+    <path d="M19.2 21.0L17.6 21.5C12.4 23.2 11.2 28.0 14.6 31.6C18.6 35.6 26.8 37.2 33.4 35.2L50.6 28.8C41.4 21.4 28.6 18.4 19.2 21.0Z" fill="var(--logo-face)"/>
+    <path d="M47.4 33.2C44.6 30.4 39.6 29.0 34.0 30.2L13.8 35.2L8.5 43.2L40.2 48.0L47.2 39.8C49.2 37.4 49.2 35.0 47.4 33.2Z" fill="url(#${idPrefix}-sheen-b)"/>
+    <path d="M41.2 41.2C38.4 38.4 33.2 37.2 27.6 38.4L8.5 43.4C17.8 50.8 30.2 52.0 38.4 49.4C43.6 47.6 44.8 44.4 41.2 41.2Z" fill="var(--logo-face)"/>
+  </g>
+</svg>`;
+}
+
+function renderStandaloneLogoSvg(theme) {
+  const isDark = theme === "dark";
+  const bgTile = isDark ? "#03152c" : "#ffffff";
+  const shellTop = isDark ? "#0b284d" : "#eef5fc";
+  const shellBottom = isDark ? "#051833" : "#dceaf8";
+  const screen = isDark ? "#04162e" : "#ffffff";
+  const rimStart = isDark ? "#65C5FF" : "#008EDC";
+  const rimEnd = isDark ? "#0AA0EF" : "#0265B2";
+  const rimOpacity = isDark ? "0.65" : "0.45";
+  const pill = isDark ? "#28538a" : "#b4cbe4";
+  const face = isDark ? "#FFFFFF" : "#0A4593";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="sn-shell" x1="14" y1="3" x2="50" y2="61" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="${shellTop}"/>
+      <stop offset="100%" stop-color="${shellBottom}"/>
+    </linearGradient>
+    <linearGradient id="sn-sheen-a" x1="22" y1="15" x2="55" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="${rimStart}"/>
+      <stop offset="100%" stop-color="${rimEnd}"/>
+    </linearGradient>
+    <linearGradient id="sn-sheen-b" x1="48" y1="31" x2="9" y2="45" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="${rimEnd}"/>
+      <stop offset="100%" stop-color="${rimStart}"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="${bgTile}"/>
+  <rect x="14" y="4" width="36" height="56" rx="9" fill="url(#sn-shell)" stroke="url(#sn-sheen-a)" stroke-opacity="${rimOpacity}" stroke-width="1.8"/>
+  <rect x="17" y="7" width="30" height="50" rx="6.4" fill="${screen}"/>
+  <rect x="26.5" y="8.4" width="11" height="2.2" rx="1.1" fill="${pill}"/>
+  <rect x="25" y="53.4" width="14" height="2.1" rx="1.05" fill="${pill}"/>
+  <path d="M55.5 21.0C45.8 13.8 33.4 13.2 24.4 16.4C21.8 17.4 19.8 18.8 18.5 20.6L14.4 27.6L26.0 29.2C31.4 31.2 38.0 31.4 44.2 30.2L50.6 28.8L55.5 21.0Z" fill="url(#sn-sheen-a)"/>
+  <path d="M19.2 21.0L17.6 21.5C12.4 23.2 11.2 28.0 14.6 31.6C18.6 35.6 26.8 37.2 33.4 35.2L50.6 28.8C41.4 21.4 28.6 18.4 19.2 21.0Z" fill="${face}"/>
+  <path d="M47.4 33.2C44.6 30.4 39.6 29.0 34.0 30.2L13.8 35.2L8.5 43.2L40.2 48.0L47.2 39.8C49.2 37.4 49.2 35.0 47.4 33.2Z" fill="url(#sn-sheen-b)"/>
+  <path d="M41.2 41.2C38.4 38.4 33.2 37.2 27.6 38.4L8.5 43.4C17.8 50.8 30.2 52.0 38.4 49.4C43.6 47.6 44.8 44.4 41.2 41.2Z" fill="${face}"/>
+</svg>
+`;
+}
+
 function renderLandingHero() {
   return `
 <section class="hero">
-  <div class="hero-badge">Technical Preview · Solid 2.0.4 · React Native 0.88.1 Fabric Backend</div>
-  <h1>Solid 2 for real iOS and Android apps.</h1>
-  <p class="hero-lead">
-    Solid owns the component, reactive, async, and resource lifetime model.
-    A versioned host contract connects directly to Fabric, Yoga, Hermes, JSI,
-    and native platform views — with zero React or Fiber renderer overhead.
-  </p>
-  <div class="hero-actions">
-    <a class="btn btn-primary" href="/getting-started/">Get Started</a>
-    <a class="btn btn-secondary" href="/architecture/">Read Architecture</a>
-    <a class="btn btn-ghost" href="${REPOSITORY_URL}" target="_blank" rel="noopener noreferrer">GitHub</a>
+  <div class="hero-top">
+    <div class="hero-copy">
+      <div class="hero-badge">Technical Preview · Solid 2.0.4 · React Native 0.88.1 Fabric Backend</div>
+      <h1>Solid 2 for real iOS and Android apps.</h1>
+      <p class="hero-lead">
+        Solid owns the component, reactive, async, and resource lifetime model.
+        A versioned host contract connects directly to Fabric, Yoga, Hermes, JSI,
+        and native platform views — with zero React or Fiber renderer overhead.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/getting-started/">Get Started</a>
+        <a class="btn btn-secondary" href="/architecture/">Read Architecture</a>
+        <a class="btn btn-ghost" href="${REPOSITORY_URL}" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+    <div class="hero-emblem" aria-hidden="true">
+      ${renderBrandMarkSvg({ idPrefix: "hero-sn", className: "hero-logo", width: 120, height: 120 })}
+    </div>
   </div>
 </section>
 
@@ -915,8 +999,11 @@ function renderLayout({
   <meta property="og:description" content="${escapeHtml(description)}" />
   <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
   <meta name="twitter:card" content="summary" />
-  <meta name="theme-color" content="#071a18" />
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#03152c" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon-dark.svg" media="(prefers-color-scheme: dark)" data-favicon />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon-light.svg" media="(prefers-color-scheme: light)" data-favicon />
   <link rel="stylesheet" href="/assets/styles.css" />
   <script>
     (function () {
@@ -924,6 +1011,12 @@ function renderLayout({
         var saved = localStorage.getItem("sn-theme");
         if (saved === "light" || saved === "dark") {
           document.documentElement.dataset.theme = saved;
+          var icons = document.querySelectorAll('link[rel="icon"][data-favicon]');
+          if (icons.length) {
+            for (var i = 1; i < icons.length; i++) icons[i].remove();
+            icons[0].removeAttribute("media");
+            icons[0].href = saved === "light" ? "/assets/favicon-light.svg" : "/assets/favicon-dark.svg";
+          }
         }
       } catch (e) {}
     })();
@@ -935,7 +1028,7 @@ function renderLayout({
       <div class="topbar-left">
         <button class="icon-btn mobile-menu-btn" type="button" data-menu-toggle aria-label="Toggle navigation" aria-expanded="false">☰</button>
         <a class="brand" href="/">
-          <span class="brand-mark" aria-hidden="true">◆</span>
+          ${renderBrandMarkSvg({ idPrefix: "nav-sn", className: "brand-logo", width: 30, height: 30 })}
           <span class="brand-name">Solid Native</span>
         </a>
       </div>
@@ -984,67 +1077,103 @@ function renderLayout({
 `;
 }
 
-const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#071a18"/>
-  <path d="M32 10 L54 32 L32 54 L10 32 Z" fill="#10b981"/>
-  <path d="M32 20 L44 32 L32 44 L20 32 Z" fill="#071a18"/>
-</svg>
-`;
+const FAVICON_DARK_SVG = renderStandaloneLogoSvg("dark");
+const FAVICON_LIGHT_SVG = renderStandaloneLogoSvg("light");
+const FAVICON_SVG = FAVICON_DARK_SVG;
 
 const STYLES_CSS = `:root {
-  --bg: #071211;
-  --bg-elevated: #0c1d1b;
-  --bg-subtle: #112724;
-  --border: #1e3d38;
-  --text: #e6f4f1;
-  --text-muted: #93b7b0;
-  --accent: #10b981;
-  --accent-strong: #34d399;
-  --accent-soft: rgba(16, 185, 129, 0.14);
-  --code-bg: #0a1917;
-  --warning-bg: rgba(245, 158, 11, 0.12);
-  --warning-border: #d97706;
-  --note-bg: rgba(56, 189, 248, 0.12);
-  --note-border: #0284c7;
-  --shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+  --bg: #03152c;
+  --bg-elevated: #071e3b;
+  --bg-subtle: #0c284e;
+  --border: #173a68;
+  --border-strong: #23508b;
+  --text: #edf4fc;
+  --text-muted: #93b0d4;
+  --accent: #0aa0ef;
+  --accent-strong: #65c5ff;
+  --accent-soft: rgba(10, 160, 239, 0.16);
+  --btn-primary-bg: #0aa0ef;
+  --btn-primary-text: #03152c;
+  --hero-bg: radial-gradient(circle at 86% 24%, rgba(101, 197, 255, 0.2), transparent 48%), linear-gradient(135deg, #071e3d 0%, #0a2f60 55%, #062145 100%);
+  --emblem-bg: radial-gradient(circle at 50% 50%, rgba(101, 197, 255, 0.24) 0%, rgba(10, 160, 239, 0.08) 48%, transparent 72%);
+  --code-bg: #051833;
+  --warning-bg: rgba(255, 212, 0, 0.1);
+  --warning-border: #ffd400;
+  --note-bg: rgba(10, 160, 239, 0.12);
+  --note-border: #0aa0ef;
+  --shadow: 0 18px 48px rgba(1, 8, 18, 0.55);
+  --logo-shell-top: #0b2b54;
+  --logo-shell-bottom: #051833;
+  --logo-screen: #04162e;
+  --logo-sheen-start: #65c5ff;
+  --logo-sheen-end: #0aa0ef;
+  --logo-rim-opacity: 0.65;
+  --logo-pill: #2b5a94;
+  --logo-face: #ffffff;
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --bg: #f8fbfa;
+    --bg: #ffffff;
     --bg-elevated: #ffffff;
-    --bg-subtle: #eef5f3;
-    --border: #d4e3df;
-    --text: #0f2421;
-    --text-muted: #4b6a64;
-    --accent: #047857;
-    --accent-strong: #065f46;
-    --accent-soft: rgba(4, 120, 87, 0.1);
-    --code-bg: #f1f6f5;
+    --bg-subtle: #f5f7fa;
+    --border: #dfe4ec;
+    --border-strong: #c3ccd9;
+    --text: #03152c;
+    --text-muted: #52647a;
+    --accent: #0a4593;
+    --accent-strong: #0265b2;
+    --accent-soft: rgba(0, 142, 220, 0.1);
+    --btn-primary-bg: #0a4593;
+    --btn-primary-text: #ffffff;
+    --hero-bg: radial-gradient(circle at 86% 24%, rgba(0, 142, 220, 0.13), transparent 50%), linear-gradient(135deg, #f8fbff 0%, #edf4fc 100%);
+    --emblem-bg: radial-gradient(circle at 50% 50%, rgba(0, 142, 220, 0.16) 0%, rgba(2, 101, 178, 0.05) 48%, transparent 72%);
+    --code-bg: #f3f5f9;
     --warning-bg: #fffbeb;
     --warning-border: #d97706;
-    --note-bg: #f0f9ff;
-    --note-border: #0284c7;
-    --shadow: 0 18px 48px rgba(15, 36, 33, 0.12);
+    --note-bg: #eef7fd;
+    --note-border: #0265b2;
+    --shadow: 0 18px 48px rgba(3, 21, 44, 0.12);
+    --logo-shell-top: #eef5fc;
+    --logo-shell-bottom: #dceaf8;
+    --logo-screen: #ffffff;
+    --logo-sheen-start: #008edc;
+    --logo-sheen-end: #0265b2;
+    --logo-rim-opacity: 0.45;
+    --logo-pill: #b4cbe4;
+    --logo-face: #0a4593;
   }
 }
 
 :root[data-theme="light"] {
-  --bg: #f8fbfa;
+  --bg: #ffffff;
   --bg-elevated: #ffffff;
-  --bg-subtle: #eef5f3;
-  --border: #d4e3df;
-  --text: #0f2421;
-  --text-muted: #4b6a64;
-  --accent: #047857;
-  --accent-strong: #065f46;
-  --accent-soft: rgba(4, 120, 87, 0.1);
-  --code-bg: #f1f6f5;
+  --bg-subtle: #f5f7fa;
+  --border: #dfe4ec;
+  --border-strong: #c3ccd9;
+  --text: #03152c;
+  --text-muted: #52647a;
+  --accent: #0a4593;
+  --accent-strong: #0265b2;
+  --accent-soft: rgba(0, 142, 220, 0.1);
+  --btn-primary-bg: #0a4593;
+  --btn-primary-text: #ffffff;
+  --hero-bg: radial-gradient(circle at 86% 24%, rgba(0, 142, 220, 0.13), transparent 50%), linear-gradient(135deg, #f8fbff 0%, #edf4fc 100%);
+  --emblem-bg: radial-gradient(circle at 50% 50%, rgba(0, 142, 220, 0.16) 0%, rgba(2, 101, 178, 0.05) 48%, transparent 72%);
+  --code-bg: #f3f5f9;
   --warning-bg: #fffbeb;
   --warning-border: #d97706;
-  --note-bg: #f0f9ff;
-  --note-border: #0284c7;
-  --shadow: 0 18px 48px rgba(15, 36, 33, 0.12);
+  --note-bg: #eef7fd;
+  --note-border: #0265b2;
+  --shadow: 0 18px 48px rgba(3, 21, 44, 0.12);
+  --logo-shell-top: #eef5fc;
+  --logo-shell-bottom: #dceaf8;
+  --logo-screen: #ffffff;
+  --logo-sheen-start: #008edc;
+  --logo-sheen-end: #0265b2;
+  --logo-rim-opacity: 0.45;
+  --logo-pill: #b4cbe4;
+  --logo-face: #0a4593;
 }
 
 * { box-sizing: border-box; }
@@ -1091,7 +1220,7 @@ a:hover { text-decoration: underline; }
   letter-spacing: -0.01em;
 }
 .brand:hover { text-decoration: none; }
-.brand-mark { color: var(--accent); font-size: 18px; }
+.brand-logo { display: block; flex: 0 0 auto; }
 .topbar-link { color: var(--text-muted); font-size: 14px; font-weight: 600; }
 .topbar-link:hover { color: var(--text); text-decoration: none; }
 
@@ -1185,8 +1314,34 @@ a:hover { text-decoration: underline; }
   margin-bottom: 36px;
   padding: 32px;
   border-radius: 16px;
-  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-subtle));
+  background: var(--hero-bg);
   border: 1px solid var(--border);
+}
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+.hero-copy { min-width: 0; flex: 1; }
+.hero-emblem {
+  flex: 0 0 auto;
+  width: 132px;
+  height: 132px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--emblem-bg);
+}
+.hero-logo {
+  display: block;
+  width: 116px;
+  height: 116px;
+  filter: drop-shadow(0 12px 24px rgba(2, 101, 178, 0.28));
+}
+.logo-ribbon {
+  filter: drop-shadow(0 2px 4px rgba(3, 21, 44, 0.35));
 }
 .hero-badge {
   display: inline-block;
@@ -1194,7 +1349,7 @@ a:hover { text-decoration: underline; }
   font-weight: 700;
   color: var(--accent-strong);
   background: var(--accent-soft);
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
   padding: 4px 10px;
   border-radius: 999px;
   margin-bottom: 14px;
@@ -1222,7 +1377,7 @@ a:hover { text-decoration: underline; }
   border: 1px solid transparent;
 }
 .btn:hover { text-decoration: none; }
-.btn-primary { background: var(--accent); color: #031510; }
+.btn-primary { background: var(--btn-primary-bg); color: var(--btn-primary-text); }
 .btn-primary:hover { filter: brightness(1.08); }
 .btn-secondary { background: var(--bg-elevated); border-color: var(--border); color: var(--text); }
 .btn-secondary:hover { border-color: var(--accent); }
@@ -1493,6 +1648,9 @@ a:hover { text-decoration: underline; }
   }
   .content { padding: 22px 18px 56px; }
   .hero { padding: 22px; }
+  .hero-top { flex-direction: column-reverse; align-items: flex-start; gap: 18px; }
+  .hero-emblem { width: 84px; height: 84px; border-radius: 20px; }
+  .hero-logo { width: 64px; height: 64px; }
   .search-trigger span { display: none; }
 }
 `;
@@ -1506,6 +1664,12 @@ const SITE_JS = `(() => {
       const current = root.dataset.theme || (prefersLight ? "light" : "dark");
       const next = current === "dark" ? "light" : "dark";
       root.dataset.theme = next;
+      const icons = document.querySelectorAll('link[rel="icon"][data-favicon]');
+      if (icons.length) {
+        for (let i = 1; i < icons.length; i += 1) icons[i].remove();
+        icons[0].removeAttribute("media");
+        icons[0].href = next === "light" ? "/assets/favicon-light.svg" : "/assets/favicon-dark.svg";
+      }
       try { localStorage.setItem("sn-theme", next); } catch {}
     });
   }
@@ -1629,6 +1793,16 @@ export async function buildDocsSite(options = {}) {
     writeFile(path.join(outDir, "assets", "styles.css"), STYLES_CSS, "utf8"),
     writeFile(path.join(outDir, "assets", "site.js"), SITE_JS, "utf8"),
     writeFile(path.join(outDir, "assets", "favicon.svg"), FAVICON_SVG, "utf8"),
+    writeFile(
+      path.join(outDir, "assets", "favicon-dark.svg"),
+      FAVICON_DARK_SVG,
+      "utf8",
+    ),
+    writeFile(
+      path.join(outDir, "assets", "favicon-light.svg"),
+      FAVICON_LIGHT_SVG,
+      "utf8",
+    ),
     writeFile(path.join(outDir, "_headers"), CLOUDFLARE_HEADERS, "utf8"),
   ]);
 

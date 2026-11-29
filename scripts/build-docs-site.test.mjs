@@ -109,6 +109,9 @@ test("builds the complete static docs site for solidnative.dev with zero broken 
       robotsTxt,
       headers,
       notFoundHtml,
+      stylesCss,
+      faviconDark,
+      faviconLight,
     ] = await Promise.all([
       readFile(path.join(outDir, "index.html"), "utf8"),
       readFile(path.join(outDir, "architecture", "index.html"), "utf8"),
@@ -121,6 +124,9 @@ test("builds the complete static docs site for solidnative.dev with zero broken 
       readFile(path.join(outDir, "robots.txt"), "utf8"),
       readFile(path.join(outDir, "_headers"), "utf8"),
       readFile(path.join(outDir, "404.html"), "utf8"),
+      readFile(path.join(outDir, "assets", "styles.css"), "utf8"),
+      readFile(path.join(outDir, "assets", "favicon-dark.svg"), "utf8"),
+      readFile(path.join(outDir, "assets", "favicon-light.svg"), "utf8"),
     ]);
 
     assert.match(
@@ -128,6 +134,12 @@ test("builds the complete static docs site for solidnative.dev with zero broken 
       /<link rel="canonical" href="https:\/\/solidnative\.dev\/" \/>/u,
     );
     assert.match(homeHtml, /Solid 2 for real iOS and Android apps\./u);
+    assert.match(homeHtml, /class="brand-logo"/u);
+    assert.match(homeHtml, /class="hero-logo"/u);
+    assert.match(stylesCss, /--bg:\s*#03152c;/u);
+    assert.match(stylesCss, /--accent:\s*#0aa0ef;/u);
+    assert.match(faviconDark, /#65C5FF/u);
+    assert.match(faviconLight, /#0A4593/u);
     assert.match(
       archHtml,
       /<link rel="canonical" href="https:\/\/solidnative\.dev\/architecture\/" \/>/u,

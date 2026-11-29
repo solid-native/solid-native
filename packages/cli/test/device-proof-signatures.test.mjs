@@ -467,7 +467,8 @@ test("requires explicit verification-profile trust for portable receipts", async
   assert.equal(inspectedProfile.profileFingerprint, profileFingerprint);
   const cliProfile = JSON.parse(
     (
-      await execFileAsync(CLI, [
+      await execFileAsync(process.execPath, [
+        CLI,
         "device-proof",
         "profile",
         context.proofPath,
@@ -510,7 +511,8 @@ test("requires explicit verification-profile trust for portable receipts", async
   assert.equal(profiled.policy.expectedProfileFingerprint, profileFingerprint);
   const cliProfiled = JSON.parse(
     (
-      await execFileAsync(CLI, [
+      await execFileAsync(process.execPath, [
+        CLI,
         "device-proof",
         "verify-signature",
         created.signaturePath,
@@ -990,7 +992,7 @@ test("correlates independently trusted release and physical-device lineage", asy
     "--json",
   ];
   const cliCorrelation = JSON.parse(
-    (await execFileAsync(CLI, cliArguments)).stdout,
+    (await execFileAsync(process.execPath, [CLI, ...cliArguments])).stdout,
   );
   assert.deepEqual(cliCorrelation.identity, correlation.identity);
   assert.equal(cliCorrelation.authorizedRelease.trustPolicySequence, 4);
@@ -999,7 +1001,8 @@ test("correlates independently trusted release and physical-device lineage", asy
     3,
   );
   await assert.rejects(
-    execFileAsync(CLI, [
+    execFileAsync(process.execPath, [
+      CLI,
       ...cliArguments.slice(0, -1),
       "--device-minimum-policy-sequence",
       "4",
