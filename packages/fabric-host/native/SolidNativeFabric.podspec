@@ -36,6 +36,8 @@ Pod::Spec.new do |spec|
     "fabric/SolidNativeFabricTransactionCoordinator.cpp",
     "fabric/SolidNativeFabricTransactionCoordinator.h",
     "fabric/SolidNativeFabricTransactionCoordinatorApple.mm",
+    "fabric/SolidNativeRootViewController.h",
+    "fabric/SolidNativeRootViewController.mm",
     "fabric/SolidNativeStagedNodeMap.h",
     "fabric/SolidNativeStartupFailureView.h",
     "fabric/SolidNativeStartupFailureView.mm",
@@ -45,6 +47,7 @@ Pod::Spec.new do |spec|
   spec.public_header_files = [
     "fabric/SolidNativeDebugRequest.h",
     "fabric/SolidNativeFabricApplication.h",
+    "fabric/SolidNativeRootViewController.h",
     "fabric/SolidNativeStartupFailureView.h"
   ]
   spec.private_header_files = [

@@ -135,6 +135,11 @@ export interface RetainedNativeResource<Kind extends string = string> {
   release(): void;
 }
 
+export type NativeFabricStatusBarStyle =
+  "default" | "light-content" | "dark-content";
+
+export type NativeFabricStatusBarAnimation = "none" | "fade" | "slide";
+
 /** The synchronous object installed by the selected React Native Fabric boundary. */
 export interface NativeFabricBinding {
   readonly contractVersion: typeof HOST_CONTRACT_VERSION;
@@ -149,6 +154,22 @@ export interface NativeFabricBinding {
    * dependency-free fallback. Only a bounded name and message cross.
    */
   reportFatalError?(name: string, message: string): void;
+  /**
+   * Applies view-controller-based status-bar style updates directly on iOS
+   * scenes hosted by `SolidNativeRootViewController`.
+   */
+  setStatusBarStyle?(
+    style: NativeFabricStatusBarStyle,
+    animated: boolean,
+  ): void;
+  /**
+   * Applies view-controller-based status-bar visibility updates directly on iOS
+   * scenes hosted by `SolidNativeRootViewController`.
+   */
+  setStatusBarHidden?(
+    hidden: boolean,
+    animation: NativeFabricStatusBarAnimation,
+  ): void;
   setEventHandler(listener: NativeEventListener | null): void;
   setCommitLifecycleHandler?(listener: HostLifecycleListener | null): void;
   retainNativeResource(kind: string, value: object): number;
@@ -258,6 +279,24 @@ export function assertNativeHostBinding(value: unknown): NativeFabricBinding {
     typeof value.reportFatalError !== "function"
   ) {
     issues.push("reportFatalError must be a function when present.");
+  }
+  const statusBarMethodCount = [
+    value.setStatusBarStyle,
+    value.setStatusBarHidden,
+  ].filter((method) => typeof method === "function").length;
+  if (
+    (value.setStatusBarStyle !== undefined &&
+      typeof value.setStatusBarStyle !== "function") ||
+    (value.setStatusBarHidden !== undefined &&
+      typeof value.setStatusBarHidden !== "function")
+  ) {
+    issues.push(
+      "setStatusBarStyle and setStatusBarHidden must be functions when present.",
+    );
+  } else if (statusBarMethodCount === 1) {
+    issues.push(
+      "Native status-bar control requires both setStatusBarStyle and setStatusBarHidden.",
+    );
   }
   if (typeof value.setEventHandler !== "function") {
     issues.push("setEventHandler is unavailable.");
@@ -593,6 +632,18 @@ export function supportsNativeFatalErrorReporting(
 ): binding is NativeFabricBinding &
   Required<Pick<NativeFabricBinding, "reportFatalError">> {
   return typeof binding.reportFatalError === "function";
+}
+
+export function supportsNativeStatusBarControl(
+  binding: NativeFabricBinding,
+): binding is NativeFabricBinding &
+  Required<
+    Pick<NativeFabricBinding, "setStatusBarStyle" | "setStatusBarHidden">
+  > {
+  return (
+    typeof binding.setStatusBarStyle === "function" &&
+    typeof binding.setStatusBarHidden === "function"
+  );
 }
 
 /**

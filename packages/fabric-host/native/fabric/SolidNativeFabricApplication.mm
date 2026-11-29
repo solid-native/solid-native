@@ -15,6 +15,7 @@
 
 #import "SolidNativeFabricJSIBinding.h"
 #import "SolidNativeFabricSurface.h"
+#import "SolidNativeRootViewController.h"
 #import "SolidNativeStartupFailureView.h"
 
 namespace {
@@ -30,6 +31,37 @@ NSError *hostStartError(void) {
                NSLocalizedDescriptionKey :
                    @"The React Native host did not expose its Fabric scheduler within five seconds."
              }];
+}
+
+SolidNativeRootViewController *_Nullable findRootViewController(UIView *view) {
+  UIResponder *responder = view;
+  while (responder != nil) {
+    if ([responder isKindOfClass:[SolidNativeRootViewController class]]) {
+      return (SolidNativeRootViewController *)responder;
+    }
+    responder = responder.nextResponder;
+  }
+  return nil;
+}
+
+UIStatusBarStyle parseStatusBarStyle(NSString *style) {
+  if ([style isEqualToString:@"light-content"]) {
+    return UIStatusBarStyleLightContent;
+  }
+  if ([style isEqualToString:@"dark-content"]) {
+    return UIStatusBarStyleDarkContent;
+  }
+  return UIStatusBarStyleDefault;
+}
+
+UIStatusBarAnimation parseStatusBarAnimation(NSString *animation) {
+  if ([animation isEqualToString:@"fade"]) {
+    return UIStatusBarAnimationFade;
+  }
+  if ([animation isEqualToString:@"slide"]) {
+    return UIStatusBarAnimationSlide;
+  }
+  return UIStatusBarAnimationNone;
 }
 
 } // namespace
@@ -86,6 +118,21 @@ NSError *hostStartError(void) {
     [_binding setFatalErrorHandler:^(NSString *name, NSString *message) {
       [weakSelf handleFatalErrorWithName:name message:message];
     }];
+    if (SolidNativeRootViewController *rootViewController =
+            findRootViewController(containerView)) {
+      __weak SolidNativeRootViewController *weakRootController =
+          rootViewController;
+      [_binding setStatusBarStyleHandler:^(NSString *style, BOOL animated) {
+        [weakRootController
+            setSolidNativeStatusBarStyle:parseStatusBarStyle(style)
+                                animated:animated];
+      }];
+      [_binding setStatusBarHiddenHandler:^(BOOL hidden, NSString *animation) {
+        [weakRootController
+            setSolidNativeStatusBarHidden:hidden
+                                animation:parseStatusBarAnimation(animation)];
+      }];
+    }
 
 #ifndef RCT_REMOVE_LEGACY_MODULE_INTEROP
     // RCTRootViewFactory enables this before constructing its RCTHost. Solid
@@ -304,6 +351,8 @@ NSError *hostStartError(void) {
       @"The Solid Native application must stop on the main thread.");
   if (_stopped.exchange(true, std::memory_order_acq_rel)) return;
   [_binding setFatalErrorHandler:nil];
+  [_binding setStatusBarStyleHandler:nil];
+  [_binding setStatusBarHiddenHandler:nil];
   [_binding invalidate];
   [_surface stop];
   [_surface.view removeFromSuperview];

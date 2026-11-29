@@ -13,6 +13,12 @@ NS_ASSUME_NONNULL_BEGIN
 typedef void (^SolidNativeFabricFatalErrorHandler)(
     NSString *name,
     NSString *message);
+typedef void (^SolidNativeFabricStatusBarStyleHandler)(
+    NSString *style,
+    BOOL animated);
+typedef void (^SolidNativeFabricStatusBarHiddenHandler)(
+    BOOL hidden,
+    NSString *animation);
 
 // Installs the production versioned JavaScript-to-Fabric transport. The binding
 // never retains JSI values outside the runtime-owned host functions and may
@@ -26,6 +32,10 @@ typedef void (^SolidNativeFabricFatalErrorHandler)(
 - (void)markSurfaceReady;
 - (void)setFatalErrorHandler:
     (nullable SolidNativeFabricFatalErrorHandler)handler;
+- (void)setStatusBarStyleHandler:
+    (nullable SolidNativeFabricStatusBarStyleHandler)handler;
+- (void)setStatusBarHiddenHandler:
+    (nullable SolidNativeFabricStatusBarHiddenHandler)handler;
 - (void)invalidate;
 
 @end

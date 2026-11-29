@@ -62,13 +62,17 @@ test("physical iOS status-bar proof keeps its cross-layer contract aligned", asy
   assert.match(runner, /ios-device-preflight\.mjs/u);
   assert.match(runner, /verify-solid-runtime-sourcemap\.mjs/u);
   assert.match(runner, /UIViewControllerBasedStatusBarAppearance/u);
+  assert.match(runner, /UIApplication setStatusBar/u);
   assert.match(runner, /codesign --verify --deep --strict "\$APP_PATH"/u);
   assert.match(
     runner,
     /codesign --verify --deep --strict "\$TEST_BUNDLE_PATH"/u,
   );
   assert.match(runner, /SOLID_NATIVE_STATUS_BAR_PARENT_RESTORED/u);
-  assert.match(infoPlist, /UIViewControllerBasedStatusBarAppearance/u);
+  assert.match(
+    infoPlist,
+    /<key>UIViewControllerBasedStatusBarAppearance<\/key>\s*<true\/>/u,
+  );
   assert.ok(
     runner.indexOf("ios-device-preflight.mjs") < runner.indexOf("xcodebuild"),
   );

@@ -2305,6 +2305,8 @@ std::shared_ptr<facebook::react::EventListener> createEventListener(
 @interface SolidNativeFabricJSIBinding ()
 - (BOOL)reportFatalErrorWithName:(NSString *)name
                          message:(NSString *)message;
+- (void)updateStatusBarStyle:(NSString *)style animated:(BOOL)animated;
+- (void)updateStatusBarHidden:(BOOL)hidden animation:(NSString *)animation;
 - (NSDictionary<NSString *, id> *)surfaceSnapshot;
 - (nullable NSDictionary<NSString *, id> *)
     applyTransaction:(NSDictionary<NSString *, id> *)transaction
@@ -2352,6 +2354,8 @@ std::shared_ptr<facebook::react::EventListener> createEventListener(
   std::shared_ptr<facebook::react::RuntimeScheduler> _runtimeScheduler;
   std::shared_ptr<facebook::react::EventListener> _eventListener;
   SolidNativeFabricFatalErrorHandler _fatalErrorHandler;
+  SolidNativeFabricStatusBarStyleHandler _statusBarStyleHandler;
+  SolidNativeFabricStatusBarHiddenHandler _statusBarHiddenHandler;
 }
 
 - (instancetype)init {
@@ -2378,11 +2382,14 @@ std::shared_ptr<facebook::react::EventListener> createEventListener(
   SolidNativeFabricSurface *previousEventSurface = nil;
   SolidNativeFabricSurface *surface = nil;
   BOOL replacingRuntime = NO;
+  BOOL hasStatusBarControl = NO;
   uint64_t runtimeGeneration = 0;
   [_lock lock];
   replacingRuntime = _runtimeInstalled;
   _runtimeInstalled = YES;
   runtimeGeneration = ++_runtimeGeneration;
+  hasStatusBarControl =
+      _statusBarStyleHandler != nil && _statusBarHiddenHandler != nil;
   previousRouting = _routing;
   previousRuntimeState = _runtimeState.lock();
   previousEventListener = _eventListener;
@@ -3301,6 +3308,98 @@ std::shared_ptr<facebook::react::EventListener> createEventListener(
             }
             return Value();
           }));
+  if (hasStatusBarControl) {
+    host.setProperty(
+        runtime,
+        "setStatusBarStyle",
+        Function::createFromHostFunction(
+            runtime,
+            PropNameID::forAscii(runtime, "setStatusBarStyle"),
+            2,
+            [binding, weakRuntimeState](Runtime &runtime,
+                                        const Value &,
+                                        const Value *arguments,
+                                        size_t count) -> Value {
+              if (count != 2) {
+                throw JSError(
+                    runtime,
+                    "setStatusBarStyle requires exactly two arguments: style and animated.");
+              }
+              auto runtimeState = weakRuntimeState.lock();
+              if (!runtimeState) {
+                throw JSError(runtime, "The Solid Native runtime has stopped.");
+              }
+              if (!arguments[0].isString()) {
+                throw JSError(
+                    runtime,
+                    "setStatusBarStyle requires a string style.");
+              }
+              if (!arguments[1].isBool()) {
+                throw JSError(
+                    runtime,
+                    "setStatusBarStyle requires a boolean animated flag.");
+              }
+              const auto style = arguments[0].asString(runtime).utf8(runtime);
+              if (style != "default" && style != "light-content" &&
+                  style != "dark-content") {
+                throw JSError(
+                    runtime,
+                    "setStatusBarStyle style must be default, light-content, or dark-content.");
+              }
+              auto nativeStyle = [NSString stringWithUTF8String:style.c_str()];
+              if (nativeStyle != nil) {
+                [binding updateStatusBarStyle:nativeStyle
+                                     animated:arguments[1].getBool()];
+              }
+              return Value();
+            }));
+    host.setProperty(
+        runtime,
+        "setStatusBarHidden",
+        Function::createFromHostFunction(
+            runtime,
+            PropNameID::forAscii(runtime, "setStatusBarHidden"),
+            2,
+            [binding, weakRuntimeState](Runtime &runtime,
+                                        const Value &,
+                                        const Value *arguments,
+                                        size_t count) -> Value {
+              if (count != 2) {
+                throw JSError(
+                    runtime,
+                    "setStatusBarHidden requires exactly two arguments: hidden and animation.");
+              }
+              auto runtimeState = weakRuntimeState.lock();
+              if (!runtimeState) {
+                throw JSError(runtime, "The Solid Native runtime has stopped.");
+              }
+              if (!arguments[0].isBool()) {
+                throw JSError(
+                    runtime,
+                    "setStatusBarHidden requires a boolean hidden flag.");
+              }
+              if (!arguments[1].isString()) {
+                throw JSError(
+                    runtime,
+                    "setStatusBarHidden requires a string animation.");
+              }
+              const auto animation =
+                  arguments[1].asString(runtime).utf8(runtime);
+              if (animation != "none" && animation != "fade" &&
+                  animation != "slide") {
+                throw JSError(
+                    runtime,
+                    "setStatusBarHidden animation must be none, fade, or slide.");
+              }
+              auto nativeAnimation =
+                  [NSString stringWithUTF8String:animation.c_str()];
+              if (nativeAnimation != nil) {
+                [binding updateStatusBarHidden:arguments[0].getBool()
+                                     animation:nativeAnimation];
+              }
+              return Value();
+            }));
+  }
   host.setProperty(
       runtime,
       "destroySurface",
@@ -3532,6 +3631,20 @@ std::shared_ptr<facebook::react::EventListener> createEventListener(
   [_lock unlock];
 }
 
+- (void)setStatusBarStyleHandler:
+    (SolidNativeFabricStatusBarStyleHandler)handler {
+  [_lock lock];
+  _statusBarStyleHandler = [handler copy];
+  [_lock unlock];
+}
+
+- (void)setStatusBarHiddenHandler:
+    (SolidNativeFabricStatusBarHiddenHandler)handler {
+  [_lock lock];
+  _statusBarHiddenHandler = [handler copy];
+  [_lock unlock];
+}
+
 - (BOOL)reportFatalErrorWithName:(NSString *)name
                          message:(NSString *)message {
   SolidNativeFabricFatalErrorHandler handler = nil;
@@ -3543,6 +3656,28 @@ std::shared_ptr<facebook::react::EventListener> createEventListener(
     handler(name, message);
   });
   return YES;
+}
+
+- (void)updateStatusBarStyle:(NSString *)style animated:(BOOL)animated {
+  SolidNativeFabricStatusBarStyleHandler handler = nil;
+  [_lock lock];
+  if (!_invalidated) handler = [_statusBarStyleHandler copy];
+  [_lock unlock];
+  if (handler == nil) return;
+  dispatch_async(dispatch_get_main_queue(), ^{
+    handler(style, animated);
+  });
+}
+
+- (void)updateStatusBarHidden:(BOOL)hidden animation:(NSString *)animation {
+  SolidNativeFabricStatusBarHiddenHandler handler = nil;
+  [_lock lock];
+  if (!_invalidated) handler = [_statusBarHiddenHandler copy];
+  [_lock unlock];
+  if (handler == nil) return;
+  dispatch_async(dispatch_get_main_queue(), ^{
+    handler(hidden, animation);
+  });
 }
 
 - (NSDictionary<NSString *, id> *)surfaceSnapshot {
@@ -4314,6 +4449,8 @@ std::shared_ptr<facebook::react::EventListener> createEventListener(
   _surfaceReady = NO;
   _surface = nil;
   _eventSurface = nil;
+  _statusBarStyleHandler = nil;
+  _statusBarHiddenHandler = nil;
   _routing->active.store(false, std::memory_order_release);
   _routing->handlerInstalled.store(false, std::memory_order_release);
   _runtimeState.reset();
@@ -4337,6 +4474,8 @@ std::shared_ptr<facebook::react::EventListener> createEventListener(
   _surfaceReady = NO;
   _surface = nil;
   _eventSurface = nil;
+  _statusBarStyleHandler = nil;
+  _statusBarHiddenHandler = nil;
   _routing->active.store(false, std::memory_order_release);
   _routing->handlerInstalled.store(false, std::memory_order_release);
   _runtimeState.reset();

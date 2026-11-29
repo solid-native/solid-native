@@ -320,7 +320,9 @@ React Native's bridgeless `ReactHost`. Preserve that callback when customizing
 the Activity; native appearance and related platform subscriptions depend on
 it even when the manifest prevents Activity recreation.
 
-The iOS project sets `UIViewControllerBasedStatusBarAppearance` to `false` so
-Solid Native's owner-bound `StatusBar` component can use the pinned native
-manager. Keep that setting unless the application replaces the status-bar
-backend with its own view-controller integration.
+The iOS project sets `UIViewControllerBasedStatusBarAppearance` to `true` and
+uses `SolidNativeRootViewController` as its scene root view controller so Solid
+Native's owner-bound `StatusBar` component works through view-controller-based
+appearance on iOS 15.1 through iOS 27+. Keep both when customizing the iOS
+shell unless the application supplies its own view-controller status-bar
+integration.

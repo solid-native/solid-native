@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  IncompatibleNativeHostBindingError,
   REACT_NATIVE_0_87_BACKEND,
   NativeFabricSurfaceOwnershipError,
   NativeSurfaceStartupError,
+  assertNativeHostBinding,
   createNativeFabricHost,
   createNativeHostTransaction,
   inspectNativeBackend,
+  supportsNativeStatusBarControl,
   waitForNativeSurface,
 } from "@solid-native/fabric-host";
 
@@ -420,4 +423,68 @@ test("leases one native binding to exactly one active Fabric host", async () => 
   surface = 42;
   assert.equal(first.createSurface({ name: "replacement" }), 42);
   await first.destroySurface(42);
+});
+
+test("validates paired optional native status-bar host methods", () => {
+  const baseBinding = {
+    contractVersion: 1,
+    backend: "react-native-fabric",
+    backendVersion: "0.87.0",
+    platform: "ios",
+    getSurfaceInfo: () => ({
+      ready: true,
+      surface: 1,
+      sequence: 0,
+      retainedNodeCount: 0,
+      retainedResourceCount: 0,
+    }),
+    setEventHandler: () => {},
+    retainNativeResource: () => 1,
+    releaseNativeResource: () => {},
+    measure: () => ({
+      x: 0,
+      y: 0,
+      width: 1,
+      height: 1,
+      pageX: 0,
+      pageY: 0,
+      observedSequence: 0,
+    }),
+    commit: () => ({ surface: 1, sequence: 1, mounted: true }),
+    destroySurface: () => {},
+  };
+
+  assert.equal(
+    supportsNativeStatusBarControl(assertNativeHostBinding(baseBinding)),
+    false,
+  );
+
+  const withStatusBar = assertNativeHostBinding({
+    ...baseBinding,
+    setStatusBarStyle: () => {},
+    setStatusBarHidden: () => {},
+  });
+  assert.equal(supportsNativeStatusBarControl(withStatusBar), true);
+
+  assert.throws(
+    () =>
+      assertNativeHostBinding({
+        ...baseBinding,
+        setStatusBarStyle: () => {},
+      }),
+    (error) =>
+      error instanceof IncompatibleNativeHostBindingError &&
+      /both setStatusBarStyle and setStatusBarHidden/u.test(error.message),
+  );
+  assert.throws(
+    () =>
+      assertNativeHostBinding({
+        ...baseBinding,
+        setStatusBarStyle: "dark-content",
+        setStatusBarHidden: () => {},
+      }),
+    (error) =>
+      error instanceof IncompatibleNativeHostBindingError &&
+      /must be functions when present/u.test(error.message),
+  );
 });

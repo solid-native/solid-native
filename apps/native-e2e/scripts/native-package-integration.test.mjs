@@ -160,6 +160,7 @@ test("boots iOS through the package-owned production application", () => {
     "../../../packages/fabric-host/native/fabric/SolidNativeStartupFailureView.mm",
   );
 
+  assert.match(appDelegate, /SolidNativeRootViewController\(\)/u);
   assert.match(appDelegate, /SolidNativeFabricApplication\.start\(/u);
   assert.match(
     appDelegate,
@@ -168,7 +169,7 @@ test("boots iOS through the package-owned production application", () => {
   assert.doesNotMatch(appDelegate, /SolidNativeFabricSmokeApplication/u);
   assert.match(
     podspec,
-    /public_header_files = \[[\s\S]*fabric\/SolidNativeDebugRequest\.h[\s\S]*SolidNativeFabricApplication\.h[\s\S]*SolidNativeStartupFailureView\.h/u,
+    /public_header_files = \[[\s\S]*fabric\/SolidNativeDebugRequest\.h[\s\S]*SolidNativeFabricApplication\.h[\s\S]*SolidNativeRootViewController\.h[\s\S]*SolidNativeStartupFailureView\.h/u,
   );
   assert.match(
     podspec,
@@ -457,11 +458,11 @@ test("controls the native status bar through Solid ownership", () => {
 
   assert.match(
     runtime,
-    /getEnforcing<StatusBarManagerModule>\("StatusBarManager"\)/u,
+    /supportsNativeStatusBarControl[\s\S]*getEnforcing<StatusBarManagerModule>\("StatusBarManager"\)/u,
   );
   assert.match(
     runtime,
-    /setStatusBarHidden:[\s\S]*statusBar\.setHidden[\s\S]*setStatusBarStyle:[\s\S]*statusBar\.setStyle/u,
+    /setStatusBarHidden:[\s\S]*hostStatusBar\.setStatusBarHidden[\s\S]*statusBar!\.setHidden[\s\S]*setStatusBarStyle:[\s\S]*hostStatusBar\.setStatusBarStyle[\s\S]*statusBar!\.setStyle/u,
   );
   assert.doesNotMatch(
     runtime,
@@ -477,7 +478,7 @@ test("controls the native status bar through Solid ownership", () => {
   );
   assert.match(
     infoPlist,
-    /<key>UIViewControllerBasedStatusBarAppearance<\/key>\s*<false\/>/u,
+    /<key>UIViewControllerBasedStatusBarAppearance<\/key>\s*<true\/>/u,
   );
 });
 

@@ -66,8 +66,8 @@ if [ "$ACTUAL_BUNDLE_IDENTIFIER" != "$BUNDLE_IDENTIFIER" ]; then
   echo "Expected iOS app bundle identifier $BUNDLE_IDENTIFIER; found $ACTUAL_BUNDLE_IDENTIFIER." >&2
   exit 1
 fi
-if [ "$(/usr/libexec/PlistBuddy -c 'Print :UIViewControllerBasedStatusBarAppearance' "$APP_PATH/Info.plist")" != "false" ]; then
-  echo "The signed iOS status-bar app did not disable view-controller-based ownership." >&2
+if [ "$(/usr/libexec/PlistBuddy -c 'Print :UIViewControllerBasedStatusBarAppearance' "$APP_PATH/Info.plist")" != "true" ]; then
+  echo "The signed iOS status-bar app did not enable view-controller-based ownership." >&2
   exit 1
 fi
 
@@ -107,6 +107,11 @@ xcrun xcresulttool export diagnostics \
 
 if grep -R -F -q "SOLID_NATIVE_STATUS_BAR_FAILED" "$DIAGNOSTICS_DIRECTORY"; then
   echo "The iOS status-bar proof emitted its JavaScript failure marker." >&2
+  exit 1
+fi
+
+if grep -R -E -q -- "-\[UIApplication setStatusBar(Style:animated|Hidden:withAnimation):\]" "$DIAGNOSTICS_DIRECTORY"; then
+  echo "The iOS status-bar proof fell back to deprecated UIApplication status-bar APIs." >&2
   exit 1
 fi
 

@@ -1,3 +1,8 @@
+import {
+  NATIVE_HOST_GLOBAL,
+  supportsNativeStatusBarControl,
+  type NativeFabricBinding,
+} from "@solid-native/fabric-host";
 import NativeEventEmitterModule from "react-native/Libraries/EventEmitter/NativeEventEmitter";
 import KeyboardModule from "react-native/Libraries/Components/Keyboard/Keyboard";
 import BackHandlerModule from "react-native/Libraries/Utilities/BackHandler";
@@ -98,6 +103,18 @@ const Appearance = AppearanceModule as unknown as AppearanceInstance;
 const NativeEventEmitter =
   NativeEventEmitterModule as unknown as NativeEventEmitterConstructor;
 
+type HostStatusBarControl = Required<
+  Pick<NativeFabricBinding, "setStatusBarHidden" | "setStatusBarStyle">
+>;
+
+function readHostStatusBarControl(): HostStatusBarControl | undefined {
+  const host = (globalThis as Record<string, unknown>)[NATIVE_HOST_GLOBAL];
+  if (typeof host !== "object" || host === null) return undefined;
+  return supportsNativeStatusBarControl(host as NativeFabricBinding)
+    ? (host as HostStatusBarControl)
+    : undefined;
+}
+
 let services: NativePlatformServices | undefined;
 
 /**
@@ -120,7 +137,11 @@ export function getReactNativePlatformServices(): NativePlatformServices {
         "SolidNativePlatformAndroid",
       )
     : undefined;
-  const statusBar = getEnforcing<StatusBarManagerModule>("StatusBarManager");
+  const hostStatusBar = isAndroid ? undefined : readHostStatusBarControl();
+  const statusBar =
+    hostStatusBar === undefined
+      ? getEnforcing<StatusBarManagerModule>("StatusBarManager")
+      : undefined;
   const appStateEmitter = new NativeEventEmitter(appState);
   const linking =
     get<LinkingNativeModule>("LinkingManager") ??
@@ -141,12 +162,20 @@ export function getReactNativePlatformServices(): NativePlatformServices {
     setColorSchemeOverride: (scheme) =>
       Appearance.setColorScheme(scheme === "system" ? "auto" : scheme),
     setStatusBarHidden: (hidden, animation) => {
-      if (isAndroid) statusBar.setHidden(hidden);
-      else statusBar.setHidden(hidden, animation);
+      if (hostStatusBar !== undefined) {
+        hostStatusBar.setStatusBarHidden(hidden, animation);
+        return;
+      }
+      if (isAndroid) statusBar!.setHidden(hidden);
+      else statusBar!.setHidden(hidden, animation);
     },
     setStatusBarStyle: (style, animated) => {
-      if (isAndroid) statusBar.setStyle(style);
-      else statusBar.setStyle(style, animated);
+      if (hostStatusBar !== undefined) {
+        hostStatusBar.setStatusBarStyle(style, animated);
+        return;
+      }
+      if (isAndroid) statusBar!.setStyle(style);
+      else statusBar!.setStyle(style, animated);
     },
     dismissKeyboard: () => Keyboard.dismiss(),
     getInitialURL: () => linking.getInitialURL(),

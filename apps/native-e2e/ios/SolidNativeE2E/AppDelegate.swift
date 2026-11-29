@@ -135,7 +135,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
       return window
     }
 
-    let controller = UIViewController()
+    let controller = SolidNativeRootViewController()
     controller.view.backgroundColor = .systemBackground
     window.rootViewController = controller
     window.makeKeyAndVisible()

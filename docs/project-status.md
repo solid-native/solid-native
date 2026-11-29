@@ -27,13 +27,21 @@ Recent milestones (2026-11-29):
   value-free live UI tree snapshot on `committedSequence: 37`, and a locked
   `report-ios` HTML report retaining 259 operations, 32 reruns, 21 complete
   frame chains, zero custom attributes, and the embedded 5-node UI tree).
+- Migrated iOS status-bar control from legacy `UIApplication` setters (which
+  are deprecated no-ops on iOS 27+) to UIKit view-controller-based appearance
+  owned by `SolidNativeRootViewController` (`UIViewControllerBasedStatusBarAppearance=true`)
+  and wired directly through the iOS JSI host binding (`setStatusBarStyle` /
+  `setStatusBarHidden`). Physically verified on iPhone 17 Pro running iOS 27.2.1
+  via `ios-status-bar-test.sh` (dark → light → hidden → restored dark pixel
+  checks, causal commits, non-terminating teardown, and zero legacy
+  `UIApplication` status-bar warnings).
 
-Compatibility follow-up, 2026-09-25: Xcode 27 requires a resource-bundle
-deployment-target correction, and iOS 27 requires UIKit scene adoption. Both
-are implemented; the signed physical iPhone now cold-launches into Hermes and
-Fabric through the scene delegate. This does not requalify every older device
-proof on iOS 27. In particular, native logs identify legacy UIApplication
-status-bar style APIs as no-ops, so status-bar control needs renewed coverage.
+Compatibility follow-up, 2026-09-25 (updated 2026-11-29): Xcode 27 requires a
+resource-bundle deployment-target correction, and iOS 27 requires UIKit scene
+adoption plus view-controller-based status-bar appearance. All three are now
+implemented and physically verified on iPhone 17 Pro / iOS 27.2.1; older
+single-feature device proofs outside those updated suites still need individual
+iOS 27 requalification as they are touched.
 
 ## Short version
 

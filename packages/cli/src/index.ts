@@ -3865,7 +3865,7 @@ platform :ios`;
     infoPlist,
     "\t<key>NSLocationWhenInUseUsageDescription</key>\n\t<string></string>\n",
     `\t<key>UIViewControllerBasedStatusBarAppearance</key>
-\t<false/>
+\t<true/>
 \t<key>UIApplicationSceneManifest</key>
 \t<dict>
 \t\t<key>UIApplicationSupportsMultipleScenes</key>

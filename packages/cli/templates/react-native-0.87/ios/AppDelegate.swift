@@ -50,7 +50,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     let window = UIWindow(windowScene: scene)
     self.window = window
-    let controller = UIViewController()
+    let controller = SolidNativeRootViewController()
     controller.view.backgroundColor = .systemBackground
     window.rootViewController = controller
     window.makeKeyAndVisible()

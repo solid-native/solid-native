@@ -238,6 +238,16 @@ allocate node 1 and own commit sequence 1 without inheriting probe nodes.
 the framework-neutral `NativeHost`, including allocation, commits, events, measurements,
 descriptors, and teardown checks that reject live nodes.
 
+`SolidNativeRootViewController` is a pure-UIKit `UIViewController` subclass for
+iOS scenes that owns view-controller-based status-bar appearance
+(`UIViewControllerBasedStatusBarAppearance=true`). When
+`SolidNativeFabricApplication` starts inside a view owned by
+`SolidNativeRootViewController`, it exposes paired `setStatusBarStyle` and
+`setStatusBarHidden` methods on `__solidNativeHost` and dispatches appearance
+updates to the main thread via `setNeedsStatusBarAppearanceUpdate`, keeping
+Solid Native's `<StatusBar>` working on iOS 15.1 through iOS 27+ without
+touching React Native's legacy `UIApplication` status-bar APIs.
+
 `SolidNativeStartupFailureView` is a dependency-free native last resort for a
 host, JSI-binding, or initial-surface failure. It replaces an otherwise blank
 container with an accessible generic message; Debug builds may append one

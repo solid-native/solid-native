@@ -378,7 +378,7 @@
             },
             {
               "path": "ios/SolidNativeE2E/AppDelegate.swift",
-              "sha256": "301dd9b065fd2d73b2967d25f1f40361523689eddf3af41424afe59ab105c69b"
+              "sha256": "f1f8f0d1f8082c5870b6765a733b22d901e6f56ed5541334c6dc1f053f5cc8d8"
             },
             {
               "path": "ios/SolidNativeE2EUITests/SolidNativeE2EUITests.swift",
@@ -406,7 +406,7 @@
             },
             {
               "path": "ios/SolidNativeE2E/AppDelegate.swift",
-              "sha256": "301dd9b065fd2d73b2967d25f1f40361523689eddf3af41424afe59ab105c69b"
+              "sha256": "f1f8f0d1f8082c5870b6765a733b22d901e6f56ed5541334c6dc1f053f5cc8d8"
             },
             {
               "path": "ios/SolidNativeE2EUITests/SolidNativeE2EUITests.swift",

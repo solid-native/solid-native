@@ -1973,6 +1973,7 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
     /onConfigurationChanged\(newConfig: Configuration\)[\s\S]*reactHost\.onConfigurationChanged\(this\)/u,
   );
   assert.match(podfile, /@solid-native\/fabric-host\/ios-podspec/u);
+  assert.match(delegate, /SolidNativeRootViewController\(\)/u);
   assert.match(delegate, /SolidNativeFabricApplication\.start/u);
   assert.match(delegate, /SolidNativeStartupFailureView\.show/u);
   assert.match(delegate, /status\.hasSuffix\("-failed"\)/u);
@@ -1995,7 +1996,7 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
   assert.doesNotMatch(infoPlist, /NSLocationWhenInUseUsageDescription/u);
   assert.match(
     infoPlist,
-    /<key>UIViewControllerBasedStatusBarAppearance<\/key>\s*<false\/>/u,
+    /<key>UIViewControllerBasedStatusBarAppearance<\/key>\s*<true\/>/u,
   );
   assert.match(cmake, /SOLID_NATIVE_CCACHE_STATUS/u);
   assert.match(cmake, /solid_native_configure_android_target/u);

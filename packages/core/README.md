@@ -266,10 +266,13 @@ native boundary.
 />
 ```
 
-The generated iOS shell sets
-`UIViewControllerBasedStatusBarAppearance=false`, which the pinned native
-manager requires. Android ignores the animation arguments its native manager
-does not support while preserving the same portable configuration contract.
+The generated iOS shell hosts its scene in `SolidNativeRootViewController` and
+sets `UIViewControllerBasedStatusBarAppearance=true`, routing status-bar style
+and visibility updates through UIKit's view-controller appearance APIs (which
+remain functional on iOS 27+, where legacy `UIApplication` status-bar setters
+are no-ops). Android continues to use the pinned `StatusBarManager` TurboModule
+and ignores the animation arguments its native manager does not support while
+preserving the same portable configuration contract.
 A checked-in Pixel Release gate physically reads status-bar icon appearance and
 visibility across child mount, hide, child disposal, parent restoration, and
 terminal application teardown. The exact Release app and instrumentation pass
