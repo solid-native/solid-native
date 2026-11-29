@@ -333,8 +333,12 @@ are inert. Neither platform opens a socket, polls in the background, nor
 uploads telemetry.
 
 The same nonce mailbox carries versioned `causal-snapshot`,
-`solid-diagnostics-begin`, and `solid-diagnostics-end` operations. Metro maps
-the diagnostics controller to Solid's development runtime only in development
-bundles; production receives an inert shim. A diagnostics response is capped,
-strictly parsed by the CLI, and intentionally excludes values, messages,
-stacks, owner IDs, props, text, and rendered content.
+`solid-diagnostics-begin`, `solid-diagnostics-end`, and `tree-snapshot`
+operations. Metro maps the diagnostics controller to Solid's development runtime
+only in development bundles; production receives an inert shim. Diagnostics and
+UI tree responses are capped at 1 MiB, strictly parsed by the CLI, and
+intentionally exclude values, messages, stacks, owner IDs, prop values, text
+content, and rendered user data. Pass `snapshotTree: () => root.snapshotTree()`
+to `createReactNativeCausalDebugTransport` to expose live structural tree
+inspection via `solid-native debug tree-android`, `tree-ios`, and
+`tree-inspect`.

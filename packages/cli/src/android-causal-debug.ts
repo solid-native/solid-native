@@ -2,7 +2,11 @@ import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { TextDecoder } from "node:util";
 
-import { type CausalDebugSnapshot } from "@solid-native/observability";
+import {
+  TREE_DEBUG_SNAPSHOT_MAX_SERIALIZED_BYTES,
+  type CausalDebugSnapshot,
+  type TreeDebugSnapshot,
+} from "@solid-native/observability";
 
 import {
   NATIVE_CAUSAL_DEBUG_MAX_INPUT_BYTES,
@@ -12,6 +16,7 @@ import {
   parseNativeSolidDiagnosticsControlBytes,
   parseNativeSolidDiagnosticsDebugBytes,
 } from "./solid-diagnostics-debug.js";
+import { parseNativeTreeDebugDeviceResponseBytes } from "./tree-debug.js";
 
 export const NATIVE_ANDROID_CAUSAL_DEBUG_DEFAULT_TIMEOUT_MS = 5_000;
 export const NATIVE_ANDROID_CAUSAL_DEBUG_MAX_TIMEOUT_MS = 30_000;
@@ -23,11 +28,13 @@ export const NATIVE_ANDROID_SOLID_DIAGNOSTICS_MAX_DURATION_MS = 30_000;
 const OPERATION_CAUSAL_SNAPSHOT = "causal-snapshot" as const;
 const OPERATION_SOLID_DIAGNOSTICS_BEGIN = "solid-diagnostics-begin" as const;
 const OPERATION_SOLID_DIAGNOSTICS_END = "solid-diagnostics-end" as const;
+const OPERATION_TREE_SNAPSHOT = "tree-snapshot" as const;
 
 type NativeAndroidDebugOperation =
   | typeof OPERATION_CAUSAL_SNAPSHOT
   | typeof OPERATION_SOLID_DIAGNOSTICS_BEGIN
-  | typeof OPERATION_SOLID_DIAGNOSTICS_END;
+  | typeof OPERATION_SOLID_DIAGNOSTICS_END
+  | typeof OPERATION_TREE_SNAPSHOT;
 
 const PACKAGE_NAME_PATTERN =
   /^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+$/u;
@@ -300,12 +307,16 @@ async function captureNativeAndroidDebugResponse(
         responsePath,
       );
       if (response.exitCode === 0 && !response.timedOut) {
+        const maximumResponseBytes =
+          options.operation === OPERATION_TREE_SNAPSHOT
+            ? TREE_DEBUG_SNAPSHOT_MAX_SERIALIZED_BYTES
+            : NATIVE_CAUSAL_DEBUG_MAX_INPUT_BYTES;
         if (
           response.stdout.byteLength === 0 ||
-          response.stdout.byteLength > NATIVE_CAUSAL_DEBUG_MAX_INPUT_BYTES
+          response.stdout.byteLength > maximumResponseBytes
         ) {
           throw new RangeError(
-            `The native Android debug response must contain 1-${String(NATIVE_CAUSAL_DEBUG_MAX_INPUT_BYTES)} bytes.`,
+            `The native Android debug response must contain 1-${String(maximumResponseBytes)} bytes.`,
           );
         }
         return { requestId, bytes: response.stdout };
@@ -341,6 +352,21 @@ export async function captureNativeAndroidCausalDebugSnapshot(
         operation: OPERATION_CAUSAL_SNAPSHOT,
       })
     ).bytes,
+  );
+}
+
+/** Requests, validates, and consumes one value-free UI tree snapshot on Android. */
+export async function captureNativeAndroidTreeDebugSnapshot(
+  options: CaptureNativeAndroidCausalDebugSnapshotOptions,
+): Promise<TreeDebugSnapshot> {
+  return parseNativeTreeDebugDeviceResponseBytes(
+    (
+      await captureNativeAndroidDebugResponse({
+        ...options,
+        operation: OPERATION_TREE_SNAPSHOT,
+      })
+    ).bytes,
+    "Android",
   );
 }
 

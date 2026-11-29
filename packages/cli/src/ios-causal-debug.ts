@@ -7,8 +7,10 @@ import { TextDecoder } from "node:util";
 
 import {
   SOLID_DIAGNOSTICS_DEBUG_MAX_SERIALIZED_BYTES,
+  TREE_DEBUG_SNAPSHOT_MAX_SERIALIZED_BYTES,
   type CausalDebugSnapshot,
   type SolidDiagnosticsDebugEnvelope,
+  type TreeDebugSnapshot,
 } from "@solid-native/observability";
 
 import {
@@ -19,6 +21,7 @@ import {
   parseNativeSolidDiagnosticsControlBytes,
   parseNativeSolidDiagnosticsDebugBytes,
 } from "./solid-diagnostics-debug.js";
+import { parseNativeTreeDebugDeviceResponseBytes } from "./tree-debug.js";
 
 export const NATIVE_IOS_CAUSAL_DEBUG_DEFAULT_TIMEOUT_MS = 10_000;
 export const NATIVE_IOS_CAUSAL_DEBUG_MIN_TIMEOUT_MS = 5_000;
@@ -30,11 +33,13 @@ export const NATIVE_IOS_SOLID_DIAGNOSTICS_MAX_DURATION_MS = 30_000;
 const OPERATION_CAUSAL_SNAPSHOT = "causal-snapshot" as const;
 const OPERATION_SOLID_DIAGNOSTICS_BEGIN = "solid-diagnostics-begin" as const;
 const OPERATION_SOLID_DIAGNOSTICS_END = "solid-diagnostics-end" as const;
+const OPERATION_TREE_SNAPSHOT = "tree-snapshot" as const;
 
 type NativeIosDebugOperation =
   | typeof OPERATION_CAUSAL_SNAPSHOT
   | typeof OPERATION_SOLID_DIAGNOSTICS_BEGIN
-  | typeof OPERATION_SOLID_DIAGNOSTICS_END;
+  | typeof OPERATION_SOLID_DIAGNOSTICS_END
+  | typeof OPERATION_TREE_SNAPSHOT;
 
 const BUNDLE_IDENTIFIER_PATTERN =
   /^[A-Za-z0-9][A-Za-z0-9-]*(?:\.[A-Za-z0-9][A-Za-z0-9-]*)+$/u;
@@ -384,7 +389,9 @@ async function captureNativeIosDebugResponse<Result>(
         const maximumResponseBytes =
           options.operation === OPERATION_CAUSAL_SNAPSHOT
             ? NATIVE_CAUSAL_DEBUG_MAX_INPUT_BYTES
-            : SOLID_DIAGNOSTICS_DEBUG_MAX_SERIALIZED_BYTES;
+            : options.operation === OPERATION_TREE_SNAPSHOT
+              ? TREE_DEBUG_SNAPSHOT_MAX_SERIALIZED_BYTES
+              : SOLID_DIAGNOSTICS_DEBUG_MAX_SERIALIZED_BYTES;
         if (file.size === 0 || file.size > maximumResponseBytes) {
           throw new RangeError(
             `The iOS native debug response must contain 1-${String(maximumResponseBytes)} bytes.`,
@@ -436,6 +443,16 @@ export async function captureNativeIosCausalDebugSnapshot(
   return captureNativeIosDebugResponse(
     { ...options, operation: OPERATION_CAUSAL_SNAPSHOT },
     parseNativeCausalDebugSnapshotBytes,
+  );
+}
+
+/** Requests, validates, acknowledges, and consumes one value-free UI tree snapshot on iOS. */
+export async function captureNativeIosTreeDebugSnapshot(
+  options: CaptureNativeIosCausalDebugSnapshotOptions,
+): Promise<TreeDebugSnapshot> {
+  return captureNativeIosDebugResponse(
+    { ...options, operation: OPERATION_TREE_SNAPSHOT },
+    (bytes) => parseNativeTreeDebugDeviceResponseBytes(bytes, "iOS"),
   );
 }
 

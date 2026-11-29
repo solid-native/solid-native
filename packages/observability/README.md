@@ -42,6 +42,14 @@ untrusted value before a desktop debugger queries it; it rejects unsupported
 schema versions, unknown fields, duplicate operation IDs, inconsistent active
 counts, and oversized operation, cause, attribute, or string collections.
 
+`createTreeDebugSnapshot`, `serializeTreeDebugSnapshot`, and
+`parseTreeDebugSnapshot` apply the same bounded, deeply frozen protocol to
+structural UI tree snapshots (`solid-native.tree-debug-snapshot`). Each snapshot
+records component hierarchy, process-local node handles, sorted prop and event
+key names, closed-enum accessibility roles, static causal owner/computation
+annotations, text character counts, and committed sequence metadata without
+exporting rendered text, prop values, labels, or user input.
+
 `correlateNativeSolidDiagnostics` is the pure, transport-independent join
 between one parsed Solid diagnostics envelope and one causal snapshot. It
 matches bounded static effect/native-output names inside the capture window and

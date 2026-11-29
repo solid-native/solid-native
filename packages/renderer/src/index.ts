@@ -52,13 +52,17 @@ export {
   type NativeEventHandler,
   type NativeNodeKind,
   type NativeRootOptions,
+  type NativeRootTreeSnapshotOptions,
   type NativeSyntheticEvent,
   compareNativeNodeOrder,
   nativeNodeHandle,
   nativeNodeRoot,
 } from "./native-root.js";
 export type { NativeHost, SolidNativeHost } from "@solid-native/host-contract";
-export type { CausalTelemetry } from "@solid-native/observability";
+export type {
+  CausalTelemetry,
+  TreeDebugSnapshot,
+} from "@solid-native/observability";
 export {
   Errored,
   For,

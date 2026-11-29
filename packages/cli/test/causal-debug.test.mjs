@@ -25,9 +25,11 @@ import {
   captureNativeAndroidCausalDebugSnapshot,
   captureNativeAndroidCausalDebugReport,
   captureNativeAndroidSolidDiagnostics,
+  captureNativeAndroidTreeDebugSnapshot,
   captureNativeIosCausalDebugSnapshot,
   captureNativeIosCausalDebugReport,
   captureNativeIosSolidDiagnostics,
+  captureNativeIosTreeDebugSnapshot,
   NATIVE_STACK_MAX_FRAMES,
   NATIVE_STACK_MAX_INPUT_BYTES,
   NATIVE_STACK_MAX_INPUT_CHUNKS,
@@ -46,6 +48,7 @@ import {
   formatNativeCausalDebugComparison,
   formatNativeCausalDebugInspection,
   formatNativeSolidDiagnosticsInspection,
+  formatNativeTreeDebugInspection,
   formatNativeSourceLocationSymbolication,
   formatNativeStackTraceSymbolication,
   inspectNativeCausalDebugFile,
@@ -53,9 +56,14 @@ import {
   inspectNativeCausalDebugStream,
   inspectNativeSolidDiagnostics,
   inspectNativeSolidDiagnosticsFile,
+  inspectNativeTreeDebugFile,
+  inspectNativeTreeDebugSnapshot,
+  inspectNativeTreeDebugStream,
   parseNativeStackTrace,
   parseNativeSolidDiagnosticsControlBytes,
   parseNativeSolidDiagnosticsDebugBytes,
+  parseNativeTreeDebugControlBytes,
+  parseNativeTreeDebugSnapshotBytes,
   symbolicateNativeStackTrace,
   symbolicateNativeStackTraceFile,
   symbolicateNativeStackTraceStream,
@@ -3036,4 +3044,293 @@ test("requires exactly one native symbolication input mode", async () => {
   );
   assert.equal(conflicting.code, 2);
   assert.match(conflicting.stderr, /mutually exclusive/u);
+});
+
+function treeSnapshot() {
+  return {
+    schemaVersion: 0,
+    kind: "solid-native.tree-debug-snapshot",
+    capturedAt: "2026-11-29T00:30:00.000Z",
+    platform: "android",
+    surfaceId: 1,
+    committedSequence: 5,
+    pendingMutationCount: 0,
+    truncated: true,
+    nodeCount: 5,
+    elementCount: 3,
+    textCount: 2,
+    sentinelCount: 1,
+    omittedChildCount: 2,
+    maxDepth: 2,
+    root: {
+      kind: "element",
+      handle: 1,
+      component: "RootView",
+      propNames: [],
+      eventNames: [],
+      children: [
+        {
+          kind: "element",
+          handle: 2,
+          component: "Text",
+          propNames: ["accessibilityRole", "style"],
+          eventNames: [],
+          role: "header",
+          causalOwner: "home.screen",
+          children: [
+            {
+              kind: "text",
+              handle: 3,
+              textLength: 14,
+              causalOwner: "home.screen",
+            },
+          ],
+        },
+        {
+          kind: "element",
+          handle: 4,
+          component: "Pressable",
+          propNames: ["accessibilityLabel", "accessibilityRole", "style"],
+          eventNames: ["press"],
+          role: "button",
+          causalOwner: "home.screen",
+          causalComputation: "home.cta",
+          omittedChildCount: 2,
+          children: [
+            {
+              kind: "text",
+              handle: 5,
+              textLength: 1,
+              causalOwner: "home.screen",
+              causalComputation: "home.cta",
+            },
+          ],
+        },
+      ],
+    },
+  };
+}
+
+test("inspects and formats bounded UI tree snapshots from files and stdin", async (t) => {
+  const sample = treeSnapshot();
+  const inspection = inspectNativeTreeDebugSnapshot(sample);
+  assert.equal(inspection.kind, "solid-native.tree-debug-inspection");
+  assert.equal(inspection.schemaVersion, 0);
+  assert.equal(Object.isFrozen(inspection), true);
+  assert.deepEqual(inspection.componentCounts, {
+    Pressable: 1,
+    RootView: 1,
+    Text: 1,
+  });
+  assert.deepEqual(inspection.eventCounts, { press: 1 });
+  assert.deepEqual(inspection.causalOwners, ["home.screen"]);
+  assert.deepEqual(inspection.causalComputations, ["home.cta"]);
+
+  const formatted = formatNativeTreeDebugInspection(inspection);
+  assert.match(formatted, /PASS Solid Native UI tree snapshot/u);
+  assert.match(
+    formatted,
+    /Surface: 1 \(android\) · committed sequence 5 · pending mutations 0 \(truncated\)/u,
+  );
+  assert.match(
+    formatted,
+    /├── Text #2 \[role=header; props=accessibilityRole,style\] \(owner=home\.screen\)/u,
+  );
+  assert.match(
+    formatted,
+    /│   └── #text #3 \(14 chars\) \(owner=home\.screen\)/u,
+  );
+  assert.match(
+    formatted,
+    /└── Pressable #4 \[role=button; events=press; props=accessibilityLabel,accessibilityRole,style\] \(owner=home\.screen, computation=home\.cta\)/u,
+  );
+  assert.match(formatted, /    ├── #text #5 \(1 char\)/u);
+  assert.match(formatted, /    └── \.\.\. \(2 omitted children\)/u);
+
+  const wire = Buffer.from(JSON.stringify(sample), "utf8");
+  assert.deepEqual(parseNativeTreeDebugSnapshotBytes(wire), sample);
+
+  const control = parseNativeTreeDebugControlBytes(
+    Buffer.from(
+      JSON.stringify({
+        schemaVersion: 0,
+        kind: "solid-native.tree-debug-control",
+        operation: "tree-snapshot",
+        ok: false,
+        error: "unavailable",
+      }),
+      "utf8",
+    ),
+  );
+  assert.deepEqual(control, {
+    schemaVersion: 0,
+    kind: "solid-native.tree-debug-control",
+    operation: "tree-snapshot",
+    ok: false,
+    error: "unavailable",
+  });
+
+  const directory = await mkdtemp(path.join(tmpdir(), "solid-native-tree-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  await writeFile(path.join(directory, "tree.json"), wire);
+
+  assert.deepEqual(
+    await inspectNativeTreeDebugFile({
+      snapshotPath: "tree.json",
+      cwd: directory,
+    }),
+    inspection,
+  );
+  assert.deepEqual(
+    await inspectNativeTreeDebugStream(Readable.from([wire])),
+    inspection,
+  );
+
+  const cliText = await runCLIWithInput(["debug", "tree-inspect", "-"], wire);
+  assert.equal(cliText.code, 0);
+  assert.equal(cliText.stderr, "");
+  assert.equal(cliText.stdout, `${formatted}\n`);
+
+  const cliJson = await runCLIWithInput(
+    ["debug", "tree-inspect", "tree.json", "--cwd", directory, "--json"],
+    "",
+  );
+  assert.equal(cliJson.code, 0);
+  assert.equal(cliJson.stderr, "");
+  assert.deepEqual(JSON.parse(cliJson.stdout), inspection);
+
+  const badFlags = await runCLIWithInput(
+    [
+      "debug",
+      "tree-android",
+      "dev.solidnative.demo",
+      "--serial",
+      "pixel-1",
+      "--json",
+    ],
+    "",
+  );
+  assert.equal(badFlags.code, 2);
+  assert.match(badFlags.stderr, /does not support --json/u);
+
+  const badAttrs = await runCLIWithInput(
+    ["debug", "tree-inspect", "-", "--show-attributes"],
+    "",
+  );
+  assert.equal(badAttrs.code, 2);
+  assert.match(badAttrs.stderr, /does not support --show-attributes/u);
+});
+
+test("captures a value-free UI tree snapshot and fails fast on rejection on Android", async () => {
+  const sample = treeSnapshot();
+  const commands = [];
+  let responsePayload = JSON.stringify(sample);
+  const capture = () =>
+    captureNativeAndroidTreeDebugSnapshot({
+      packageName: "dev.solidnative.demo",
+      serial: "pixel-1",
+      timeoutMs: 500,
+      dependencies: {
+        createRequestId: () => "0123456789abcdef0123456789abcdef",
+        now: () => 1_000,
+        wait: async () => {},
+        runCommand: async (command, args, options) => {
+          commands.push({ command, args, options });
+          if (args.at(-1) === "get-state") {
+            return androidCommandResult({ stdout: "device\n" });
+          }
+          if (args.at(-1) === "pwd") {
+            return androidCommandResult({
+              stdout: "/data/user/0/dev.solidnative.demo\n",
+            });
+          }
+          if (args.at(-1) === "get-current-user") {
+            return androidCommandResult({ stdout: "0\n" });
+          }
+          if (args.includes("broadcast")) {
+            return androidCommandResult({
+              stdout: "Broadcast completed: result=0\n",
+            });
+          }
+          if (args.includes("cat")) {
+            return androidCommandResult({ stdout: responsePayload });
+          }
+          if (args.includes("rm")) return androidCommandResult();
+          throw new Error(`Unexpected adb command ${args.join(" ")}`);
+        },
+      },
+    });
+
+  const captured = await capture();
+  assert.deepEqual(captured, sample);
+  const broadcast = commands.find(({ args }) => args.includes("broadcast"));
+  assert.equal(
+    broadcast.args[broadcast.args.indexOf("operation") + 1],
+    "tree-snapshot",
+  );
+  assert.equal(commands.filter(({ args }) => args.includes("rm")).length, 1);
+
+  responsePayload = JSON.stringify({
+    schemaVersion: 0,
+    kind: "solid-native.tree-debug-control",
+    operation: "tree-snapshot",
+    ok: false,
+    error: "unavailable",
+  });
+  await assert.rejects(
+    capture,
+    /Android application rejected UI tree snapshot capture \(unavailable\)/u,
+  );
+});
+
+test("captures a value-free UI tree snapshot and acknowledges deletion on iOS", async () => {
+  const sample = treeSnapshot();
+  const commands = [];
+  let responsePayload = JSON.stringify(sample);
+  const capture = () =>
+    captureNativeIosTreeDebugSnapshot({
+      bundleIdentifier: "dev.solidnative.demo",
+      device: "00008150-001155E01191401C",
+      timeoutMs: 5_000,
+      dependencies: {
+        createRequestId: () => "0123456789abcdef0123456789abcdef",
+        now: () => 2_000,
+        wait: async () => {},
+        runCommand: async (command, args, options) => {
+          commands.push({ command, args, options });
+          if (args.includes("copy")) {
+            const destination = args[args.indexOf("--destination") + 1];
+            await writeFile(destination, responsePayload);
+          }
+          const resultPath = args[args.indexOf("--json-output") + 1];
+          await writeFile(
+            resultPath,
+            JSON.stringify({ info: { outcome: "success" } }),
+          );
+          return androidCommandResult();
+        },
+      },
+    });
+
+  const captured = await capture();
+  assert.deepEqual(captured, sample);
+  const urls = commands
+    .filter(({ args }) => args.includes("--payload-url"))
+    .map(({ args }) => args[args.indexOf("--payload-url") + 1]);
+  assert.deepEqual(urls, [
+    "solid-native-debug://capture?requestId=0123456789abcdef0123456789abcdef&operation=tree-snapshot",
+    "solid-native-debug://ack?requestId=0123456789abcdef0123456789abcdef",
+  ]);
+
+  responsePayload = JSON.stringify({
+    schemaVersion: 0,
+    kind: "solid-native.tree-debug-control",
+    operation: "tree-snapshot",
+    ok: false,
+    error: "capture-failed",
+  });
+  await assert.rejects(
+    capture,
+    /iOS application rejected UI tree snapshot capture \(capture-failed\)/u,
+  );
 });

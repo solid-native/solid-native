@@ -193,7 +193,7 @@ test("consumes the package-owned Android Fabric Host seam", () => {
   );
   assert.match(
     debugModule,
-    /getStringExtra\(OPERATION_EXTRA\)[\s\S]*operation !in ALLOWED_OPERATIONS[\s\S]*getStringExtra\(SESSION_ID_EXTRA\)[\s\S]*putString\("operation", operation\)[\s\S]*putString\("sessionId", sessionId\)[\s\S]*OPERATION_SOLID_DIAGNOSTICS_BEGIN[\s\S]*ALLOWED_OPERATIONS/u,
+    /getStringExtra\(OPERATION_EXTRA\)[\s\S]*operation !in ALLOWED_OPERATIONS[\s\S]*getStringExtra\(SESSION_ID_EXTRA\)[\s\S]*putString\("operation", operation\)[\s\S]*putString\("sessionId", sessionId\)[\s\S]*OPERATION_SOLID_DIAGNOSTICS_BEGIN[\s\S]*OPERATION_TREE_SNAPSHOT[\s\S]*ALLOWED_OPERATIONS/u,
   );
   assert.match(
     runtimePackage,

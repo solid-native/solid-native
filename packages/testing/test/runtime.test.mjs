@@ -205,6 +205,73 @@ test("disposes a diagnostics controller that fails to activate", async () => {
   });
 });
 
+test("dispatches value-free UI tree snapshots and structured rejections", async () => {
+  const host = new InMemoryHost({ descriptors: CORE_COMPONENT_DESCRIPTORS });
+  const app = startApplication(
+    () =>
+      createComponent(Text, {
+        accessibilityRole: "header",
+        children: "Private runtime greeting",
+      }),
+    host,
+    { surface: { name: "tree-debug-handler" }, autoCommit: false },
+  );
+  await app.root.flush();
+
+  const published = [];
+  const errors = [];
+  let mode = "unavailable";
+  const handle = createNativeDebugRequestHandler(
+    createCausalTimeline(),
+    {
+      reportError: (error) => errors.push(error),
+      snapshotTree: () => {
+        if (mode === "unavailable") return undefined;
+        if (mode === "throw") throw new Error("tree capture failed");
+        return app.root.snapshotTree({
+          capturedAt: "2026-11-29T00:25:00.000Z",
+        });
+      },
+    },
+    async (requestId, payload) => {
+      published.push({ requestId, raw: payload, payload: JSON.parse(payload) });
+    },
+  );
+  const requestId = "0123456789abcdef0123456789abcdef";
+
+  handle({ requestId, operation: "tree-snapshot" });
+  mode = "ready";
+  handle({ requestId, operation: "tree-snapshot" });
+  mode = "throw";
+  handle({ requestId, operation: "tree-snapshot" });
+  handle({ requestId, operation: "tree-snapshot", sessionId: requestId });
+  await Promise.resolve();
+
+  assert.deepEqual(published[0].payload, {
+    schemaVersion: 0,
+    kind: "solid-native.tree-debug-control",
+    operation: "tree-snapshot",
+    ok: false,
+    error: "unavailable",
+  });
+  assert.equal(published[1].payload.kind, "solid-native.tree-debug-snapshot");
+  assert.equal(published[1].payload.committedSequence, 1);
+  assert.equal(published[1].raw.includes("Private runtime greeting"), false);
+  assert.deepEqual(published[2].payload, {
+    schemaVersion: 0,
+    kind: "solid-native.tree-debug-control",
+    operation: "tree-snapshot",
+    ok: false,
+    error: "capture-failed",
+  });
+  assert.equal(published.length, 3);
+  assert.equal(errors.length, 2);
+  assert.match(errors[0].message, /tree capture failed/u);
+  assert.match(errors[1].message, /session is unexpected/u);
+
+  await app.dispose();
+});
+
 test("reports missing capabilities and components before startup", () => {
   const host = new InMemoryHost({
     descriptors: CORE_COMPONENT_DESCRIPTORS,

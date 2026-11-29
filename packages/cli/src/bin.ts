@@ -17,9 +17,11 @@ import {
   captureNativeAndroidCausalDebugReport,
   captureNativeAndroidCausalDebugSnapshot,
   captureNativeAndroidSolidDiagnostics,
+  captureNativeAndroidTreeDebugSnapshot,
   captureNativeIosCausalDebugReport,
   captureNativeIosCausalDebugSnapshot,
   captureNativeIosSolidDiagnostics,
+  captureNativeIosTreeDebugSnapshot,
   createNativeAdapterScaffoldPlan,
   createNativePackageAddPlan,
   createNativeAndroidLogsPlan,
@@ -89,6 +91,7 @@ import {
   formatNativeStackTraceSymbolication,
   formatNativeSolidDiagnosticsInspection,
   formatNativeSolidDiagnosticsCorrelation,
+  formatNativeTreeDebugInspection,
   formatNativeSymbolicationHandoff,
   formatNativeRunPlan,
   formatNativeSourceMapPolicyReport,
@@ -99,6 +102,8 @@ import {
   inspectNativeCausalDebugStream,
   inspectNativeSolidDiagnosticsFile,
   inspectNativeSolidDiagnosticsStream,
+  inspectNativeTreeDebugFile,
+  inspectNativeTreeDebugStream,
   inspectNativeDeviceProofProfile,
   readNativeSolidDiagnosticsDebugFile,
   readNativeDeviceProofReceipt,
@@ -138,10 +143,13 @@ Usage:
   solid-native debug capture-android PACKAGE --serial ID [--timeout MS]
   solid-native debug diagnostics-android PACKAGE --serial ID [--duration MS] [--timeout MS]
   solid-native debug report-android PACKAGE --serial ID [--duration MS] [--timeout MS] [--show-attributes] [--output FILE]
+  solid-native debug tree-android PACKAGE --serial ID [--timeout MS]
   solid-native debug capture-ios BUNDLE --device ID [--timeout MS]
   solid-native debug diagnostics-ios BUNDLE --device ID [--duration MS] [--timeout MS]
   solid-native debug report-ios BUNDLE --device ID [--duration MS] [--timeout MS] [--show-attributes] [--output FILE]
+  solid-native debug tree-ios BUNDLE --device ID [--timeout MS]
   solid-native debug diagnostics-inspect ARTIFACT|- [--json]
+  solid-native debug tree-inspect SNAPSHOT|- [--json]
   solid-native debug correlate DIAGNOSTICS SNAPSHOT [--json]
   solid-native debug watch-android PACKAGE --serial ID [--interval MS] [--count N] [--max-failures N] [--timeout MS] [--json]
   solid-native debug watch-ios BUNDLE --device ID [--interval MS] [--count N] [--max-failures N] [--timeout MS] [--json]
@@ -219,13 +227,16 @@ const CAUSAL_DEBUG_HELP = `Usage:
   solid-native debug report-android PACKAGE --serial ID [--duration MS]
                                            [--timeout MS] [--show-attributes]
                                            [--output FILE]
+  solid-native debug tree-android PACKAGE --serial ID [--timeout MS]
   solid-native debug capture-ios BUNDLE --device ID [--timeout MS]
   solid-native debug diagnostics-ios BUNDLE --device ID
                                             [--duration MS] [--timeout MS]
   solid-native debug report-ios BUNDLE --device ID [--duration MS]
                                       [--timeout MS] [--show-attributes]
                                       [--output FILE]
+  solid-native debug tree-ios BUNDLE --device ID [--timeout MS]
   solid-native debug diagnostics-inspect ARTIFACT|- [--cwd PATH] [--json]
+  solid-native debug tree-inspect SNAPSHOT|- [--cwd PATH] [--json]
   solid-native debug correlate DIAGNOSTICS SNAPSHOT [--cwd PATH] [--json]
   solid-native debug watch-android PACKAGE --serial ID [--interval MS]
                                    [--count N] [--max-failures N]
@@ -285,6 +296,17 @@ static-name/window correlation, not an exact per-rerun token join.
 Diagnostics inspect validates one captured artifact and prints bounded counts,
 rerun outcomes, retained causes, aggregate costs, and the hottest static scope
 and write names. It never adds raw runtime values or application content.
+
+Tree Android and tree iOS request one app-private, nonce-bound structural
+snapshot of the mounted logical UI tree, validate it within a 1 MiB budget,
+remove the device response, and write the snapshot JSON to stdout. Only
+component names, process-local handles, sorted prop/event key names, closed-enum
+accessibility roles, static causal annotations, and text character counts cross
+the boundary; rendered text, prop values, labels, and user input are excluded.
+
+Tree inspect validates one captured UI tree snapshot from a file or stdin (-)
+and renders a deterministic ASCII view hierarchy with component, event, and
+causal summaries, or structured JSON with --json.
 
 Watch repeats the matching one-shot capture sequentially and prints a safe
 inspection after each response. It retains no snapshots, never overlaps
@@ -783,14 +805,38 @@ type CausalDebugSymbolicateArguments = CausalDebugSymbolicateArgumentsBase &
       }
   );
 
+interface TreeDebugCaptureAndroidArguments {
+  readonly operation: "tree-android";
+  readonly packageName: string;
+  readonly serial: string;
+  readonly timeoutMs?: number;
+}
+
+interface TreeDebugCaptureIosArguments {
+  readonly operation: "tree-ios";
+  readonly bundleIdentifier: string;
+  readonly device: string;
+  readonly timeoutMs?: number;
+}
+
+interface TreeDebugInspectArguments {
+  readonly operation: "tree-inspect";
+  readonly snapshotPath: string;
+  readonly cwd?: string;
+  readonly json: boolean;
+}
+
 type CausalDebugArguments =
   | CausalDebugCaptureAndroidArguments
   | SolidDiagnosticsCaptureAndroidArguments
   | CausalDebugReportAndroidArguments
+  | TreeDebugCaptureAndroidArguments
   | CausalDebugCaptureIosArguments
   | SolidDiagnosticsCaptureIosArguments
   | CausalDebugReportIosArguments
+  | TreeDebugCaptureIosArguments
   | SolidDiagnosticsInspectArguments
+  | TreeDebugInspectArguments
   | SolidDiagnosticsCorrelateArguments
   | CausalDebugWatchAndroidArguments
   | CausalDebugWatchIosArguments
@@ -1381,10 +1427,13 @@ function parseCausalDebugArguments(
     operation !== "capture-android" &&
     operation !== "diagnostics-android" &&
     operation !== "report-android" &&
+    operation !== "tree-android" &&
     operation !== "capture-ios" &&
     operation !== "diagnostics-ios" &&
     operation !== "report-ios" &&
+    operation !== "tree-ios" &&
     operation !== "diagnostics-inspect" &&
+    operation !== "tree-inspect" &&
     operation !== "correlate" &&
     operation !== "watch-android" &&
     operation !== "watch-ios" &&
@@ -1395,7 +1444,7 @@ function parseCausalDebugArguments(
     operation !== "symbolicate"
   ) {
     throw new TypeError(
-      "debug requires capture-android, diagnostics-android, report-android, capture-ios, diagnostics-ios, report-ios, diagnostics-inspect, correlate, watch-android, watch-ios, compare, inspect, report, trace, or symbolicate.",
+      "debug requires capture-android, diagnostics-android, report-android, tree-android, capture-ios, diagnostics-ios, report-ios, tree-ios, diagnostics-inspect, tree-inspect, correlate, watch-android, watch-ios, compare, inspect, report, trace, or symbolicate.",
     );
   }
   if (operation === "correlate") {
@@ -1517,11 +1566,13 @@ function parseCausalDebugArguments(
     operation === "capture-android" ||
     operation === "diagnostics-android" ||
     operation === "report-android" ||
+    operation === "tree-android" ||
     operation === "watch-android";
   const iosDeviceOperation =
     operation === "capture-ios" ||
     operation === "diagnostics-ios" ||
     operation === "report-ios" ||
+    operation === "tree-ios" ||
     operation === "watch-ios";
   const deviceOperation = androidDeviceOperation || iosDeviceOperation;
   const liveReportOperation =
@@ -1576,8 +1627,10 @@ function parseCausalDebugArguments(
         operation === "trace" ||
         operation === "capture-android" ||
         operation === "diagnostics-android" ||
+        operation === "tree-android" ||
         operation === "capture-ios" ||
-        operation === "diagnostics-ios"
+        operation === "diagnostics-ios" ||
+        operation === "tree-ios"
       ) {
         throw new TypeError(
           operation === "trace" || operation === "report" || liveReportOperation
@@ -1619,6 +1672,7 @@ function parseCausalDebugArguments(
       if (
         operation === "symbolicate" ||
         operation === "diagnostics-inspect" ||
+        operation === "tree-inspect" ||
         (deviceOperation && !liveReportOperation)
       ) {
         throw new TypeError(
@@ -1795,9 +1849,31 @@ function parseCausalDebugArguments(
       ...(timeoutMs === undefined ? {} : { timeoutMs }),
     };
   }
+  if (operation === "tree-android") {
+    if (serial === undefined) {
+      throw new TypeError("debug tree-android requires --serial.");
+    }
+    return {
+      operation,
+      packageName: inputPath,
+      serial,
+      ...(timeoutMs === undefined ? {} : { timeoutMs }),
+    };
+  }
   if (operation === "capture-ios") {
     if (device === undefined) {
       throw new TypeError("debug capture-ios requires --device.");
+    }
+    return {
+      operation,
+      bundleIdentifier: inputPath,
+      device,
+      ...(timeoutMs === undefined ? {} : { timeoutMs }),
+    };
+  }
+  if (operation === "tree-ios") {
+    if (device === undefined) {
+      throw new TypeError("debug tree-ios requires --device.");
     }
     return {
       operation,
@@ -1853,6 +1929,14 @@ function parseCausalDebugArguments(
     return {
       operation,
       artifactPath: inputPath,
+      json,
+      ...(cwd === undefined ? {} : { cwd }),
+    };
+  }
+  if (operation === "tree-inspect") {
+    return {
+      operation,
+      snapshotPath: inputPath,
       json,
       ...(cwd === undefined ? {} : { cwd }),
     };
@@ -4230,8 +4314,30 @@ async function main(args: readonly string[]): Promise<void> {
       }
       return;
     }
+    if (options.operation === "tree-android") {
+      const snapshot = await captureNativeAndroidTreeDebugSnapshot({
+        packageName: options.packageName,
+        serial: options.serial,
+        ...(options.timeoutMs === undefined
+          ? {}
+          : { timeoutMs: options.timeoutMs }),
+      });
+      process.stdout.write(`${JSON.stringify(snapshot, null, 2)}\n`);
+      return;
+    }
     if (options.operation === "capture-ios") {
       const snapshot = await captureNativeIosCausalDebugSnapshot({
+        bundleIdentifier: options.bundleIdentifier,
+        device: options.device,
+        ...(options.timeoutMs === undefined
+          ? {}
+          : { timeoutMs: options.timeoutMs }),
+      });
+      process.stdout.write(`${JSON.stringify(snapshot, null, 2)}\n`);
+      return;
+    }
+    if (options.operation === "tree-ios") {
+      const snapshot = await captureNativeIosTreeDebugSnapshot({
         bundleIdentifier: options.bundleIdentifier,
         device: options.device,
         ...(options.timeoutMs === undefined
@@ -4400,6 +4506,21 @@ async function main(args: readonly string[]): Promise<void> {
         options.json
           ? `${JSON.stringify(inspection, null, 2)}\n`
           : `${formatNativeSolidDiagnosticsInspection(inspection)}\n`,
+      );
+      return;
+    }
+    if (options.operation === "tree-inspect") {
+      const inspection =
+        options.snapshotPath === "-"
+          ? await inspectNativeTreeDebugStream(process.stdin)
+          : await inspectNativeTreeDebugFile({
+              snapshotPath: options.snapshotPath,
+              ...(options.cwd === undefined ? {} : { cwd: options.cwd }),
+            });
+      process.stdout.write(
+        options.json
+          ? `${JSON.stringify(inspection, null, 2)}\n`
+          : `${formatNativeTreeDebugInspection(inspection)}\n`,
       );
       return;
     }

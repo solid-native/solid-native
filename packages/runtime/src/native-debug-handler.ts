@@ -1,8 +1,10 @@
 import {
   createCausalDebugSnapshot,
   serializeSolidDiagnosticsDebugEnvelope,
+  serializeTreeDebugSnapshot,
   type CausalTimeline,
   type SolidDiagnosticsDebugEnvelope,
+  type TreeDebugSnapshot,
 } from "@solid-native/observability";
 
 export const NATIVE_DEBUG_OPERATION_CAUSAL_SNAPSHOT =
@@ -11,11 +13,13 @@ export const NATIVE_DEBUG_OPERATION_SOLID_DIAGNOSTICS_BEGIN =
   "solid-diagnostics-begin" as const;
 export const NATIVE_DEBUG_OPERATION_SOLID_DIAGNOSTICS_END =
   "solid-diagnostics-end" as const;
+export const NATIVE_DEBUG_OPERATION_TREE_SNAPSHOT = "tree-snapshot" as const;
 
 export type ReactNativeDebugOperation =
   | typeof NATIVE_DEBUG_OPERATION_CAUSAL_SNAPSHOT
   | typeof NATIVE_DEBUG_OPERATION_SOLID_DIAGNOSTICS_BEGIN
-  | typeof NATIVE_DEBUG_OPERATION_SOLID_DIAGNOSTICS_END;
+  | typeof NATIVE_DEBUG_OPERATION_SOLID_DIAGNOSTICS_END
+  | typeof NATIVE_DEBUG_OPERATION_TREE_SNAPSHOT;
 
 export interface ReactNativeSolidDiagnosticsDebugController {
   readonly available: boolean;
@@ -28,6 +32,7 @@ export interface ReactNativeSolidDiagnosticsDebugController {
 export interface NativeDebugRequestHandlerOptions {
   readonly reportError?: (error: unknown) => void;
   readonly solidDiagnostics?: ReactNativeSolidDiagnosticsDebugController;
+  readonly snapshotTree?: () => TreeDebugSnapshot | undefined;
 }
 
 interface NativeDebugRequest {
@@ -55,7 +60,8 @@ function debugRequest(value: unknown): NativeDebugRequest {
   if (
     operation !== NATIVE_DEBUG_OPERATION_CAUSAL_SNAPSHOT &&
     operation !== NATIVE_DEBUG_OPERATION_SOLID_DIAGNOSTICS_BEGIN &&
-    operation !== NATIVE_DEBUG_OPERATION_SOLID_DIAGNOSTICS_END
+    operation !== NATIVE_DEBUG_OPERATION_SOLID_DIAGNOSTICS_END &&
+    operation !== NATIVE_DEBUG_OPERATION_TREE_SNAPSHOT
   ) {
     throw new TypeError("Native debug request operation is invalid.");
   }
@@ -92,6 +98,16 @@ function diagnosticsControlPayload(
   });
 }
 
+function treeControlPayload(error: "unavailable" | "capture-failed"): string {
+  return JSON.stringify({
+    schemaVersion: 0,
+    kind: "solid-native.tree-debug-control",
+    operation: NATIVE_DEBUG_OPERATION_TREE_SNAPSHOT,
+    ok: false,
+    error,
+  });
+}
+
 export function reportNativeDebugError(
   reporter: ((error: unknown) => void) | undefined,
   error: unknown,
@@ -121,6 +137,12 @@ export function createNativeDebugRequestHandler(
         payload = JSON.stringify(
           createCausalDebugSnapshot(timeline.snapshot()),
         );
+      } else if (request.operation === NATIVE_DEBUG_OPERATION_TREE_SNAPSHOT) {
+        const snapshot = options.snapshotTree?.();
+        payload =
+          snapshot === undefined
+            ? treeControlPayload("unavailable")
+            : serializeTreeDebugSnapshot(snapshot);
       } else if (diagnostics === undefined || !diagnostics.available) {
         payload = diagnosticsControlPayload(
           request.operation,
@@ -175,12 +197,16 @@ export function createNativeDebugRequestHandler(
       reportNativeDebugError(options.reportError, error);
       if (request === undefined) return;
       if (request.operation === NATIVE_DEBUG_OPERATION_CAUSAL_SNAPSHOT) return;
-      payload = diagnosticsControlPayload(
-        request.operation,
-        diagnostics?.active ?? false,
-        false,
-        "capture-failed",
-      );
+      if (request.operation === NATIVE_DEBUG_OPERATION_TREE_SNAPSHOT) {
+        payload = treeControlPayload("capture-failed");
+      } else {
+        payload = diagnosticsControlPayload(
+          request.operation,
+          diagnostics?.active ?? false,
+          false,
+          "capture-failed",
+        );
+      }
     }
     if (request === undefined || payload === undefined) return;
     void publish(request.requestId, payload).catch((error) => {

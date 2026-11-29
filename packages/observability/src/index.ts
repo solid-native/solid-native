@@ -535,6 +535,29 @@ export {
 } from "./diagnostics-correlation.js";
 
 export {
+  TREE_DEBUG_ACCESSIBILITY_ROLES,
+  TREE_DEBUG_SNAPSHOT_KIND,
+  TREE_DEBUG_SNAPSHOT_MAX_CHILDREN,
+  TREE_DEBUG_SNAPSHOT_MAX_DEPTH,
+  TREE_DEBUG_SNAPSHOT_MAX_EVENT_NAMES,
+  TREE_DEBUG_SNAPSHOT_MAX_NAME_LENGTH,
+  TREE_DEBUG_SNAPSHOT_MAX_NODES,
+  TREE_DEBUG_SNAPSHOT_MAX_PROP_NAMES,
+  TREE_DEBUG_SNAPSHOT_MAX_SERIALIZED_BYTES,
+  TREE_DEBUG_SNAPSHOT_SCHEMA_VERSION,
+  createTreeDebugSnapshot,
+  normalizeTreeDebugAccessibilityRole,
+  parseTreeDebugSnapshot,
+  serializeTreeDebugSnapshot,
+  type CreateTreeDebugSnapshotInput,
+  type TreeDebugAccessibilityRole,
+  type TreeDebugElementNode,
+  type TreeDebugNode,
+  type TreeDebugSnapshot,
+  type TreeDebugTextNode,
+} from "./tree-debug.js";
+
+export {
   DEFAULT_SENTRY_MAX_ACTIVE_SPANS,
   DEFAULT_SENTRY_MAX_CAUSE_IDS,
   createSentryCausalExporter,

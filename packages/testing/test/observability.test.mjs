@@ -9,6 +9,8 @@ import {
   SOLID_DIAGNOSTICS_DEBUG_KIND,
   SOLID_DIAGNOSTICS_DEBUG_MAX_NAME_LENGTH,
   SOLID_DIAGNOSTICS_DEBUG_MAX_RECORDS,
+  TREE_DEBUG_SNAPSHOT_KIND,
+  TREE_DEBUG_SNAPSHOT_SCHEMA_VERSION,
   createCausalDebugSnapshot,
   createCausalTelemetryFanout,
   createCausalTimeline,
@@ -17,11 +19,15 @@ import {
   createSampledCausalTelemetry,
   createSentryCausalExporter,
   createSolidDiagnosticsDebugEnvelope,
+  createTreeDebugSnapshot,
   explainCausalTimelineSnapshot,
   groupCausalTimelineSnapshot,
+  normalizeTreeDebugAccessibilityRole,
   parseCausalDebugSnapshot,
   parseSolidDiagnosticsDebugEnvelope,
+  parseTreeDebugSnapshot,
   serializeSolidDiagnosticsDebugEnvelope,
+  serializeTreeDebugSnapshot,
   telemetryErrorAttributes,
 } from "@solid-native/observability";
 
@@ -1427,4 +1433,117 @@ test("bounds active Sentry spans and reports malformed record flow", () => {
     /attributePrefix/u,
   );
   assert.throws(() => exporter.close(Number.NaN), /must be finite/u);
+});
+
+test("validates and deeply freezes a value-free UI tree debug snapshot", () => {
+  const snapshot = createTreeDebugSnapshot({
+    capturedAt: "2026-11-29T00:15:00.000Z",
+    platform: "android",
+    surfaceId: 1,
+    committedSequence: 4,
+    pendingMutationCount: 0,
+    truncated: false,
+    nodeCount: 3,
+    elementCount: 2,
+    textCount: 1,
+    sentinelCount: 1,
+    omittedChildCount: 0,
+    maxDepth: 2,
+    root: {
+      kind: "element",
+      handle: 1,
+      component: "RootView",
+      propNames: [],
+      eventNames: [],
+      children: [
+        {
+          kind: "element",
+          handle: 2,
+          component: "Pressable",
+          propNames: ["accessibilityRole", "style"],
+          eventNames: ["press"],
+          role: "button",
+          causalOwner: "profile.screen",
+          causalComputation: "profile.cta",
+          children: [
+            {
+              kind: "text",
+              handle: 3,
+              textLength: 11,
+              causalOwner: "profile.screen",
+              causalComputation: "profile.cta",
+            },
+          ],
+        },
+      ],
+    },
+  });
+
+  assert.equal(snapshot.kind, TREE_DEBUG_SNAPSHOT_KIND);
+  assert.equal(snapshot.schemaVersion, TREE_DEBUG_SNAPSHOT_SCHEMA_VERSION);
+  assert.equal(Object.isFrozen(snapshot), true);
+  assert.equal(Object.isFrozen(snapshot.root), true);
+  assert.equal(Object.isFrozen(snapshot.root.children), true);
+  assert.equal(Object.isFrozen(snapshot.root.children[0].propNames), true);
+  assert.equal(normalizeTreeDebugAccessibilityRole("button"), "button");
+  assert.equal(
+    normalizeTreeDebugAccessibilityRole("secret-user-role"),
+    undefined,
+  );
+
+  const wire = serializeTreeDebugSnapshot(snapshot);
+  assert.deepEqual(parseTreeDebugSnapshot(JSON.parse(wire)), snapshot);
+
+  const clone = () => JSON.parse(wire);
+
+  const leakedText = clone();
+  leakedText.root.children[0].children[0].text = "private message";
+  assert.throws(
+    () => parseTreeDebugSnapshot(leakedText),
+    /unknown field "text"/u,
+  );
+
+  const leakedPropValues = clone();
+  leakedPropValues.root.children[0].props = { testID: "secret" };
+  assert.throws(
+    () => parseTreeDebugSnapshot(leakedPropValues),
+    /unknown field "props"/u,
+  );
+
+  const invalidRole = clone();
+  invalidRole.root.children[0].role = "custom-pii";
+  assert.throws(
+    () => parseTreeDebugSnapshot(invalidRole),
+    /supported static accessibility role/u,
+  );
+
+  const duplicateHandle = clone();
+  duplicateHandle.root.children[0].children[0].handle = 2;
+  assert.throws(
+    () => parseTreeDebugSnapshot(duplicateHandle),
+    /duplicate node handle/u,
+  );
+
+  const unsortedProps = clone();
+  unsortedProps.root.children[0].propNames = ["style", "accessibilityRole"];
+  assert.throws(
+    () => parseTreeDebugSnapshot(unsortedProps),
+    /strictly sorted without duplicates/u,
+  );
+
+  const mismatchedCount = clone();
+  mismatchedCount.nodeCount = 99;
+  assert.throws(
+    () => parseTreeDebugSnapshot(mismatchedCount),
+    /nodeCount does not match/u,
+  );
+
+  const inconsistentTruncation = clone();
+  inconsistentTruncation.root.omittedChildCount = 1;
+  inconsistentTruncation.omittedChildCount = 1;
+  inconsistentTruncation.truncated = false;
+  assert.throws(
+    () => parseTreeDebugSnapshot(inconsistentTruncation),
+    /truncation state is inconsistent/u,
+  );
 });

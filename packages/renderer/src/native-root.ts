@@ -17,12 +17,23 @@ import {
   type SurfaceOptions,
 } from "@solid-native/host-contract";
 import {
+  TREE_DEBUG_SNAPSHOT_MAX_CHILDREN,
+  TREE_DEBUG_SNAPSHOT_MAX_DEPTH,
+  TREE_DEBUG_SNAPSHOT_MAX_EVENT_NAMES,
+  TREE_DEBUG_SNAPSHOT_MAX_NAME_LENGTH,
+  TREE_DEBUG_SNAPSHOT_MAX_NODES,
+  TREE_DEBUG_SNAPSHOT_MAX_PROP_NAMES,
+  createTreeDebugSnapshot,
+  normalizeTreeDebugAccessibilityRole,
   telemetryErrorAttributes,
   type CausalOperation,
   type CausalOperationName,
   type CausalTelemetry,
   type TelemetryAttribute,
   type TelemetryAttributes,
+  type TreeDebugElementNode,
+  type TreeDebugNode,
+  type TreeDebugSnapshot,
 } from "@solid-native/observability";
 import { flush as flushSolid } from "solid-js";
 
@@ -149,6 +160,17 @@ export interface NativeRootOptions {
   readonly onCommitError?: (error: unknown) => unknown;
   readonly telemetry?: CausalTelemetry;
   readonly onTelemetryError?: (error: unknown) => unknown;
+}
+
+export interface NativeRootTreeSnapshotOptions {
+  /** Maximum host element and text nodes to include (1..4096). */
+  readonly maxNodes?: number;
+  /** Maximum child depth below the root container (0..128). */
+  readonly maxDepth?: number;
+  /** Maximum direct children emitted per element (0..1024). */
+  readonly maxChildren?: number;
+  /** Canonical UTC capture timestamp. Defaults to `new Date().toISOString()`. */
+  readonly capturedAt?: string;
 }
 
 export interface NativeApplication {
@@ -637,6 +659,182 @@ export class NativeRoot {
 
   get disposed(): boolean {
     return this.#disposed;
+  }
+
+  /**
+   * Captures a bounded, value-free snapshot of the mounted logical UI tree.
+   * Excludes rendered text content, prop values, labels, and user input.
+   */
+  snapshotTree(options: NativeRootTreeSnapshotOptions = {}): TreeDebugSnapshot {
+    this.#assertActive();
+    if (options === null || typeof options !== "object") {
+      throw new TypeError(
+        "Native root tree snapshot options must be an object.",
+      );
+    }
+    const maxNodes = options.maxNodes ?? TREE_DEBUG_SNAPSHOT_MAX_NODES;
+    if (
+      !Number.isSafeInteger(maxNodes) ||
+      maxNodes < 1 ||
+      maxNodes > TREE_DEBUG_SNAPSHOT_MAX_NODES
+    ) {
+      throw new TypeError(
+        `Native root tree snapshot maxNodes must be a safe integer from 1 through ${String(TREE_DEBUG_SNAPSHOT_MAX_NODES)}.`,
+      );
+    }
+    const maxDepth = options.maxDepth ?? TREE_DEBUG_SNAPSHOT_MAX_DEPTH;
+    if (
+      !Number.isSafeInteger(maxDepth) ||
+      maxDepth < 0 ||
+      maxDepth > TREE_DEBUG_SNAPSHOT_MAX_DEPTH
+    ) {
+      throw new TypeError(
+        `Native root tree snapshot maxDepth must be a safe integer from 0 through ${String(TREE_DEBUG_SNAPSHOT_MAX_DEPTH)}.`,
+      );
+    }
+    const maxChildren = options.maxChildren ?? TREE_DEBUG_SNAPSHOT_MAX_CHILDREN;
+    if (
+      !Number.isSafeInteger(maxChildren) ||
+      maxChildren < 0 ||
+      maxChildren > TREE_DEBUG_SNAPSHOT_MAX_CHILDREN
+    ) {
+      throw new TypeError(
+        `Native root tree snapshot maxChildren must be a safe integer from 0 through ${String(TREE_DEBUG_SNAPSHOT_MAX_CHILDREN)}.`,
+      );
+    }
+
+    let includedNodes = 0;
+    let elementCount = 0;
+    let textCount = 0;
+    let sentinelCount = 0;
+    let totalOmittedChildCount = 0;
+    let observedMaxDepth = 0;
+    let truncated = false;
+
+    const clipNameList = (
+      names: Iterable<string>,
+      maximum: number,
+    ): readonly string[] => {
+      const normalized = new Set<string>();
+      for (const raw of names) {
+        if (raw.length === 0 || /\p{Cc}/u.test(raw)) {
+          truncated = true;
+          continue;
+        }
+        if (raw.length > TREE_DEBUG_SNAPSHOT_MAX_NAME_LENGTH) {
+          truncated = true;
+          normalized.add(raw.slice(0, TREE_DEBUG_SNAPSHOT_MAX_NAME_LENGTH));
+        } else {
+          normalized.add(raw);
+        }
+      }
+      const sorted = [...normalized].sort();
+      if (sorted.length > maximum) {
+        truncated = true;
+        return sorted.slice(0, maximum);
+      }
+      return sorted;
+    };
+
+    const visitElement = (
+      node: NativeNode,
+      depth: number,
+    ): TreeDebugElementNode => {
+      const state = stateOf(node);
+      includedNodes += 1;
+      elementCount += 1;
+      if (depth > observedMaxDepth) observedMaxDepth = depth;
+
+      const children: TreeDebugNode[] = [];
+      let omittedChildCount = 0;
+      for (
+        let child = state.firstChild;
+        child !== undefined;
+        child = stateOf(child).nextSibling
+      ) {
+        const childState = stateOf(child);
+        if (childState.kind === "sentinel") {
+          sentinelCount += 1;
+          continue;
+        }
+        if (
+          depth >= maxDepth ||
+          children.length >= maxChildren ||
+          includedNodes >= maxNodes
+        ) {
+          omittedChildCount += 1;
+          totalOmittedChildCount += 1;
+          truncated = true;
+          continue;
+        }
+        if (childState.kind === "text") {
+          includedNodes += 1;
+          textCount += 1;
+          if (depth + 1 > observedMaxDepth) observedMaxDepth = depth + 1;
+          const causalOwner = childState.causalOwner?.name;
+          const causalComputation = childState.causalComputation?.name;
+          children.push({
+            kind: "text",
+            handle: requireHandle(child),
+            textLength: (childState.text ?? "").length,
+            ...(causalOwner === undefined ? {} : { causalOwner }),
+            ...(causalComputation === undefined ? {} : { causalComputation }),
+          });
+          continue;
+        }
+        children.push(visitElement(child, depth + 1));
+      }
+
+      const role = normalizeTreeDebugAccessibilityRole(
+        state.props.get("accessibilityRole"),
+      );
+      const causalOwner = state.causalOwner?.name;
+      const causalComputation = state.causalComputation?.name;
+      const componentName = state.component ?? "RootView";
+      const component =
+        componentName.length > TREE_DEBUG_SNAPSHOT_MAX_NAME_LENGTH
+          ? ((truncated = true),
+            componentName.slice(0, TREE_DEBUG_SNAPSHOT_MAX_NAME_LENGTH))
+          : componentName;
+
+      return {
+        kind: "element",
+        handle: requireHandle(node),
+        component,
+        propNames: clipNameList(
+          state.props.keys(),
+          TREE_DEBUG_SNAPSHOT_MAX_PROP_NAMES,
+        ),
+        eventNames: clipNameList(
+          [...state.events.keys(), ...state.captureEvents.keys()],
+          TREE_DEBUG_SNAPSHOT_MAX_EVENT_NAMES,
+        ),
+        ...(role === undefined ? {} : { role }),
+        ...(causalOwner === undefined ? {} : { causalOwner }),
+        ...(causalComputation === undefined ? {} : { causalComputation }),
+        ...(omittedChildCount === 0 ? {} : { omittedChildCount }),
+        children,
+      };
+    };
+
+    const root = visitElement(this.container, 0);
+    return createTreeDebugSnapshot({
+      ...(options.capturedAt === undefined
+        ? {}
+        : { capturedAt: options.capturedAt }),
+      platform: this.host.platform,
+      surfaceId: this.surfaceId,
+      committedSequence: this.#lastCommittedSequence,
+      pendingMutationCount: this.#pending.length,
+      truncated,
+      nodeCount: includedNodes,
+      elementCount,
+      textCount,
+      sentinelCount,
+      omittedChildCount: totalOmittedChildCount,
+      maxDepth: observedMaxDepth,
+      root,
+    });
   }
 
   createCausalScope(name: string): NativeCausalScope {

@@ -171,6 +171,7 @@ class SolidNativeDebugModule(
     const val OPERATION_CAUSAL_SNAPSHOT = "causal-snapshot"
     const val OPERATION_SOLID_DIAGNOSTICS_BEGIN = "solid-diagnostics-begin"
     const val OPERATION_SOLID_DIAGNOSTICS_END = "solid-diagnostics-end"
+    const val OPERATION_TREE_SNAPSHOT = "tree-snapshot"
     const val RESPONSE_DIRECTORY = "solid-native-debug"
     const val MAX_SNAPSHOT_BYTES = 16_777_216
     private const val MAX_PENDING_REQUESTS = 8
@@ -184,6 +185,7 @@ class SolidNativeDebugModule(
             OPERATION_CAUSAL_SNAPSHOT,
             OPERATION_SOLID_DIAGNOSTICS_BEGIN,
             OPERATION_SOLID_DIAGNOSTICS_END,
+            OPERATION_TREE_SNAPSHOT,
         )
   }
 }

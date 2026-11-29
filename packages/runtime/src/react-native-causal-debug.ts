@@ -1,6 +1,9 @@
 import { getEnforcing } from "react-native/Libraries/TurboModule/TurboModuleRegistry";
 
-import { type CausalTimeline } from "@solid-native/observability";
+import {
+  type CausalTimeline,
+  type TreeDebugSnapshot,
+} from "@solid-native/observability";
 import { onCleanup } from "solid-js";
 
 import {
@@ -13,6 +16,7 @@ export {
   NATIVE_DEBUG_OPERATION_CAUSAL_SNAPSHOT,
   NATIVE_DEBUG_OPERATION_SOLID_DIAGNOSTICS_BEGIN,
   NATIVE_DEBUG_OPERATION_SOLID_DIAGNOSTICS_END,
+  NATIVE_DEBUG_OPERATION_TREE_SNAPSHOT,
   type ReactNativeDebugOperation,
   type ReactNativeSolidDiagnosticsDebugController,
 } from "./native-debug-handler.js";
@@ -39,6 +43,7 @@ export interface ReactNativeCausalDebugTransport {
 export interface ReactNativeCausalDebugTransportOptions {
   readonly reportError?: (error: unknown) => void;
   readonly solidDiagnostics?: ReactNativeSolidDiagnosticsDebugController;
+  readonly snapshotTree?: () => TreeDebugSnapshot | undefined;
 }
 
 /**
@@ -61,6 +66,12 @@ export function createReactNativeCausalDebugTransport(
     typeof options.reportError !== "function"
   ) {
     throw new TypeError("Causal-debug reportError must be a function.");
+  }
+  if (
+    options.snapshotTree !== undefined &&
+    typeof options.snapshotTree !== "function"
+  ) {
+    throw new TypeError("Causal-debug snapshotTree must be a function.");
   }
   const diagnostics = options.solidDiagnostics;
   if (

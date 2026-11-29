@@ -18156,3 +18156,145 @@ test(
     assert.equal(host.hasSurface(1), false);
   },
 );
+
+test("captures a bounded, privacy-safe UI tree snapshot from NativeRoot", async () => {
+  const host = createRendererHost();
+  const [visible, setVisible] = createSignal(true);
+  const secretText = "Confidential customer balance $42,100";
+  const secretLabel = "Private account label";
+  const secretTestId = "account-owner-secret-id";
+  let viewNode;
+
+  const app = mount(
+    () =>
+      createComponent(CausalOwner, {
+        name: "account.screen",
+        get children() {
+          return createComponent(View, {
+            ref: (node) => {
+              viewNode = node;
+            },
+            testID: secretTestId,
+            style: { flex: 1 },
+            get children() {
+              return [
+                () =>
+                  createComponent(Show, {
+                    get when() {
+                      return visible();
+                    },
+                    get children() {
+                      return createComponent(CausalComputation, {
+                        name: "account.balance.output",
+                        get children() {
+                          return createComponent(Text, {
+                            accessibilityRole: "header",
+                            accessibilityLabel: secretLabel,
+                            children: secretText,
+                          });
+                        },
+                      });
+                    },
+                  }),
+                createComponent(Pressable, {
+                  accessibilityRole: "button",
+                  accessibilityLabel: secretLabel,
+                  onPress: () => {},
+                  get children() {
+                    return createComponent(Text, {
+                      accessibilityRole: "not-a-static-role",
+                      children: "Refresh",
+                    });
+                  },
+                }),
+              ];
+            },
+          });
+        },
+      }),
+    host,
+    { surface: { name: "tree-snapshot" }, autoCommit: false },
+  );
+
+  const beforeFlush = app.root.snapshotTree({
+    capturedAt: "2026-11-29T00:20:00.000Z",
+  });
+  assert.equal(beforeFlush.committedSequence, 0);
+  assert.ok(beforeFlush.pendingMutationCount > 0);
+
+  await app.root.flush();
+
+  const snapshot = app.root.snapshotTree({
+    capturedAt: "2026-11-29T00:20:01.000Z",
+  });
+  assert.equal(snapshot.kind, "solid-native.tree-debug-snapshot");
+  assert.equal(snapshot.platform, host.platform);
+  assert.equal(snapshot.surfaceId, app.root.surfaceId);
+  assert.equal(snapshot.committedSequence, 1);
+  assert.equal(snapshot.pendingMutationCount, 0);
+  assert.equal(snapshot.truncated, false);
+  assert.equal(snapshot.omittedChildCount, 0);
+  assert.equal(snapshot.sentinelCount, 0);
+  assert.equal(snapshot.root.component, "RootView");
+
+  const view = snapshot.root.children[0];
+  assert.equal(view.kind, "element");
+  assert.equal(view.component, "View");
+  assert.equal(view.causalOwner, "account.screen");
+  assert.deepEqual(view.propNames, ["style", "testID"]);
+
+  const header = view.children[0];
+  assert.equal(header.kind, "element");
+  assert.equal(header.component, "Text");
+  assert.equal(header.role, "header");
+  assert.equal(header.causalOwner, "account.screen");
+  assert.equal(header.causalComputation, "account.balance.output");
+  assert.equal(header.children[0].kind, "text");
+  assert.equal(header.children[0].textLength, secretText.length);
+
+  const button = view.children[1];
+  assert.equal(button.kind, "element");
+  assert.equal(button.component, "Pressable");
+  assert.equal(button.role, "button");
+  assert.ok(button.eventNames.includes("press"));
+  assert.equal(button.children[0].role, undefined);
+  assert.equal(button.children[0].children[0].textLength, "Refresh".length);
+
+  const serialized = JSON.stringify(snapshot);
+  assert.equal(serialized.includes(secretText), false);
+  assert.equal(serialized.includes(secretLabel), false);
+  assert.equal(serialized.includes(secretTestId), false);
+  assert.equal(serialized.includes("not-a-static-role"), false);
+
+  const clippedDepth = app.root.snapshotTree({
+    capturedAt: "2026-11-29T00:20:02.000Z",
+    maxDepth: 1,
+  });
+  assert.equal(clippedDepth.truncated, true);
+  assert.equal(clippedDepth.maxDepth, 1);
+  assert.equal(clippedDepth.root.children[0].children.length, 0);
+  assert.equal(clippedDepth.root.children[0].omittedChildCount, 2);
+  assert.equal(clippedDepth.omittedChildCount, 2);
+
+  const clippedNodes = app.root.snapshotTree({
+    capturedAt: "2026-11-29T00:20:03.000Z",
+    maxNodes: 2,
+  });
+  assert.equal(clippedNodes.truncated, true);
+  assert.equal(clippedNodes.nodeCount, 2);
+  assert.equal(clippedNodes.omittedChildCount, 2);
+
+  setVisible(false);
+  insertNode(viewNode, app.root.createSentinel());
+  await app.root.flush();
+  const hidden = app.root.snapshotTree({
+    capturedAt: "2026-11-29T00:20:04.000Z",
+  });
+  assert.equal(hidden.committedSequence, 2);
+  assert.equal(hidden.sentinelCount, 1);
+  assert.equal(hidden.root.children[0].children.length, 1);
+  assert.equal(hidden.root.children[0].children[0].component, "Pressable");
+
+  await app.dispose();
+  assert.throws(() => app.root.snapshotTree(), /disposed/u);
+});

@@ -33,11 +33,17 @@ const solidDiagnostics =
   causalTimeline === undefined
     ? undefined
     : createDevelopmentSolidDiagnosticsController();
+let activeApplication:
+  Awaited<ReturnType<typeof startNativeApplication>> | undefined;
 if (causalTimeline !== undefined) {
   createReactNativeCausalDebugTransport(causalTimeline, {
     reportError: (error) =>
       console.error("Solid Native causal-debug transport failed.", error),
     solidDiagnostics,
+    snapshotTree: () =>
+      activeApplication === undefined || activeApplication.root.disposed
+        ? undefined
+        : activeApplication.root.snapshotTree(),
   });
 }
 
@@ -57,9 +63,13 @@ void startNativeApplication(
     surface: { name: "main" },
     telemetry,
   },
-).catch((error: unknown) => {
-  console.error("Solid Native application startup failed.", error);
-  void Promise.resolve().then(() => {
-    throw error instanceof Error ? error : new Error(String(error));
+)
+  .then((application) => {
+    activeApplication = application;
+  })
+  .catch((error: unknown) => {
+    console.error("Solid Native application startup failed.", error);
+    void Promise.resolve().then(() => {
+      throw error instanceof Error ? error : new Error(String(error));
+    });
   });
-});

@@ -187,7 +187,7 @@ test("boots iOS through the package-owned production application", () => {
   assert.match(podspec, /spec\.dependency "ReactCodegen"/u);
   assert.match(
     debugRequest,
-    /SOLID_NATIVE_CAUSAL_DEBUG_ACTIVE[\s\S]*solid-native-debug[\s\S]*SolidNativeDebugOperationDiagnosticsBegin[\s\S]*SolidNativeDebugPendingRequestOperations[\s\S]*SolidNativeDebugPendingRequestSessions[\s\S]*emitOnSnapshotRequest[\s\S]*NSDataWritingAtomic[\s\S]*NativeSolidNativeDebugSpecJSI/u,
+    /SOLID_NATIVE_CAUSAL_DEBUG_ACTIVE[\s\S]*solid-native-debug[\s\S]*SolidNativeDebugOperationDiagnosticsBegin[\s\S]*SolidNativeDebugOperationTreeSnapshot[\s\S]*SolidNativeDebugPendingRequestOperations[\s\S]*SolidNativeDebugPendingRequestSessions[\s\S]*emitOnSnapshotRequest[\s\S]*NSDataWritingAtomic[\s\S]*NativeSolidNativeDebugSpecJSI/u,
   );
   assert.match(
     debugRequest,

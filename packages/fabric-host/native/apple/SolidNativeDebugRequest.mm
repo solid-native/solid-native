@@ -31,6 +31,7 @@ static NSString *const SolidNativeDebugSessionIdKey = @"sessionId";
 static NSString *const SolidNativeDebugOperationCausalSnapshot = @"causal-snapshot";
 static NSString *const SolidNativeDebugOperationDiagnosticsBegin = @"solid-diagnostics-begin";
 static NSString *const SolidNativeDebugOperationDiagnosticsEnd = @"solid-diagnostics-end";
+static NSString *const SolidNativeDebugOperationTreeSnapshot = @"tree-snapshot";
 static NSString *const SolidNativeDebugResponseDirectory = @"solid-native-debug";
 static NSUInteger const SolidNativeDebugMaximumPendingRequests = 8;
 static NSUInteger const SolidNativeDebugMaximumSnapshotBytes = 16'777'216;
@@ -94,7 +95,8 @@ static BOOL SolidNativeDebugValidOperation(NSString *operation)
 {
   return [operation isEqualToString:SolidNativeDebugOperationCausalSnapshot] ||
       [operation isEqualToString:SolidNativeDebugOperationDiagnosticsBegin] ||
-      [operation isEqualToString:SolidNativeDebugOperationDiagnosticsEnd];
+      [operation isEqualToString:SolidNativeDebugOperationDiagnosticsEnd] ||
+      [operation isEqualToString:SolidNativeDebugOperationTreeSnapshot];
 }
 
 static NSURL *SolidNativeDebugResponseDirectoryURL(void)
