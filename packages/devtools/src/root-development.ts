@@ -9,6 +9,7 @@ import { installReactNativeDevelopmentErrorBridge } from "./react-native.js";
 import type { DevelopmentRootProps } from "./root.js";
 import { DevelopmentErrorOverlay, DevelopmentNetworkPanel } from "./solid.js";
 import { DevelopmentCausalPanel } from "./causal-solid.js";
+import { DevelopmentTreePanel } from "./tree-solid.js";
 
 /** Development implementation selected only by the Solid Native Metro resolver. */
 export function DevelopmentRoot(props: DevelopmentRootProps): SolidElement {
@@ -26,13 +27,15 @@ export function DevelopmentRoot(props: DevelopmentRootProps): SolidElement {
     controller,
     get children() {
       const application =
-        props.causalTimeline === undefined
-          ? props.children
-          : createComponent(DevelopmentCausalPanel, {
+        props.causalTimeline !== undefined
+          ? createComponent(DevelopmentCausalPanel, {
               timeline: props.causalTimeline,
               ...(props.solidDiagnostics === undefined
                 ? {}
                 : { solidDiagnostics: props.solidDiagnostics }),
+              ...(props.snapshotTree === undefined
+                ? {}
+                : { snapshotTree: props.snapshotTree }),
               get children() {
                 return props.children;
               },
@@ -47,7 +50,29 @@ export function DevelopmentRoot(props: DevelopmentRootProps): SolidElement {
                     maxVisibleOperations:
                       props.causalPanelOptions.maxVisibleOperations,
                   }),
-            });
+              ...(props.causalPanelOptions?.maxVisibleTreeNodes === undefined
+                ? {}
+                : {
+                    maxVisibleTreeNodes:
+                      props.causalPanelOptions.maxVisibleTreeNodes,
+                  }),
+            })
+          : props.snapshotTree !== undefined
+            ? createComponent(DevelopmentTreePanel, {
+                snapshotTree: props.snapshotTree,
+                get children() {
+                  return props.children;
+                },
+                ...(props.treePanelOptions?.initiallyOpen === undefined
+                  ? {}
+                  : { initiallyOpen: props.treePanelOptions.initiallyOpen }),
+                ...(props.treePanelOptions?.maxVisibleNodes === undefined
+                  ? {}
+                  : {
+                      maxVisibleNodes: props.treePanelOptions.maxVisibleNodes,
+                    }),
+              })
+            : props.children;
       if (props.networkInspector === undefined) return application;
       return createComponent(DevelopmentNetworkPanel, {
         inspector: props.networkInspector,

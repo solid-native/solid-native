@@ -18,6 +18,7 @@ import {
   type CausalTimelineSnapshot,
   type NativeSolidDiagnosticsCorrelation,
   type SolidDiagnosticsDebugEnvelope,
+  type TreeDebugSnapshot,
 } from "@solid-native/observability";
 import {
   createComponent,
@@ -27,6 +28,21 @@ import {
 } from "solid-js";
 
 import type { DevelopmentSolidDiagnosticsController } from "./solid-diagnostics.js";
+import {
+  DEVELOPMENT_TREE_PANEL_DEFAULT_VISIBLE_NODES,
+  DEVELOPMENT_TREE_PANEL_MAX_SEARCH_LENGTH,
+  DEVELOPMENT_TREE_PANEL_MAX_VISIBLE_NODES,
+  TreeNodeRow,
+  captureValidatedTreeSnapshot,
+  correlateTreeWithCausalSnapshot,
+  indexTreeDebugSnapshot,
+  optionalTreeSnapshotProvider,
+  treeListContent,
+  treeNodeDetailContent,
+  treeSummaryText,
+  type DevelopmentTreeSnapshotProvider,
+  type TreeInspectorEntry,
+} from "./tree-solid.js";
 
 export const DEVELOPMENT_CAUSAL_PANEL_DEFAULT_VISIBLE_OPERATIONS = 40;
 export const DEVELOPMENT_CAUSAL_PANEL_MAX_VISIBLE_OPERATIONS = 100;
@@ -37,9 +53,12 @@ export interface DevelopmentCausalPanelProps {
   readonly timeline: CausalTimeline;
   /** Adds a manual Solid attribution capture to the causal inspector. */
   readonly solidDiagnostics?: DevelopmentSolidDiagnosticsController;
+  /** Captures a bounded, value-free snapshot of the mounted UI tree on open/refresh. */
+  readonly snapshotTree?: DevelopmentTreeSnapshotProvider | undefined;
   readonly children: SolidElement;
   readonly initiallyOpen?: boolean;
   readonly maxVisibleOperations?: number;
+  readonly maxVisibleTreeNodes?: number;
   /** Lets a development root place multiple inspector badges without overlap. */
   readonly badgeBottom?: number;
 }
@@ -77,6 +96,12 @@ const HEADER_STYLE: NativeStyle = Object.freeze({
 const HEADER_ACTIONS_STYLE: NativeStyle = Object.freeze({
   flexDirection: "row",
   gap: 7,
+});
+const MODE_ACTIONS_STYLE: NativeStyle = Object.freeze({
+  flexDirection: "row",
+  flexWrap: "wrap",
+  gap: 8,
+  marginBottom: 12,
 });
 const TITLE_STYLE: NativeStyle = Object.freeze({
   color: "#ecfdf5",
@@ -381,6 +406,8 @@ function RelationSection(props: {
 function explanationContent(
   explanation: CausalTimelineExplanation,
   onSelect: (operation: CausalTimelineOperation) => void,
+  linkedTreeEntries: readonly TreeInspectorEntry[] = [],
+  onSelectTreeNode?: (handle: number) => void,
 ): SolidElement[] {
   return [
     createComponent(Text, {
@@ -398,6 +425,28 @@ function explanationContent(
       operations: explanation.descendants,
       onSelect,
     }),
+    ...(linkedTreeEntries.length === 0 || onSelectTreeNode === undefined
+      ? []
+      : [
+          createComponent(View, {
+            style: SECTION_STYLE,
+            get children() {
+              return [
+                createComponent(Text, {
+                  style: SECTION_TITLE_STYLE,
+                  children: `Linked UI nodes (${String(linkedTreeEntries.length)})`,
+                }),
+                ...linkedTreeEntries.map((entry) =>
+                  TreeNodeRow({
+                    entry,
+                    showPrefix: false,
+                    onSelect: () => onSelectTreeNode(entry.node.handle),
+                  }),
+                ),
+              ];
+            },
+          }),
+        ]),
     ...(explanation.unresolvedCauseIds.length === 0
       ? []
       : [
@@ -454,6 +503,10 @@ export function DevelopmentCausalPanel(
   const solidDiagnostics = optionalSolidDiagnosticsController(
     props.solidDiagnostics,
   );
+  const snapshotTree = optionalTreeSnapshotProvider(
+    props.snapshotTree,
+    "DevelopmentCausalPanel",
+  );
   if (
     props.initiallyOpen !== undefined &&
     typeof props.initiallyOpen !== "boolean"
@@ -474,6 +527,17 @@ export function DevelopmentCausalPanel(
       `DevelopmentCausalPanel maxVisibleOperations must be a safe integer from 1 through ${String(DEVELOPMENT_CAUSAL_PANEL_MAX_VISIBLE_OPERATIONS)}.`,
     );
   }
+  const maxVisibleTreeNodes =
+    props.maxVisibleTreeNodes ?? DEVELOPMENT_TREE_PANEL_DEFAULT_VISIBLE_NODES;
+  if (
+    !Number.isSafeInteger(maxVisibleTreeNodes) ||
+    maxVisibleTreeNodes < 1 ||
+    maxVisibleTreeNodes > DEVELOPMENT_TREE_PANEL_MAX_VISIBLE_NODES
+  ) {
+    throw new TypeError(
+      `DevelopmentCausalPanel maxVisibleTreeNodes must be a safe integer from 1 through ${String(DEVELOPMENT_TREE_PANEL_MAX_VISIBLE_NODES)}.`,
+    );
+  }
   const badgeBottom = props.badgeBottom ?? 68;
   if (!Number.isFinite(badgeBottom) || badgeBottom < 0 || badgeBottom > 512) {
     throw new TypeError(
@@ -482,11 +546,22 @@ export function DevelopmentCausalPanel(
   }
 
   const application = props.children;
+  const initialTreeCapture =
+    props.initiallyOpen === true && snapshotTree !== undefined
+      ? captureValidatedTreeSnapshot(snapshotTree)
+      : {};
   const [open, setOpen] = createSignal(props.initiallyOpen === true, {
     ownedWrite: true,
   });
   const [snapshot, setSnapshot] = createSignal<CausalTimelineSnapshot>(
     timeline.snapshot(),
+    { ownedWrite: true },
+  );
+  const [treeSnapshot, setTreeSnapshot] = createSignal<
+    TreeDebugSnapshot | undefined
+  >(initialTreeCapture.snapshot, { ownedWrite: true });
+  const [treeFailure, setTreeFailure] = createSignal<string | undefined>(
+    initialTreeCapture.failure,
     { ownedWrite: true },
   );
   const [selectedOperationId, setSelectedOperationId] = createSignal<
@@ -495,8 +570,14 @@ export function DevelopmentCausalPanel(
   const [selectedGroupId, setSelectedGroupId] = createSignal<
     CausalTimelineGroup["groupId"] | undefined
   >(undefined, { ownedWrite: true });
-  const [grouped, setGrouped] = createSignal(false, { ownedWrite: true });
+  const [selectedTreeNodeHandle, setSelectedTreeNodeHandle] = createSignal<
+    number | undefined
+  >(undefined, { ownedWrite: true });
+  const [viewMode, setViewMode] = createSignal<
+    "operations" | "groups" | "tree"
+  >("operations", { ownedWrite: true });
   const [search, setSearch] = createSignal("", { ownedWrite: true });
+  const [treeSearch, setTreeSearch] = createSignal("", { ownedWrite: true });
   const [capturingSolidDiagnostics, setCapturingSolidDiagnostics] =
     createSignal(false, { ownedWrite: true });
   const [solidDiagnosticsEnvelope, setSolidDiagnosticsEnvelope] = createSignal<
@@ -511,7 +592,45 @@ export function DevelopmentCausalPanel(
   >(undefined, { ownedWrite: true });
   let panelOwnsSolidDiagnostics = false;
   let retainedSearchInput: SolidElement | undefined;
+  let retainedTreeSearchInput: SolidElement | undefined;
   let retainedPanel: SolidElement | undefined;
+  const switchViewMode = (nextMode: "operations" | "groups" | "tree"): void => {
+    const previousMode = viewMode();
+    if (previousMode === "tree" && nextMode !== "tree") {
+      retainedTreeSearchInput = undefined;
+    } else if (previousMode !== "tree" && nextMode === "tree") {
+      retainedSearchInput = undefined;
+    }
+    setViewMode(nextMode);
+  };
+  const inspectTreeNode = (handle: number): void => {
+    switchViewMode("tree");
+    setSelectedOperationId(undefined);
+    setSelectedGroupId(undefined);
+    setSelectedTreeNodeHandle(handle);
+  };
+  const inspectCausalOperation = (operation: CausalTimelineOperation): void => {
+    switchViewMode("operations");
+    setSelectedTreeNodeHandle(undefined);
+    setSelectedGroupId(undefined);
+    setSelectedOperationId(operation.operationId);
+  };
+  const refreshTree = (): void => {
+    if (snapshotTree === undefined) return;
+    const captured = captureValidatedTreeSnapshot(snapshotTree);
+    setTreeSnapshot(captured.snapshot);
+    setTreeFailure(captured.failure);
+    const currentHandle = selectedTreeNodeHandle();
+    if (currentHandle !== undefined) {
+      const nextIndex =
+        captured.snapshot === undefined
+          ? undefined
+          : indexTreeDebugSnapshot(captured.snapshot);
+      if (nextIndex === undefined || !nextIndex.byHandle.has(currentHandle)) {
+        setSelectedTreeNodeHandle(undefined);
+      }
+    }
+  };
   const updateSnapshot = (
     next: CausalTimelineSnapshot,
     diagnostics:
@@ -539,6 +658,7 @@ export function DevelopmentCausalPanel(
   const refresh = (): void => {
     const next = timeline.snapshot();
     updateSnapshot(next);
+    refreshTree();
     const selected = selectedOperationId();
     if (
       selected !== undefined &&
@@ -563,6 +683,7 @@ export function DevelopmentCausalPanel(
   const closePanel = (): void => {
     retainedPanel = undefined;
     retainedSearchInput = undefined;
+    retainedTreeSearchInput = undefined;
     setOpen(false);
   };
   const clear = (): void => {
@@ -606,6 +727,7 @@ export function DevelopmentCausalPanel(
       setSolidDiagnosticsEnvelope(diagnostics);
       setCapturingSolidDiagnostics(false);
       updateSnapshot(timeline.snapshot(), diagnostics);
+      refreshTree();
     } catch {
       try {
         solidDiagnostics.dispose();
@@ -619,6 +741,7 @@ export function DevelopmentCausalPanel(
       setSolidDiagnosticsFailure(
         "The Solid diagnostics capture could not be completed.",
       );
+      refreshTree();
     }
     setOpen(true);
   };
@@ -662,6 +785,25 @@ export function DevelopmentCausalPanel(
     });
     return retainedSearchInput;
   };
+  const treeSearchInput = (): SolidElement => {
+    retainedTreeSearchInput ??= createComponent(TextInput, {
+      accessibilityLabel: "Filter UI tree nodes",
+      autoCapitalize: "none",
+      autoCorrect: false,
+      maxLength: DEVELOPMENT_TREE_PANEL_MAX_SEARCH_LENGTH,
+      placeholder:
+        "Filter by component, #handle, role, prop, event, or causal name",
+      placeholderTextColor: "#6f9d94",
+      style: SEARCH_STYLE,
+      get value() {
+        return treeSearch();
+      },
+      onChangeText(value) {
+        setTreeSearch(value.slice(0, DEVELOPMENT_TREE_PANEL_MAX_SEARCH_LENGTH));
+      },
+    });
+    return retainedTreeSearchInput;
+  };
   const badge = createComponent(Pressable, {
     accessibilityRole: "button",
     get accessibilityLabel() {
@@ -690,7 +832,18 @@ export function DevelopmentCausalPanel(
       style: PANEL_STYLE,
       testID: "solid-native-development-causal-panel",
       get children() {
+        const mode = viewMode();
         const retained = snapshot();
+        const currentTree = treeSnapshot();
+        const currentTreeFailure = treeFailure();
+        const treeIndex =
+          currentTree === undefined
+            ? undefined
+            : indexTreeDebugSnapshot(currentTree);
+        const treeCorrelation =
+          treeIndex === undefined
+            ? undefined
+            : correlateTreeWithCausalSnapshot(treeIndex, retained);
         const diagnosticsCorrelation = solidDiagnosticsCorrelation();
         const diagnosticsFailure = solidDiagnosticsFailure();
         const selected = selectedOperationId();
@@ -699,9 +852,15 @@ export function DevelopmentCausalPanel(
           (group) => group.groupId === selectedGroupId(),
         );
         const explanation =
-          selected === undefined
+          mode === "tree" || selected === undefined
             ? undefined
             : explainCausalTimelineSnapshot(retained, selected);
+        const selectedTreeEntry =
+          mode === "tree" &&
+          selectedTreeNodeHandle() !== undefined &&
+          treeIndex !== undefined
+            ? treeIndex.byHandle.get(selectedTreeNodeHandle()!)
+            : undefined;
         const normalizedSearch = normalizedOperationSearch(search());
         const matchingOperations = retained.operations.filter((operation) =>
           operationMatchesSearch(operation, normalizedSearch),
@@ -715,6 +874,10 @@ export function DevelopmentCausalPanel(
         const visibleGroups = matchingGroups
           .slice(Math.max(0, matchingGroups.length - maxVisibleOperations))
           .reverse();
+        const isDrilledIn =
+          explanation !== undefined ||
+          selectedGroup !== undefined ||
+          selectedTreeEntry !== undefined;
         return [
           createComponent(View, {
             style: HEADER_STYLE,
@@ -729,20 +892,23 @@ export function DevelopmentCausalPanel(
                   style: HEADER_ACTIONS_STYLE,
                   get children() {
                     return [
-                      ...(explanation === undefined &&
-                      selectedGroup === undefined
+                      ...(!isDrilledIn
                         ? []
                         : [
                             createComponent(Pressable, {
                               accessibilityRole: "button",
                               accessibilityLabel:
-                                explanation !== undefined
-                                  ? selectedGroup === undefined
-                                    ? "Back to causal operations"
-                                    : "Back to causal trace group"
-                                  : "Back to causal trace groups",
+                                selectedTreeEntry !== undefined
+                                  ? "Back to UI tree"
+                                  : explanation !== undefined
+                                    ? selectedGroup === undefined
+                                      ? "Back to causal operations"
+                                      : "Back to causal trace group"
+                                    : "Back to causal trace groups",
                               onPress: () => {
-                                if (explanation !== undefined) {
+                                if (selectedTreeEntry !== undefined) {
+                                  setSelectedTreeNodeHandle(undefined);
+                                } else if (explanation !== undefined) {
                                   setSelectedOperationId(undefined);
                                 } else {
                                   setSelectedGroupId(undefined);
@@ -755,9 +921,7 @@ export function DevelopmentCausalPanel(
                               }),
                             }),
                           ]),
-                      ...(solidDiagnostics === undefined ||
-                      explanation !== undefined ||
-                      selectedGroup !== undefined
+                      ...(solidDiagnostics === undefined || isDrilledIn
                         ? []
                         : [
                             createComponent(Pressable, {
@@ -800,9 +964,14 @@ export function DevelopmentCausalPanel(
           }),
           createComponent(Text, {
             style: SUMMARY_STYLE,
-            children: `${String(retained.operations.length)} retained · ${String(retained.activeOperationCount)} active${retained.evictedOperationCount === 0 ? "" : ` · ${String(retained.evictedOperationCount)} evicted`}${retained.discardedRecordCount === 0 ? "" : ` · ${String(retained.discardedRecordCount)} discarded`}. Manual snapshots prevent self-observation.`,
+            children:
+              mode === "tree"
+                ? currentTree === undefined
+                  ? "Manual value-free UI tree snapshots prevent self-observation."
+                  : treeSummaryText(currentTree)
+                : `${String(retained.operations.length)} retained · ${String(retained.activeOperationCount)} active${retained.evictedOperationCount === 0 ? "" : ` · ${String(retained.evictedOperationCount)} evicted`}${retained.discardedRecordCount === 0 ? "" : ` · ${String(retained.discardedRecordCount)} discarded`}. Manual snapshots prevent self-observation.`,
           }),
-          ...(diagnosticsFailure === undefined
+          ...(mode === "tree" || diagnosticsFailure === undefined
             ? []
             : [
                 createComponent(View, {
@@ -813,7 +982,7 @@ export function DevelopmentCausalPanel(
                   }),
                 }),
               ]),
-          ...(diagnosticsCorrelation === undefined
+          ...(mode === "tree" || diagnosticsCorrelation === undefined
             ? []
             : [
                 createComponent(View, {
@@ -838,26 +1007,75 @@ export function DevelopmentCausalPanel(
                   },
                 }),
               ]),
-          searchInput(),
-          ...(explanation === undefined && selectedGroup === undefined
+          mode === "tree" ? treeSearchInput() : searchInput(),
+          ...(!isDrilledIn
             ? [
-                createComponent(Pressable, {
-                  accessibilityRole: "button",
-                  get accessibilityLabel() {
-                    return grouped()
-                      ? "Show causal operations"
-                      : "Group causal operations";
+                createComponent(View, {
+                  style: MODE_ACTIONS_STYLE,
+                  get children() {
+                    if (mode === "tree") {
+                      return [
+                        createComponent(Pressable, {
+                          accessibilityRole: "button",
+                          accessibilityLabel: "Show causal operations",
+                          onPress: () => switchViewMode("operations"),
+                          style: BUTTON_STYLE,
+                          children: createComponent(Text, {
+                            style: BUTTON_TEXT_STYLE,
+                            children: "Operations",
+                          }),
+                        }),
+                        createComponent(Pressable, {
+                          accessibilityRole: "button",
+                          accessibilityLabel: "Group causal operations",
+                          onPress: () => switchViewMode("groups"),
+                          style: BUTTON_STYLE,
+                          children: createComponent(Text, {
+                            style: BUTTON_TEXT_STYLE,
+                            children: "Groups",
+                          }),
+                        }),
+                      ];
+                    }
+                    return [
+                      createComponent(Pressable, {
+                        accessibilityRole: "button",
+                        accessibilityLabel:
+                          mode === "groups"
+                            ? "Show causal operations"
+                            : "Group causal operations",
+                        onPress: () =>
+                          switchViewMode(
+                            mode === "groups" ? "operations" : "groups",
+                          ),
+                        style: BUTTON_STYLE,
+                        children: createComponent(Text, {
+                          style: BUTTON_TEXT_STYLE,
+                          children:
+                            mode === "groups"
+                              ? "Show individual operations"
+                              : "Group connected operations",
+                        }),
+                      }),
+                      ...(snapshotTree === undefined
+                        ? []
+                        : [
+                            createComponent(Pressable, {
+                              accessibilityRole: "button",
+                              accessibilityLabel: "Inspect UI tree",
+                              onPress: () => {
+                                switchViewMode("tree");
+                                setSelectedTreeNodeHandle(undefined);
+                              },
+                              style: BUTTON_STYLE,
+                              children: createComponent(Text, {
+                                style: BUTTON_TEXT_STYLE,
+                                children: "UI tree",
+                              }),
+                            }),
+                          ]),
+                    ];
                   },
-                  onPress: () => setGrouped(!grouped()),
-                  style: { ...BUTTON_STYLE, marginBottom: 12 },
-                  children: createComponent(Text, {
-                    style: BUTTON_TEXT_STYLE,
-                    get children() {
-                      return grouped()
-                        ? "Show individual operations"
-                        : "Group connected operations";
-                    },
-                  }),
                 }),
               ]
             : []),
@@ -865,9 +1083,51 @@ export function DevelopmentCausalPanel(
             style: SHELL_STYLE,
             contentContainerStyle: LIST_STYLE,
             get children() {
+              if (mode === "tree") {
+                if (
+                  selectedTreeEntry !== undefined &&
+                  treeIndex !== undefined
+                ) {
+                  return treeNodeDetailContent({
+                    index: treeIndex,
+                    entry: selectedTreeEntry,
+                    linkedOperations:
+                      treeCorrelation?.operationsByNodeHandle.get(
+                        selectedTreeEntry.node.handle,
+                      ) ?? [],
+                    onSelectNode: (handle) => setSelectedTreeNodeHandle(handle),
+                    onSelectOperation: inspectCausalOperation,
+                  });
+                }
+                return treeListContent({
+                  index: treeIndex,
+                  failure: currentTreeFailure,
+                  search: treeSearch(),
+                  maxVisibleNodes: maxVisibleTreeNodes,
+                  operationsByNodeHandle:
+                    treeCorrelation?.operationsByNodeHandle,
+                  onSelectNode: (handle) => setSelectedTreeNodeHandle(handle),
+                });
+              }
               if (explanation !== undefined) {
-                return explanationContent(explanation, (operation) =>
-                  setSelectedOperationId(operation.operationId),
+                const linkedHandles =
+                  treeCorrelation?.nodeHandlesByOperationId.get(
+                    explanation.target.operationId,
+                  ) ?? [];
+                const linkedTreeEntries =
+                  treeIndex === undefined
+                    ? []
+                    : linkedHandles
+                        .map((handle) => treeIndex.byHandle.get(handle))
+                        .filter(
+                          (entry): entry is TreeInspectorEntry =>
+                            entry !== undefined,
+                        );
+                return explanationContent(
+                  explanation,
+                  (operation) => setSelectedOperationId(operation.operationId),
+                  linkedTreeEntries,
+                  snapshotTree === undefined ? undefined : inspectTreeNode,
                 );
               }
               if (selectedGroup !== undefined) {
@@ -877,7 +1137,7 @@ export function DevelopmentCausalPanel(
                   (operation) => setSelectedOperationId(operation.operationId),
                 );
               }
-              if (grouped()) {
+              if (mode === "groups") {
                 if (visibleGroups.length === 0) {
                   return createComponent(Text, {
                     style: EMPTY_STYLE,
@@ -928,16 +1188,20 @@ export function DevelopmentCausalPanel(
               ];
             },
           }),
-          createComponent(Pressable, {
-            accessibilityRole: "button",
-            accessibilityLabel: "Clear causal trace",
-            onPress: clear,
-            style: BUTTON_STYLE,
-            children: createComponent(Text, {
-              style: BUTTON_TEXT_STYLE,
-              children: "Clear retained trace",
-            }),
-          }),
+          ...(mode === "tree"
+            ? []
+            : [
+                createComponent(Pressable, {
+                  accessibilityRole: "button",
+                  accessibilityLabel: "Clear causal trace",
+                  onPress: clear,
+                  style: BUTTON_STYLE,
+                  children: createComponent(Text, {
+                    style: BUTTON_TEXT_STYLE,
+                    children: "Clear retained trace",
+                  }),
+                }),
+              ]),
         ];
       },
     });

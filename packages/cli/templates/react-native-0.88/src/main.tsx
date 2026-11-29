@@ -35,15 +35,19 @@ const solidDiagnostics =
     : createDevelopmentSolidDiagnosticsController();
 let activeApplication:
   Awaited<ReturnType<typeof startNativeApplication>> | undefined;
+const snapshotTree =
+  causalTimeline === undefined
+    ? undefined
+    : () =>
+        activeApplication === undefined || activeApplication.root.disposed
+          ? undefined
+          : activeApplication.root.snapshotTree();
 if (causalTimeline !== undefined) {
   createReactNativeCausalDebugTransport(causalTimeline, {
     reportError: (error) =>
       console.error("Solid Native causal-debug transport failed.", error),
     solidDiagnostics,
-    snapshotTree: () =>
-      activeApplication === undefined || activeApplication.root.disposed
-        ? undefined
-        : activeApplication.root.snapshotTree(),
+    snapshotTree,
   });
 }
 
@@ -52,6 +56,7 @@ void startNativeApplication(
     <DevelopmentRoot
       causalTimeline={causalTimeline}
       networkInspector={network.inspector}
+      snapshotTree={snapshotTree}
       solidDiagnostics={solidDiagnostics}
     >
       <App network={network.service} />

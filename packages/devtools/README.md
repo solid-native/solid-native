@@ -59,7 +59,7 @@ surface cannot start. They also install the runtime's preceding fatal handler,
 so this package's deliberate forwarding hands fatal Hermes errors to the
 native shell; terminal Fabric commit failures enter the same boundary directly.
 The shell stops the live Fabric surface and shows generic Release UI instead of
-trying to recover a potentially corrupted tree. React Native 0.87's
+trying to recover a potentially corrupted tree. React Native 0.88's
 unhandled-rejection tracker has no reversible global registration surface, so
 promise paths still use an explicit handler. Source-map symbolication is also
 separate; the overlay deliberately shows only the bounded stack it receives.
@@ -197,6 +197,35 @@ same-window native-output → commit → mount → frame chains. This is a valid
 static-name/window correlation, not an exact per-rerun join. It renders neither
 reactive values nor diagnostic cause names, and an active panel-owned session
 is disposed automatically if the root unmounts.
+
+Pass `snapshotTree: () => root.snapshotTree()` to `DevelopmentCausalPanel` or
+`DevelopmentRoot` to add the on-device **Live UI Tree Inspector** inside the
+same **Trace** overlay (or use `DevelopmentTreePanel` standalone when no causal
+timeline is attached):
+
+```tsx
+<DevelopmentRoot
+  causalTimeline={causalTimeline}
+  solidDiagnostics={solidDiagnostics}
+  snapshotTree={() =>
+    application?.root.disposed ? undefined : application?.root.snapshotTree()
+  }
+>
+  <App />
+</DevelopmentRoot>
+```
+
+The UI tree inspector validates every snapshot through
+`@solid-native/observability`'s `parseTreeDebugSnapshot` and remains strictly
+value-free: it renders component names, node handles, closed-enum accessibility
+roles, prop/event key names, text character lengths (with content omitted), and
+static `CausalOwner`/`CausalComputation` annotations, while never reading or
+displaying rendered text, prop values, labels, or user input. Opening the
+panel captures the snapshot before the overlay mounts so DevTools nodes do not
+pollute the initial tree. From any selected UI node, developers can inspect
+parent/child nodes and jump straight to retained causal operations linked by
+`target.node`, `owner.name`, or `computation.name`—and jump back from a
+selected causal operation to its `Linked UI nodes`.
 
 Snapshots refresh only when the panel opens or the developer presses
 `Refresh`. This is a correctness boundary: rendering the inspector creates

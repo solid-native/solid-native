@@ -30,6 +30,14 @@ export {
   DevelopmentCausalPanel,
   type DevelopmentCausalPanelProps,
 } from "./causal-solid.js";
+export {
+  DEVELOPMENT_TREE_PANEL_DEFAULT_VISIBLE_NODES,
+  DEVELOPMENT_TREE_PANEL_MAX_SEARCH_LENGTH,
+  DEVELOPMENT_TREE_PANEL_MAX_VISIBLE_NODES,
+  DevelopmentTreePanel,
+  type DevelopmentTreePanelProps,
+  type DevelopmentTreeSnapshotProvider,
+} from "./tree-solid.js";
 
 export interface DevelopmentErrorOverlayProps {
   readonly controller: DevelopmentErrorController;

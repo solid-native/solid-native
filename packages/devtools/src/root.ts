@@ -1,5 +1,8 @@
 import type { Element as SolidElement } from "solid-js";
-import type { CausalTimeline } from "@solid-native/observability";
+import type {
+  CausalTimeline,
+  TreeDebugSnapshot,
+} from "@solid-native/observability";
 
 import type {
   DevelopmentErrorController,
@@ -17,6 +20,12 @@ export interface DevelopmentRootNetworkPanelOptions {
 export interface DevelopmentRootCausalPanelOptions {
   readonly initiallyOpen?: boolean;
   readonly maxVisibleOperations?: number;
+  readonly maxVisibleTreeNodes?: number;
+}
+
+export interface DevelopmentRootTreePanelOptions {
+  readonly initiallyOpen?: boolean;
+  readonly maxVisibleNodes?: number;
 }
 
 export interface DevelopmentRootProps {
@@ -31,7 +40,10 @@ export interface DevelopmentRootProps {
   readonly causalTimeline?: CausalTimeline | undefined;
   /** Enriches the causal panel with manual Solid attribution capture. */
   readonly solidDiagnostics?: DevelopmentSolidDiagnosticsController | undefined;
+  /** Adds a manually refreshed, value-free live UI tree inspector in development builds only. */
+  readonly snapshotTree?: (() => TreeDebugSnapshot | undefined) | undefined;
   readonly causalPanelOptions?: DevelopmentRootCausalPanelOptions;
+  readonly treePanelOptions?: DevelopmentRootTreePanelOptions;
   /** Stack text is visible by default and may contain application data. */
   readonly showStack?: boolean;
   readonly onDismiss?: (error: DevelopmentErrorSnapshot) => unknown;

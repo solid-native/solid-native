@@ -9,6 +9,7 @@ const REQUIRED_SOURCE_PATTERNS = Object.freeze([
   /\/packages\/devtools\/dist\/network\.js$/u,
   /\/packages\/devtools\/dist\/solid\.js$/u,
   /\/packages\/devtools\/dist\/causal-solid\.js$/u,
+  /\/packages\/devtools\/dist\/tree-solid\.js$/u,
   /\/packages\/devtools\/dist\/solid-diagnostics-development\.js$/u,
 ]);
 const SOLID_DEVELOPMENT_RUNTIME_PATTERN = /\/solid-js\/dist\/solid\.dev\.js$/u;

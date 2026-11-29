@@ -1890,7 +1890,7 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
   assert.match(main, /createDevelopmentSolidDiagnosticsController/u);
   assert.match(
     main,
-    /const solidDiagnostics =[\s\S]*createDevelopmentSolidDiagnosticsController\(\)[\s\S]*createReactNativeCausalDebugTransport\(causalTimeline,[\s\S]*solidDiagnostics,[\s\S]*snapshotTree:[\s\S]*snapshotTree\(\)[\s\S]*solidDiagnostics=\{solidDiagnostics\}/u,
+    /const solidDiagnostics =[\s\S]*createDevelopmentSolidDiagnosticsController\(\)[\s\S]*const snapshotTree =[\s\S]*snapshotTree\(\)[\s\S]*createReactNativeCausalDebugTransport\(causalTimeline,[\s\S]*solidDiagnostics,[\s\S]*snapshotTree,[\s\S]*snapshotTree=\{snapshotTree\}[\s\S]*solidDiagnostics=\{solidDiagnostics\}/u,
   );
   assert.match(main, /__DEV__/u);
   assert.match(

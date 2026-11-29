@@ -102,7 +102,12 @@ async function run(): Promise<void> {
   });
   telemetry.finishOperation(proofCommit);
   console.log("SOLID_NATIVE_DEVTOOLS_CAUSAL_SEEDED");
-  let application: Awaited<ReturnType<typeof startNativeApplication>>;
+  let application:
+    Awaited<ReturnType<typeof startNativeApplication>> | undefined;
+  const snapshotTree = () =>
+    application === undefined || application.root.disposed
+      ? undefined
+      : application.root.snapshotTree();
   try {
     application = await startNativeApplication(
       () => {
@@ -129,6 +134,7 @@ async function run(): Promise<void> {
           }
         };
         const disposeApplication = (): void => {
+          if (application === undefined) return;
           void application
             .dispose()
             .then(() => {
@@ -150,6 +156,7 @@ async function run(): Promise<void> {
               <DevelopmentCausalPanel
                 timeline={causalTimeline}
                 solidDiagnostics={solidDiagnostics}
+                snapshotTree={snapshotTree}
               >
                 <View
                   style={{

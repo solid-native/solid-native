@@ -4,6 +4,27 @@ Snapshot: 2026-11-29
 
 Recent milestones (2026-11-29):
 
+- Added an on-device **Live UI Tree Inspector** in `@solid-native/devtools`
+  (`tree-solid.ts`, `UI tree` mode inside `DevelopmentCausalPanel`, standalone
+  `DevelopmentTreePanel`, and `snapshotTree` forwarding in `DevelopmentRoot`
+  and the `0.88` starter template), validated through
+  `parseTreeDebugSnapshot` for strictly value-free structural inspection
+  (component names, handles, closed-enum roles, prop/event key names, text
+  character lengths, and static `CausalOwner`/`CausalComputation` tags),
+  pre-open snapshot capture to exclude overlay nodes, Fabric-safe filter
+  retention, and bidirectional causal ↔ UI tree cross-linking (`Selected UI
+node` ↔ `Linked causal operations` and `Selected operation` ↔ `Linked UI
+nodes`). Also fixed a Solid `2.0.4` retained-detached subtree bug in
+  `@solid-native/renderer` (`NativeRoot`) caught during physical render-error
+  recovery where text, prop, event, or child mutations on a subtree kept alive
+  behind an `<Errored>` or `<Loading>` fallback threw before rematerialization.
+  Physically verified end-to-end on **iPhone 17 Pro (iOS 27.2.1)** via
+  `ios-devtools-test.sh` (including value-free filtering, zero leaked text,
+  `Selected UI node` → `solid-native.computation` → `Linked UI nodes`
+  navigation, async/runtime/render recovery, non-terminating teardown, and
+  `verify-devtools-sourcemap.mjs` confirming `tree-solid.js`), with the
+  matching Android DevTools debug + instrumentation APKs compiled cleanly
+  (`504` Gradle tasks; physical Pixel 9a run pending USB attachment).
 - Promoted the workspace React Native backend from `0.87.0` (Hermes
   `250829098.0.16`, HBC 98) to stable **`react-native@0.88.1`** (Hermes
   `260318099.0.5`, **HBC 99**, `react@19.3.0`, `metro-transform-worker@0.87.3`)

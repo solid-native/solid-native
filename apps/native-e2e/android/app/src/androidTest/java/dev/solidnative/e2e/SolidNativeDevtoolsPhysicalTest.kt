@@ -74,6 +74,46 @@ class SolidNativeDevtoolsPhysicalTest {
         0,
         countNodes { it.text?.toString() == DIAGNOSTICS_COUNTER_NAME },
     )
+    tapControl(INSPECT_UI_TREE_LABEL)
+    waitForNode(PROOF_TIMEOUT_MS) {
+      it.text?.toString()?.contains(VALUE_FREE_SNAPSHOT_TEXT) == true
+    }
+    setControlText(TREE_FILTER_LABEL, DIAGNOSTICS_OUTPUT_NAME)
+    waitForNode(PROOF_TIMEOUT_MS) {
+      it.text?.toString()?.contains(MATCHING_UI_NODES_SUFFIX) == true
+    }
+    assertEquals(
+        0,
+        countNodes { it.text?.toString() == DIAGNOSTICS_UPDATED_TEXT },
+    )
+    assertEquals(
+        0,
+        countNodes { it.text?.toString() == READY_TEXT },
+    )
+    val treeTextNode = waitForNode(PROOF_TIMEOUT_MS) {
+      it.contentDescription?.toString()?.startsWith(INSPECT_UI_TEXT_ELEMENT_PREFIX) == true
+    }
+    assertTrue("The UI tree node row was not clickable.", treeTextNode.isClickable)
+    tapCenter(treeTextNode)
+    waitForText(SELECTED_UI_NODE_TEXT)
+    waitForText("Causal computation: $DIAGNOSTICS_OUTPUT_NAME")
+    waitForNode(PROOF_TIMEOUT_MS) {
+      val text = it.text?.toString() ?: ""
+      text.startsWith(LINKED_CAUSAL_OPERATIONS_PREFIX) &&
+          text != "$LINKED_CAUSAL_OPERATIONS_PREFIX(0)"
+    }
+    val linkedComputation = waitForNode(PROOF_TIMEOUT_MS) {
+      it.contentDescription
+          ?.toString()
+          ?.startsWith("$INSPECT_CAUSAL_PREFIX$SOLID_COMPUTATION_OPERATION_NAME (") == true
+    }
+    assertTrue("The linked causal operation row was not clickable.", linkedComputation.isClickable)
+    tapCenter(linkedComputation)
+    waitForText(SELECTED_OPERATION_TEXT)
+    waitForNode(PROOF_TIMEOUT_MS) {
+      val text = it.text?.toString() ?: ""
+      text.startsWith(LINKED_UI_NODES_PREFIX) && text != "$LINKED_UI_NODES_PREFIX(0)"
+    }
     tapControl(CLOSE_CAUSAL_LABEL)
     waitForText(DIAGNOSTICS_UPDATED_TEXT)
 
@@ -316,14 +356,23 @@ class SolidNativeDevtoolsPhysicalTest {
     private const val STOP_SOLID_CAPTURE_TEXT = "Stop Solid"
     private const val SOLID_CORRELATION_TITLE = "SOLID → NATIVE CORRELATION"
     private const val CAUSAL_FILTER_LABEL = "Filter causal operations"
+    private const val TREE_FILTER_LABEL = "Filter UI tree nodes"
     private const val GROUP_CAUSAL_LABEL = "Group causal operations"
+    private const val INSPECT_UI_TREE_LABEL = "Inspect UI tree"
     private const val CLOSE_CAUSAL_LABEL = "Close causal trace inspector"
     private const val BACK_TO_CAUSAL_GROUP_LABEL = "Back to causal trace group"
     private const val BACK_TO_CAUSAL_GROUPS_LABEL = "Back to causal trace groups"
     private const val CLEAR_CAUSAL_LABEL = "Clear causal trace"
     private const val INSPECT_CAUSAL_PREFIX = "Inspect causal operation "
     private const val INSPECT_CAUSAL_GROUP_PREFIX = "Inspect causal trace group "
+    private const val INSPECT_UI_TEXT_ELEMENT_PREFIX = "Inspect UI node Text (#"
     private const val CAUSAL_TITLE = "Causal trace"
+    private const val VALUE_FREE_SNAPSHOT_TEXT = "Value-free snapshot."
+    private const val MATCHING_UI_NODES_SUFFIX = "matching UI node"
+    private const val SELECTED_UI_NODE_TEXT = "SELECTED UI NODE"
+    private const val LINKED_CAUSAL_OPERATIONS_PREFIX = "LINKED CAUSAL OPERATIONS "
+    private const val LINKED_UI_NODES_PREFIX = "LINKED UI NODES "
+    private const val SOLID_COMPUTATION_OPERATION_NAME = "solid-native.computation"
     private const val CAUSAL_EVENT_NAME = "solid-native.event"
     private const val CAUSAL_EVENT_ID = "devtools-seed-event"
     private const val CAUSAL_GROUP_ID = CAUSAL_EVENT_ID

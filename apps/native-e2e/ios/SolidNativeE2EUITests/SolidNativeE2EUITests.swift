@@ -140,6 +140,86 @@ final class SolidNativeE2EUITests: XCTestCase {
     )
     guard tapDevelopmentControl(
       application,
+      label: "Inspect UI tree"
+    ) else { return }
+    let treeSummary = application.staticTexts.matching(
+      NSPredicate(format: "label CONTAINS %@", "Value-free snapshot.")
+    ).firstMatch
+    guard treeSummary.waitForExistence(timeout: 5) else {
+      XCTFail("The on-device value-free UI tree summary did not appear.")
+      return
+    }
+    let treeFilter = application.textFields["Filter UI tree nodes"].firstMatch
+    guard treeFilter.waitForExistence(timeout: 5), treeFilter.isHittable else {
+      XCTFail("The on-device UI tree filter input was not hittable.")
+      return
+    }
+    treeFilter.tap()
+    treeFilter.typeText("solid-native.devtools.diagnostics.output\n")
+    let matchingTreeCount = application.staticTexts.matching(
+      NSPredicate(format: "label CONTAINS %@", "matching UI node")
+    ).firstMatch
+    guard matchingTreeCount.waitForExistence(timeout: 5) else {
+      XCTFail("The filtered on-device UI tree did not report matching nodes.")
+      return
+    }
+    XCTAssertFalse(
+      application.staticTexts["Solid diagnostics updates: 1"].exists,
+      "The value-free UI tree exposed rendered application text."
+    )
+    XCTAssertFalse(
+      application.staticTexts["Solid Native development overlay ready"].exists,
+      "The value-free UI tree exposed application header text."
+    )
+    let treeNodeButton = application.buttons.matching(
+      NSPredicate(format: "label BEGINSWITH %@", "Inspect UI node Text (#")
+    ).firstMatch
+    guard treeNodeButton.waitForExistence(timeout: 5), treeNodeButton.isHittable else {
+      XCTFail("The filtered UI tree Text node button was not hittable.")
+      return
+    }
+    treeNodeButton.tap()
+    let selectedNodeTitle = application.staticTexts.matching(
+      NSPredicate(format: "label ==[c] %@", "Selected UI node")
+    ).firstMatch
+    guard selectedNodeTitle.waitForExistence(timeout: 5) else {
+      XCTFail("The selected UI node detail view did not open.")
+      return
+    }
+    let computationDetail = application.staticTexts[
+      "Causal computation: solid-native.devtools.diagnostics.output"
+    ].firstMatch
+    guard computationDetail.waitForExistence(timeout: 5) else {
+      XCTFail("The selected UI node did not display its CausalComputation annotation.")
+      return
+    }
+    let linkedOperationButton = application.buttons.matching(
+      NSPredicate(
+        format: "label BEGINSWITH %@",
+        "Inspect causal operation solid-native.computation ("
+      )
+    ).firstMatch
+    guard linkedOperationButton.waitForExistence(timeout: 5), linkedOperationButton.isHittable else {
+      XCTFail("The linked causal operation button was not hittable from the UI node detail view.")
+      return
+    }
+    linkedOperationButton.tap()
+    let selectedOperationTitle = application.staticTexts.matching(
+      NSPredicate(format: "label ==[c] %@", "Selected operation")
+    ).firstMatch
+    guard selectedOperationTitle.waitForExistence(timeout: 5) else {
+      XCTFail("Jumping from a UI node to its linked causal operation did not open Selected operation.")
+      return
+    }
+    let linkedNodesTitle = application.staticTexts.matching(
+      NSPredicate(format: "label BEGINSWITH[c] %@", "Linked UI nodes (")
+    ).firstMatch
+    guard linkedNodesTitle.waitForExistence(timeout: 5) else {
+      XCTFail("The selected causal operation did not show its Linked UI nodes section.")
+      return
+    }
+    guard tapDevelopmentControl(
+      application,
       label: "Close causal trace inspector"
     ) else { return }
 
