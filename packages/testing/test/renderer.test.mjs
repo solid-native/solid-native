@@ -11536,6 +11536,174 @@ test("interrupts an authenticated async route without committing stale native hi
   routerHistory.destroy();
 });
 
+test("TanStackNativeStack preserves navigation task causality across settled router.batch publication", async () => {
+  globalThis.window ??= globalThis;
+  globalThis.self ??= globalThis;
+
+  const host = createRendererHost("ios");
+  const records = [];
+  let operationSequence = 0;
+  const telemetry = createCausalTelemetry({
+    sink: (record) => records.push(record),
+    createOperationId: () => `native-stack-batch-${++operationSequence}`,
+  });
+  const nativeHistory = new NativeHistory({ initialHref: "/detail" });
+  const routerHistory = createTanStackNativeHistory(nativeHistory);
+  const ready = deferred();
+  const slowLoader = deferred();
+  const sheetLoader = deferred();
+
+  const rootRoute = new TanStackRootRoute({
+    component: TanStackNativeOutlet,
+  });
+  const detailRoute = new TanStackRoute({
+    getParentRoute: () => rootRoute,
+    path: "/detail",
+    component: () => {
+      const startSlow = useTanStackNativeNavigate({ from: "/detail" });
+      return createComponent(Pressable, {
+        accessibilityLabel: "Open slow sheet",
+        onPress: () => {
+          const navigation = startSlow({ to: "../slow-sheet" });
+          void Promise.resolve().then(() => app.root.flush());
+          void navigation.catch(() => undefined);
+        },
+        children: createComponent(Text, { children: "Open slow sheet" }),
+      });
+    },
+  });
+  const slowRoute = new TanStackRoute({
+    getParentRoute: () => rootRoute,
+    path: "/slow-sheet",
+    loader: () => slowLoader.promise,
+    component: () => createComponent(Text, { children: "Slow sheet" }),
+  });
+  const sheetRoute = new TanStackRoute({
+    getParentRoute: () => rootRoute,
+    path: "/sheet",
+    loader: () => sheetLoader.promise,
+    component: () => createComponent(Text, { children: "Settled sheet" }),
+  });
+  const router = createTanStackNativeRouter({
+    routeTree: rootRoute.addChildren([detailRoute, slowRoute, sheetRoute]),
+    history: routerHistory,
+    isServer: false,
+    defaultPendingMs: 0,
+    defaultPendingMinMs: 0,
+  });
+  const PendingSlowSheet = () => {
+    const interrupt = useTanStackNativeNavigate();
+    return createComponent(Pressable, {
+      accessibilityLabel: "Interrupt slow sheet",
+      onPress: () => {
+        const navigation = interrupt({ to: "/sheet", replace: true });
+        void Promise.resolve()
+          .then(() => app.root.flush())
+          .then(() => navigation)
+          .then(() => app.root.flush());
+      },
+      children: createComponent(Text, { children: "Interrupt slow sheet" }),
+    });
+  };
+  const app = mount(
+    () =>
+      createComponent(TanStackNativeRouterProvider, {
+        router,
+        onReady: () => ready.resolve(),
+        onError: (error) => ready.reject(error),
+        get children() {
+          return createComponent(TanStackNativeStack, {
+            router,
+            history: nativeHistory,
+            renderUnresolved: (entry) =>
+              entry().href === "/slow-sheet"
+                ? PendingSlowSheet()
+                : createComponent(Text, {
+                    children: () => `Loading ${entry().href}`,
+                  }),
+          });
+        },
+      }),
+    host,
+    {
+      surface: { name: "tanstack-native-stack-batch-causality" },
+      autoCommit: false,
+      telemetry,
+    },
+  );
+
+  const findByLabel = (label) =>
+    host
+      .getSurfaceSnapshot(app.root.surfaceId)
+      .nodes.find((node) => node.props?.accessibilityLabel === label);
+
+  await app.root.flush();
+  await ready.promise;
+  await app.root.flush();
+
+  const recordStart = records.length;
+  host.injectEvent({
+    surface: app.root.surfaceId,
+    target: findByLabel("Open slow sheet").node,
+    name: "press",
+    priority: "user-blocking",
+    payload: {},
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  await app.root.flush();
+
+  host.injectEvent({
+    surface: app.root.surfaceId,
+    target: findByLabel("Interrupt slow sheet").node,
+    name: "press",
+    priority: "user-blocking",
+    payload: {},
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  await app.root.flush();
+  sheetLoader.resolve({ proof: "sheet" });
+  await new Promise((resolve) => setImmediate(resolve));
+  await new Promise((resolve) => setImmediate(resolve));
+  slowLoader.resolve({ proof: "slow" });
+  await new Promise((resolve) => setImmediate(resolve));
+  await app.root.flushMounted();
+
+  assert.equal(
+    host
+      .getSurfaceSnapshot(app.root.surfaceId)
+      .nodes.some(
+        (node) => node.kind === "text" && node.text === "Settled sheet",
+      ),
+    true,
+  );
+  const taskStarts = records
+    .slice(recordStart)
+    .filter(
+      (record) =>
+        record.type === "operation-started" &&
+        record.name === "solid-native.task" &&
+        record.attributes["task.name"] === "navigation.programmatic",
+    );
+  assert.equal(taskStarts.length, 2);
+  const winningTask = taskStarts[1];
+  const winningCommits = records
+    .slice(recordStart)
+    .filter(
+      (record) =>
+        record.type === "operation-started" &&
+        record.name === "solid-native.commit" &&
+        record.causes.includes(winningTask.operationId),
+    );
+  assert.equal(winningCommits.length, 2);
+  const finalWinningSequence =
+    winningCommits.at(-1)?.attributes["commit.sequence"];
+  assert.equal(winningCommits.at(-1)?.attributes["commit.priority"], "normal");
+  assert.equal(finalWinningSequence, app.root.lastCommittedSequence);
+
+  await app.dispose();
+  routerHistory.destroy();
+});
+
 test("renders nested TanStack route components and typed match selectors", async () => {
   globalThis.window ??= globalThis;
   globalThis.self ??= globalThis;
@@ -18410,4 +18578,115 @@ test("captures a bounded, privacy-safe UI tree snapshot from NativeRoot", async 
 
   await app.dispose();
   assert.throws(() => app.root.snapshotTree(), /disposed/u);
+});
+
+test("NativeRoot.measureNodeByHandle measures mounted elements without causal telemetry self-observation", async () => {
+  const host = createRendererHost("ios");
+  const records = [];
+  const telemetry = createCausalTelemetry({
+    sink: (record) => records.push(record),
+  });
+  const [visible, setVisible] = createSignal(true);
+  let buttonNode;
+
+  const app = mount(
+    () =>
+      createComponent(View, {
+        get children() {
+          return createComponent(Show, {
+            get when() {
+              return visible();
+            },
+            children: () =>
+              createComponent(Pressable, {
+                ref(node) {
+                  buttonNode = node;
+                },
+                children: createComponent(Text, { children: "Target" }),
+              }),
+          });
+        },
+      }),
+    host,
+    {
+      surface: { name: "measure-by-handle" },
+      autoCommit: false,
+      telemetry,
+    },
+  );
+
+  await app.root.flush();
+  const snapshot = app.root.snapshotTree();
+  const pressableEntry = snapshot.root.children[0].children[0];
+  const textElementEntry = pressableEntry.children[0];
+  const textLeafEntry = textElementEntry.children[0];
+  assert.equal(pressableEntry.component, "Pressable");
+  assert.equal(textLeafEntry.kind, "text");
+  assert.ok(buttonNode !== undefined);
+
+  host.setMeasurement(app.root.surfaceId, pressableEntry.handle, {
+    x: 16,
+    y: 48,
+    width: 240,
+    height: 44,
+    pageX: 24,
+    pageY: 180,
+  });
+
+  const beforeMeasureRecords = records.length;
+  const measured = await app.root.measureNodeByHandle(pressableEntry.handle);
+  assert.deepEqual(measured, {
+    x: 16,
+    y: 48,
+    width: 240,
+    height: 44,
+    pageX: 24,
+    pageY: 180,
+    observedSequence: 1,
+  });
+  assert.equal(
+    records
+      .slice(beforeMeasureRecords)
+      .some(
+        (record) =>
+          record.type === "operation-started" &&
+          record.name === "solid-native.measure",
+      ),
+    false,
+  );
+
+  // Text leaves and unknown handles safely resolve to undefined.
+  assert.equal(
+    await app.root.measureNodeByHandle(textLeafEntry.handle),
+    undefined,
+  );
+  assert.equal(await app.root.measureNodeByHandle(999_999), undefined);
+
+  // Invalid handles fail validation synchronously.
+  assert.throws(
+    () => app.root.measureNodeByHandle(0),
+    /positive safe integer/u,
+  );
+  assert.throws(
+    () => app.root.measureNodeByHandle(-5),
+    /positive safe integer/u,
+  );
+  assert.throws(
+    () => app.root.measureNodeByHandle(1.5),
+    /positive safe integer/u,
+  );
+
+  // Unmounted elements resolve to undefined safely.
+  setVisible(false);
+  await app.root.flush();
+  assert.equal(
+    await app.root.measureNodeByHandle(pressableEntry.handle),
+    undefined,
+  );
+
+  await app.dispose();
+  assert.equal(
+    await app.root.measureNodeByHandle(snapshot.root.handle),
+    undefined,
+  );
 });

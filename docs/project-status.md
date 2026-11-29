@@ -4,6 +4,55 @@ Snapshot: 2026-11-29
 
 Recent milestones (2026-11-29):
 
+- Requalified the **`react-native@0.88.1` + `solid-js@2.0.4` + iOS 27.2.1**
+  stack across the packed external starter and flagship physical suites on
+  **iPhone 17 Pro**, added **on-screen visual node highlighting** to the Live
+  UI Tree Inspector, and added a zero-dependency **Cloudflare Pages docs site
+  builder** for `https://solidnative.dev`:
+  - **Packed external starter (`0.88.1` + `solid-native add navigation`)**:
+    verified packing all 27 workspace packages, generating a standalone starter
+    outside the monorepo, Android + iOS `doctor` & Hermes HBC 99 bundles,
+    Android Release AAB assembly, signed iOS Release `xcodebuild`, and physical
+    launch + verified teardown on **iPhone 17 Pro** (`PACKED_STARTER_IOS_VERIFIED`),
+    and added a Homebrew `pod install` fallback in
+    `scripts/verify-external-starter.mjs` when host Bundler gem builds fail.
+  - **Flagship iOS physical suites on `0.88.1` + iOS 27.2.1**:
+    - `ios-tabs-product-test.sh` caught a real causal-ownership regression where
+      `@tanstack/router-core@1.171.26` publishes settled `resolvedLocation` and
+      `status: "idle"` via `router.batch(...)` after `startTransition` outside
+      `activeRouterCausalScopes`. Fixed in
+      `packages/navigation/src/tanstack-router.ts` with a deterministic
+      `TanStackNativeStack` regression test in `renderer.test.mjs`, after which
+      `ios-tabs-product-test.sh` passed in `58.7s` (0 failures).
+    - `ios-worklet-test.sh` passed all product animation, cancellation,
+      keyframe, spring, decay, and reversible pan proofs with **600/600 locked
+      120 Hz CADisplayLink intervals** (`0` dropped, `p50`/`p95`/`p99` =
+      `8.335 ms`, max `8.367 ms`).
+    - `ios-list-test.sh` passed bounded virtualization, keyed prepend anchor,
+      imperative scroll barrier, and teardown with **0 system/application
+      hitches** and `98.61 fps` during physical scroll.
+  - **On-device UI Tree visual node highlight overlay**: added
+    `NativeRoot.measureNodeByHandle(handle)` (measuring mounted elements
+    without recording `solid-native.measure` causal self-observation) and
+    `measureTreeNode` + `TreeHighlightOverlay` in `@solid-native/devtools`, the
+    `0.88` CLI starter template, and `apps/native-e2e/devtools.tsx`, with unit
+    tests (`38/38` devtools tests, `286/286` native-e2e tests, `229/229` CLI
+    tests) and compiled Android instrumentation APK
+    (`:app:assembleSolidDevtoolsReleaseAndroidTest`). Physically verified
+    end-to-end on **iPhone 17 Pro (iOS 27.2.1)** via `ios-devtools-test.sh`
+    (`69.3s`, `0` failures — live Fabric bounds `x=24, y=319.7 · 354×15`,
+    `Highlight UI node on screen` → live overlay above the running app →
+    `Return to UI tree inspector` → bidirectional `solid-native.computation`
+    cross-links, all error recoveries, non-terminating teardown, and
+    `verify-devtools-sourcemap.mjs`, after fixing an iOS Fabric view-flattening
+    stacking bug with `collapsable: false` on the highlight containers).
+  - **Static docs site (`pnpm run docs:build`)**: added
+    `scripts/build-docs-site.mjs` + `scripts/build-docs-site.test.mjs` building
+    all `29` repository Markdown docs and ADRs into `build/docs-site` with
+    zero added npm dependencies, fail-closed internal link verification,
+    client-side search (`search-index.json`), canonical `https://solidnative.dev`
+    URLs, `sitemap.xml`, `robots.txt`, `404.html`, and Cloudflare Pages
+    `_headers`.
 - Added an on-device **Live UI Tree Inspector** in `@solid-native/devtools`
   (`tree-solid.ts`, `UI tree` mode inside `DevelopmentCausalPanel`, standalone
   `DevelopmentTreePanel`, and `snapshotTree` forwarding in `DevelopmentRoot`

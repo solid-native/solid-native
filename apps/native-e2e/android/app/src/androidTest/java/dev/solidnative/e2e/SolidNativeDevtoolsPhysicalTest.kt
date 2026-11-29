@@ -97,6 +97,17 @@ class SolidNativeDevtoolsPhysicalTest {
     tapCenter(treeTextNode)
     waitForText(SELECTED_UI_NODE_TEXT)
     waitForText("Causal computation: $DIAGNOSTICS_OUTPUT_NAME")
+    tapControl(HIGHLIGHT_UI_NODE_LABEL)
+    waitForNode(PROOF_TIMEOUT_MS) {
+      it.text?.toString()?.startsWith(HIGHLIGHT_TEXT_NODE_PREFIX) == true
+    }
+    waitForNode(PROOF_TIMEOUT_MS) {
+      val text = it.text?.toString() ?: ""
+      text.contains("x=") && text.contains("×")
+    }
+    waitForText(DIAGNOSTICS_UPDATED_TEXT)
+    tapControl(RETURN_TO_TREE_INSPECTOR_LABEL)
+    waitForText(SELECTED_UI_NODE_TEXT)
     waitForNode(PROOF_TIMEOUT_MS) {
       val text = it.text?.toString() ?: ""
       text.startsWith(LINKED_CAUSAL_OPERATIONS_PREFIX) &&
@@ -359,6 +370,8 @@ class SolidNativeDevtoolsPhysicalTest {
     private const val TREE_FILTER_LABEL = "Filter UI tree nodes"
     private const val GROUP_CAUSAL_LABEL = "Group causal operations"
     private const val INSPECT_UI_TREE_LABEL = "Inspect UI tree"
+    private const val HIGHLIGHT_UI_NODE_LABEL = "Highlight UI node on screen"
+    private const val RETURN_TO_TREE_INSPECTOR_LABEL = "Return to UI tree inspector"
     private const val CLOSE_CAUSAL_LABEL = "Close causal trace inspector"
     private const val BACK_TO_CAUSAL_GROUP_LABEL = "Back to causal trace group"
     private const val BACK_TO_CAUSAL_GROUPS_LABEL = "Back to causal trace groups"
@@ -366,6 +379,7 @@ class SolidNativeDevtoolsPhysicalTest {
     private const val INSPECT_CAUSAL_PREFIX = "Inspect causal operation "
     private const val INSPECT_CAUSAL_GROUP_PREFIX = "Inspect causal trace group "
     private const val INSPECT_UI_TEXT_ELEMENT_PREFIX = "Inspect UI node Text (#"
+    private const val HIGHLIGHT_TEXT_NODE_PREFIX = "Highlight · <Text> #"
     private const val CAUSAL_TITLE = "Causal trace"
     private const val VALUE_FREE_SNAPSHOT_TEXT = "Value-free snapshot."
     private const val MATCHING_UI_NODES_SUFFIX = "matching UI node"

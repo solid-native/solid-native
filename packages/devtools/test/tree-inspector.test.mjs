@@ -454,4 +454,244 @@ test("validates tree inspector props on DevelopmentTreePanel and DevelopmentCaus
       }),
     /maxVisibleTreeNodes/u,
   );
+  assert.throws(
+    () =>
+      DevelopmentTreePanel({
+        snapshotTree: () => undefined,
+        measureTreeNode: "not-a-function",
+        children: undefined,
+      }),
+    /measureTreeNode must be a function/u,
+  );
+  assert.throws(
+    () =>
+      DevelopmentCausalPanel({
+        timeline: createCausalTimeline(),
+        measureTreeNode: 42,
+        children: undefined,
+      }),
+    /measureTreeNode must be a function/u,
+  );
+});
+
+test("visually highlights a selected UI tree node on screen without self-observation and supports parent highlight, return, dismiss, and stale-node recovery", async () => {
+  const timeline = createCausalTimeline({ capacity: 100 });
+  const telemetry = createCausalTelemetry({ sink: timeline.sink });
+  let activeRoot;
+  const rendered = await renderNative(
+    () =>
+      createComponent(DevelopmentCausalPanel, {
+        timeline,
+        snapshotTree: () =>
+          activeRoot === undefined || activeRoot.disposed
+            ? undefined
+            : activeRoot.snapshotTree(),
+        measureTreeNode: (handle) =>
+          activeRoot === undefined || activeRoot.disposed
+            ? undefined
+            : activeRoot.measureNodeByHandle(handle),
+        children: createComponent(View, {
+          children: createComponent(Pressable, {
+            accessibilityLabel: "Primary counter action",
+            accessibilityRole: "button",
+            onPress: () => undefined,
+            children: createComponent(Text, { children: "Live counter CTA" }),
+          }),
+        }),
+      }),
+    { telemetry },
+  );
+  activeRoot = rendered.application.root;
+
+  const buttonNode = rendered.getByRole("button", {
+    name: "Primary counter action",
+  });
+  const textElementNode = rendered.getByText("Live counter CTA");
+  const surfaceNodes = rendered.host.getSurfaceSnapshot(
+    rendered.application.root.surfaceId,
+  ).nodes;
+  const textLeafNode = surfaceNodes.find(
+    (candidate) =>
+      candidate.kind === "text" && candidate.text === "Live counter CTA",
+  );
+  assert.ok(textLeafNode !== undefined);
+  await rendered.press(
+    rendered.getByRole("button", { name: "Open causal trace inspector" }),
+  );
+  await rendered.press(
+    rendered.getByRole("button", { name: "Inspect UI tree" }),
+  );
+  await rendered.press(
+    rendered.getByRole("button", {
+      name: `Inspect UI node Pressable (#${String(buttonNode.node)})`,
+    }),
+  );
+
+  // Set measurement at the current host sequence right before highlighting.
+  rendered.host.setMeasurement(
+    rendered.application.root.surfaceId,
+    buttonNode.node,
+    {
+      x: 16,
+      y: 40,
+      width: 280,
+      height: 48,
+      pageX: 24,
+      pageY: 220,
+    },
+  );
+  const operationsBeforeHighlight = timeline.snapshot().operations.length;
+  await rendered.press(
+    rendered.getByRole("button", { name: "Highlight UI node on screen" }),
+  );
+  await new Promise((resolve) => setImmediate(resolve));
+  await rendered.flush();
+
+  // Panel closes, live app is visible, and highlight overlay draws measured bounds.
+  assert.equal(rendered.queryByText("Causal trace"), undefined);
+  assert.equal(
+    rendered.getByRole("button", { name: "Primary counter action" }).node,
+    buttonNode.node,
+  );
+  const highlightBox = rendered.getByTestId(
+    "solid-native-development-tree-highlight-box",
+  );
+  assert.equal(highlightBox.props.style.left, 24);
+  assert.equal(highlightBox.props.style.top, 220);
+  assert.equal(highlightBox.props.style.width, 280);
+  assert.equal(highlightBox.props.style.height, 48);
+  assert.equal(highlightBox.props.pointerEvents, "none");
+  assert.ok(
+    rendered.getByText(
+      `Highlight · <Pressable> #${String(buttonNode.node)} [button]`,
+    ),
+  );
+  assert.ok(rendered.getByText("x=24, y=220 · 280×48"));
+  // Highlighting did not emit a solid-native.measure causal operation.
+  assert.equal(
+    timeline
+      .snapshot()
+      .operations.slice(operationsBeforeHighlight)
+      .some((operation) => operation.name === "solid-native.measure"),
+    false,
+  );
+
+  // Return directly to the selected node inside the inspector.
+  await rendered.press(
+    rendered.getByRole("button", { name: "Return to UI tree inspector" }),
+  );
+  assert.equal(
+    rendered.queryByTestId("solid-native-development-tree-highlight-box"),
+    undefined,
+  );
+  assert.ok(rendered.getByText("Selected UI node"));
+
+  // Navigate to the text child and highlight its parent element on screen.
+  await rendered.press(
+    rendered.getByRole("button", {
+      name: `Inspect UI node Text (#${String(textElementNode.node)})`,
+    }),
+  );
+  await rendered.press(
+    rendered.getByRole("button", {
+      name: `Inspect UI text node (#${String(textLeafNode.node)})`,
+    }),
+  );
+  assert.ok(rendered.getByText("Highlight parent on screen"));
+  rendered.host.setMeasurement(
+    rendered.application.root.surfaceId,
+    textElementNode.node,
+    {
+      x: 8,
+      y: 10,
+      width: 160,
+      height: 24,
+      pageX: 32,
+      pageY: 230,
+    },
+  );
+  await rendered.press(
+    rendered.getByRole("button", { name: "Highlight UI node on screen" }),
+  );
+  await new Promise((resolve) => setImmediate(resolve));
+  await rendered.flush();
+  const parentBox = rendered.getByTestId(
+    "solid-native-development-tree-highlight-box",
+  );
+  assert.equal(parentBox.props.style.left, 32);
+  assert.equal(parentBox.props.style.top, 230);
+  assert.ok(
+    rendered.getByText(
+      `Highlight · #text #${String(textLeafNode.node)} (16 chars) (via <Text> #${String(textElementNode.node)})`,
+    ),
+  );
+
+  // Dismissing clears the highlight overlay cleanly.
+  await rendered.press(
+    rendered.getByRole("button", { name: "Dismiss UI node highlight" }),
+  );
+  assert.equal(
+    rendered.queryByTestId("solid-native-development-tree-highlight-overlay"),
+    undefined,
+  );
+  assert.ok(
+    rendered.getByRole("button", { name: "Open causal trace inspector" }),
+  );
+
+  await rendered.cleanup();
+});
+
+test("keeps the UI tree inspector open with an inline notice when a node is unmounted or unmeasurable", async () => {
+  let mode = "missing";
+  const rendered = await renderNative(() =>
+    createComponent(DevelopmentTreePanel, {
+      snapshotTree: sampleTreeSnapshot,
+      measureTreeNode: async () => {
+        if (mode === "throw") throw new Error("Sensitive measurement failure");
+        if (mode === "nan") {
+          return {
+            x: 0,
+            y: 0,
+            width: Number.NaN,
+            height: 10,
+            pageX: 0,
+            pageY: 0,
+          };
+        }
+        return undefined;
+      },
+      children: createComponent(Text, { children: "Tree host app" }),
+    }),
+  );
+
+  await rendered.press(
+    rendered.getByRole("button", { name: "Open UI tree inspector" }),
+  );
+  await rendered.press(
+    rendered.getByRole("button", { name: "Inspect UI node Pressable (#3)" }),
+  );
+
+  for (const nextMode of ["missing", "throw", "nan"]) {
+    mode = nextMode;
+    await rendered.press(
+      rendered.getByRole("button", { name: "Highlight UI node on screen" }),
+    );
+    await new Promise((resolve) => setImmediate(resolve));
+    await rendered.flush();
+    assert.ok(
+      rendered.getByText(
+        "Node #3 is no longer mounted or measurable. Refresh the UI tree.",
+      ),
+    );
+    assert.equal(
+      rendered.queryByTestId("solid-native-development-tree-highlight-overlay"),
+      undefined,
+    );
+    assert.equal(
+      rendered.queryByText(/Sensitive measurement failure/u),
+      undefined,
+    );
+  }
+
+  await rendered.cleanup();
 });

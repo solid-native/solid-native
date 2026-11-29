@@ -531,7 +531,9 @@ export class NativeRoot {
   readonly #mountOperations = new Map<string, CausalOperation>();
   readonly #mountedLifecycleKeys = new Set<string>();
   readonly #mountWaiters = new Map<string, MountWaiter[]>();
-  readonly #pendingMeasurements = new Set<Promise<NativeMeasurement>>();
+  readonly #pendingMeasurements = new Set<
+    Promise<NativeMeasurement | undefined>
+  >();
   #unsubscribe: () => void = () => {};
   #unsubscribeLifecycle: () => void = () => {};
   #supportsMountLifecycle = false;
@@ -1637,6 +1639,65 @@ export class NativeRoot {
       void pending.then(release, release);
       return pending;
     });
+  }
+
+  /**
+   * Measures a mounted element node by handle for development UI-tree
+   * inspection without recording a causal measure operation. Returns
+   * `undefined` when the root is inactive or when the handle is unknown,
+   * non-element, unmounted, or unmeasurable.
+   */
+  measureNodeByHandle(
+    handle: NodeHandle,
+  ): Promise<NativeMeasurement | undefined> {
+    if (!Number.isSafeInteger(handle) || handle <= 0) {
+      throw new TypeError(
+        "Native node handle must be a positive safe integer.",
+      );
+    }
+    const pending = this.#measureNodeByHandle(handle);
+    this.#pendingMeasurements.add(pending);
+    const release = (): void => {
+      this.#pendingMeasurements.delete(pending);
+    };
+    void pending.then(release, release);
+    return pending;
+  }
+
+  async #measureNodeByHandle(
+    handle: NodeHandle,
+  ): Promise<NativeMeasurement | undefined> {
+    if (this.#disposed || this.#commitError !== undefined) return undefined;
+    const isMountedElement = (candidate: NativeNode | undefined): boolean => {
+      if (candidate === undefined || !this.#nodes.has(candidate)) return false;
+      const candidateState = stateOf(candidate);
+      if (candidateState.kind !== "element") return false;
+      let cursor: NativeNode | undefined = candidate;
+      while (cursor !== undefined) {
+        if (cursor === this.container) return true;
+        cursor = stateOf(cursor).parent;
+      }
+      return false;
+    };
+    const node = this.#nodesByHandle.get(handle);
+    if (!isMountedElement(node)) return undefined;
+    try {
+      await this.flush();
+      if (this.#disposed || this.#commitError !== undefined) return undefined;
+      if (this.#nodesByHandle.get(handle) !== node || !isMountedElement(node)) {
+        return undefined;
+      }
+      const afterSequence = this.#lastCommittedSequence;
+      const measurement = await this.host.measure(
+        this.surfaceId,
+        handle,
+        afterSequence,
+      );
+      if (this.#disposed || this.#commitError !== undefined) return undefined;
+      return measurement;
+    } catch {
+      return undefined;
+    }
   }
 
   async #measure(

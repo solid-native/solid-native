@@ -11,6 +11,7 @@ import type {
 import type { ReactNativeDevelopmentErrorBridgeOptions } from "./react-native.js";
 import type { DevelopmentNetworkInspector } from "./network.js";
 import type { DevelopmentSolidDiagnosticsController } from "./solid-diagnostics.js";
+import type { DevelopmentTreeMeasureProvider } from "./tree-solid.js";
 
 export interface DevelopmentRootNetworkPanelOptions {
   readonly initiallyOpen?: boolean;
@@ -42,6 +43,8 @@ export interface DevelopmentRootProps {
   readonly solidDiagnostics?: DevelopmentSolidDiagnosticsController | undefined;
   /** Adds a manually refreshed, value-free live UI tree inspector in development builds only. */
   readonly snapshotTree?: (() => TreeDebugSnapshot | undefined) | undefined;
+  /** Measures a mounted element node by handle to visually highlight its screen bounds in development builds only. */
+  readonly measureTreeNode?: DevelopmentTreeMeasureProvider | undefined;
   readonly causalPanelOptions?: DevelopmentRootCausalPanelOptions;
   readonly treePanelOptions?: DevelopmentRootTreePanelOptions;
   /** Stack text is visible by default and may contain application data. */

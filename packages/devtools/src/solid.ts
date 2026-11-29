@@ -35,8 +35,11 @@ export {
   DEVELOPMENT_TREE_PANEL_MAX_SEARCH_LENGTH,
   DEVELOPMENT_TREE_PANEL_MAX_VISIBLE_NODES,
   DevelopmentTreePanel,
+  type DevelopmentTreeMeasureProvider,
+  type DevelopmentTreeNodeBounds,
   type DevelopmentTreePanelProps,
   type DevelopmentTreeSnapshotProvider,
+  type HighlightedTreeNodeState,
 } from "./tree-solid.js";
 
 export interface DevelopmentErrorOverlayProps {

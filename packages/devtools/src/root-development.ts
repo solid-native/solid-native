@@ -36,6 +36,9 @@ export function DevelopmentRoot(props: DevelopmentRootProps): SolidElement {
               ...(props.snapshotTree === undefined
                 ? {}
                 : { snapshotTree: props.snapshotTree }),
+              ...(props.measureTreeNode === undefined
+                ? {}
+                : { measureTreeNode: props.measureTreeNode }),
               get children() {
                 return props.children;
               },
@@ -60,6 +63,9 @@ export function DevelopmentRoot(props: DevelopmentRootProps): SolidElement {
           : props.snapshotTree !== undefined
             ? createComponent(DevelopmentTreePanel, {
                 snapshotTree: props.snapshotTree,
+                ...(props.measureTreeNode === undefined
+                  ? {}
+                  : { measureTreeNode: props.measureTreeNode }),
                 get children() {
                   return props.children;
                 },

@@ -42,6 +42,13 @@ const snapshotTree =
         activeApplication === undefined || activeApplication.root.disposed
           ? undefined
           : activeApplication.root.snapshotTree();
+const measureTreeNode =
+  causalTimeline === undefined
+    ? undefined
+    : (handle: number) =>
+        activeApplication === undefined || activeApplication.root.disposed
+          ? undefined
+          : activeApplication.root.measureNodeByHandle(handle);
 if (causalTimeline !== undefined) {
   createReactNativeCausalDebugTransport(causalTimeline, {
     reportError: (error) =>
@@ -55,6 +62,7 @@ void startNativeApplication(
   () => (
     <DevelopmentRoot
       causalTimeline={causalTimeline}
+      measureTreeNode={measureTreeNode}
       networkInspector={network.inspector}
       snapshotTree={snapshotTree}
       solidDiagnostics={solidDiagnostics}

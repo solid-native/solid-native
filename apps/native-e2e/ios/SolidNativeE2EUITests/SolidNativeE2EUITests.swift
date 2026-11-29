@@ -193,6 +193,36 @@ final class SolidNativeE2EUITests: XCTestCase {
       XCTFail("The selected UI node did not display its CausalComputation annotation.")
       return
     }
+    guard tapDevelopmentControl(
+      application,
+      label: "Highlight UI node on screen"
+    ) else { return }
+    let highlightBannerTitle = application.staticTexts.matching(
+      NSPredicate(format: "label BEGINSWITH %@", "Highlight · <Text> #")
+    ).firstMatch
+    guard highlightBannerTitle.waitForExistence(timeout: 5) else {
+      XCTFail("The on-screen UI node highlight banner did not appear.")
+      return
+    }
+    let highlightBoundsText = application.staticTexts.matching(
+      NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "x=", "×")
+    ).firstMatch
+    guard highlightBoundsText.waitForExistence(timeout: 5) else {
+      XCTFail("The on-screen UI node highlight banner did not display live Fabric bounds.")
+      return
+    }
+    guard diagnosticsUpdated.waitForExistence(timeout: 5) else {
+      XCTFail("The live application was not visible beneath the UI node highlight overlay.")
+      return
+    }
+    guard tapDevelopmentControl(
+      application,
+      label: "Return to UI tree inspector"
+    ) else { return }
+    guard selectedNodeTitle.waitForExistence(timeout: 5) else {
+      XCTFail("Returning from the UI node highlight overlay did not reopen Selected UI node.")
+      return
+    }
     let linkedOperationButton = application.buttons.matching(
       NSPredicate(
         format: "label BEGINSWITH %@",

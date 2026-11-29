@@ -16,6 +16,7 @@ import {
 import {
   createComponent,
   createSignal,
+  onCleanup,
   type Element as SolidElement,
 } from "solid-js";
 
@@ -27,6 +28,30 @@ const INLINE_PROP_NAME_PREVIEW_LIMIT = 4;
 
 export type DevelopmentTreeSnapshotProvider = () =>
   TreeDebugSnapshot | undefined;
+
+export interface DevelopmentTreeNodeBounds {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly pageX: number;
+  readonly pageY: number;
+}
+
+export type DevelopmentTreeMeasureProvider = (
+  handle: number,
+) =>
+  | DevelopmentTreeNodeBounds
+  | undefined
+  | Promise<DevelopmentTreeNodeBounds | undefined>;
+
+export interface HighlightedTreeNodeState {
+  readonly selectedHandle: number;
+  readonly measuredHandle: number;
+  readonly summary: string;
+  readonly measuredSummary: string;
+  readonly bounds: DevelopmentTreeNodeBounds;
+}
 
 export interface TreeInspectorEntry {
   readonly node: TreeDebugNode;
@@ -61,6 +86,8 @@ export interface CapturedTreeSnapshotResult {
 
 export interface DevelopmentTreePanelProps {
   readonly snapshotTree: DevelopmentTreeSnapshotProvider;
+  /** Measures a mounted element node by handle to highlight its live screen bounds. */
+  readonly measureTreeNode?: DevelopmentTreeMeasureProvider | undefined;
   readonly children: SolidElement;
   readonly initiallyOpen?: boolean;
   readonly maxVisibleNodes?: number;
@@ -210,6 +237,44 @@ const BADGE_TEXT_STYLE: NativeStyle = Object.freeze({
   fontSize: 13,
   fontWeight: "700",
 });
+const HIGHLIGHT_ACTION_STYLE: NativeStyle = Object.freeze({
+  alignSelf: "flex-start",
+  backgroundColor: "#047857",
+  borderColor: "#34d399",
+  borderWidth: 1,
+  borderRadius: 8,
+  marginTop: 6,
+  paddingTop: 9,
+  paddingRight: 12,
+  paddingBottom: 9,
+  paddingLeft: 12,
+});
+const HIGHLIGHT_ACTION_TEXT_STYLE: NativeStyle = Object.freeze({
+  color: "#ecfdf5",
+  fontSize: 13,
+  fontWeight: "700",
+});
+const HIGHLIGHT_ERROR_STYLE: NativeStyle = Object.freeze({
+  color: "#fca5a5",
+  fontSize: 12,
+  lineHeight: 17,
+  marginTop: 4,
+});
+const HIGHLIGHT_BANNER_BASE_STYLE: NativeStyle = Object.freeze({
+  position: "absolute",
+  left: 16,
+  right: 16,
+  backgroundColor: "#071a18",
+  borderColor: "#34d399",
+  borderWidth: 1,
+  borderRadius: 12,
+  gap: 8,
+  padding: 12,
+});
+const HIGHLIGHT_BANNER_ACTIONS_STYLE: NativeStyle = Object.freeze({
+  flexDirection: "row",
+  gap: 8,
+});
 
 function counted(count: number, singular: string, plural: string): string {
   return `${String(count)} ${count === 1 ? singular : plural}`;
@@ -224,6 +289,156 @@ export function optionalTreeSnapshotProvider(
     throw new TypeError(`${ownerName} snapshotTree must be a function.`);
   }
   return value;
+}
+
+export function optionalTreeMeasureProvider(
+  value: DevelopmentTreeMeasureProvider | undefined,
+  ownerName: string,
+): DevelopmentTreeMeasureProvider | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "function") {
+    throw new TypeError(`${ownerName} measureTreeNode must be a function.`);
+  }
+  return value;
+}
+
+function isValidTreeNodeBounds(
+  value: unknown,
+): value is DevelopmentTreeNodeBounds {
+  if (value === null || typeof value !== "object") return false;
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.x === "number" &&
+    Number.isFinite(candidate.x) &&
+    typeof candidate.y === "number" &&
+    Number.isFinite(candidate.y) &&
+    typeof candidate.width === "number" &&
+    Number.isFinite(candidate.width) &&
+    candidate.width >= 0 &&
+    typeof candidate.height === "number" &&
+    Number.isFinite(candidate.height) &&
+    candidate.height >= 0 &&
+    typeof candidate.pageX === "number" &&
+    Number.isFinite(candidate.pageX) &&
+    typeof candidate.pageY === "number" &&
+    Number.isFinite(candidate.pageY)
+  );
+}
+
+export async function resolveTreeHighlightBounds(
+  provider: DevelopmentTreeMeasureProvider,
+  handle: number,
+): Promise<DevelopmentTreeNodeBounds | undefined> {
+  try {
+    const raw = await provider(handle);
+    if (!isValidTreeNodeBounds(raw)) return undefined;
+    return Object.freeze({
+      x: raw.x,
+      y: raw.y,
+      width: raw.width,
+      height: raw.height,
+      pageX: raw.pageX,
+      pageY: raw.pageY,
+    });
+  } catch {
+    return undefined;
+  }
+}
+
+function formatCoordinate(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
+export function formatTreeNodeBounds(
+  bounds: DevelopmentTreeNodeBounds,
+): string {
+  return `x=${formatCoordinate(bounds.pageX)}, y=${formatCoordinate(bounds.pageY)} · ${formatCoordinate(bounds.width)}×${formatCoordinate(bounds.height)}`;
+}
+
+export function TreeHighlightOverlay(props: {
+  readonly highlight: HighlightedTreeNodeState;
+  readonly onReturnToInspector: () => void;
+  readonly onDismiss: () => void;
+}): SolidElement {
+  const { highlight } = props;
+  const { bounds } = highlight;
+  const label =
+    highlight.selectedHandle === highlight.measuredHandle
+      ? highlight.summary
+      : `${highlight.summary} (via ${highlight.measuredSummary})`;
+  const bannerPosition: NativeStyle =
+    bounds.pageY < 190 ? { bottom: 84 } : { top: 68 };
+  return createComponent(View, {
+    collapsable: false,
+    pointerEvents: "box-none",
+    style: OVERLAY_SLOT_STYLE,
+    testID: "solid-native-development-tree-highlight-overlay",
+    get children() {
+      return [
+        createComponent(View, {
+          collapsable: false,
+          pointerEvents: "none",
+          style: {
+            position: "absolute",
+            left: bounds.pageX,
+            top: bounds.pageY,
+            width: Math.max(bounds.width, 2),
+            height: Math.max(bounds.height, 2),
+            borderWidth: 2,
+            borderColor: "#10b981",
+            backgroundColor: "rgba(16, 185, 129, 0.18)",
+            borderRadius: 4,
+          },
+          testID: "solid-native-development-tree-highlight-box",
+        }),
+        createComponent(View, {
+          collapsable: false,
+          style: { ...HIGHLIGHT_BANNER_BASE_STYLE, ...bannerPosition },
+          testID: "solid-native-development-tree-highlight-banner",
+          get children() {
+            return [
+              createComponent(Text, {
+                style: ROW_TITLE_STYLE,
+                children: `Highlight · ${label}`,
+              }),
+              createComponent(Text, {
+                style: CAUSAL_TAG_STYLE,
+                children: formatTreeNodeBounds(bounds),
+              }),
+              createComponent(View, {
+                style: HIGHLIGHT_BANNER_ACTIONS_STYLE,
+                get children() {
+                  return [
+                    createComponent(Pressable, {
+                      accessibilityRole: "button",
+                      accessibilityLabel: "Return to UI tree inspector",
+                      onPress: props.onReturnToInspector,
+                      style: BUTTON_STYLE,
+                      children: createComponent(Text, {
+                        style: BUTTON_TEXT_STYLE,
+                        children: "Inspector",
+                      }),
+                    }),
+                    createComponent(Pressable, {
+                      accessibilityRole: "button",
+                      accessibilityLabel: "Dismiss UI node highlight",
+                      onPress: props.onDismiss,
+                      style: BUTTON_STYLE,
+                      children: createComponent(Text, {
+                        style: BUTTON_TEXT_STYLE,
+                        children: "Dismiss",
+                      }),
+                    }),
+                  ];
+                },
+              }),
+            ];
+          },
+        }),
+      ];
+    },
+  });
 }
 
 export function requireTreeSnapshotProvider(
@@ -583,15 +798,34 @@ export function treeListContent(options: {
   ];
 }
 
+export function resolveTreeHighlightTarget(
+  index: TreeInspectorIndex,
+  entry: TreeInspectorEntry,
+): TreeInspectorEntry | undefined {
+  if (entry.node.kind === "element") return entry;
+  if (entry.parentHandle === undefined) return undefined;
+  const parent = index.byHandle.get(entry.parentHandle);
+  return parent?.node.kind === "element" ? parent : undefined;
+}
+
 export function treeNodeDetailContent(options: {
   readonly index: TreeInspectorIndex;
   readonly entry: TreeInspectorEntry;
   readonly linkedOperations?: readonly CausalTimelineOperation[] | undefined;
+  readonly highlightError?: string | undefined;
+  readonly highlighting?: boolean | undefined;
+  readonly onHighlightNode?:
+    | ((entry: TreeInspectorEntry, target: TreeInspectorEntry) => void)
+    | undefined;
   readonly onSelectNode: (handle: number) => void;
   readonly onSelectOperation?:
     ((operation: CausalTimelineOperation) => void) | undefined;
 }): SolidElement[] {
   const { node } = options.entry;
+  const highlightTarget = resolveTreeHighlightTarget(
+    options.index,
+    options.entry,
+  );
   const parentEntry =
     options.entry.parentHandle === undefined
       ? undefined
@@ -652,6 +886,36 @@ export function treeNodeDetailContent(options: {
               children: line,
             }),
           ),
+          ...(options.onHighlightNode === undefined ||
+          highlightTarget === undefined
+            ? []
+            : [
+                createComponent(Pressable, {
+                  accessibilityRole: "button",
+                  accessibilityLabel: "Highlight UI node on screen",
+                  disabled: options.highlighting === true,
+                  onPress: () =>
+                    options.onHighlightNode!(options.entry, highlightTarget),
+                  style: HIGHLIGHT_ACTION_STYLE,
+                  children: createComponent(Text, {
+                    style: HIGHLIGHT_ACTION_TEXT_STYLE,
+                    children:
+                      options.highlighting === true
+                        ? "Measuring…"
+                        : node.kind === "text"
+                          ? "Highlight parent on screen"
+                          : "Highlight on screen",
+                  }),
+                }),
+              ]),
+          ...(options.highlightError === undefined
+            ? []
+            : [
+                createComponent(Text, {
+                  style: HIGHLIGHT_ERROR_STYLE,
+                  children: options.highlightError,
+                }),
+              ]),
         ];
       },
     }),
@@ -760,6 +1024,10 @@ export function DevelopmentTreePanel(
   props: DevelopmentTreePanelProps,
 ): SolidElement {
   const snapshotTree = requireTreeSnapshotProvider(props.snapshotTree);
+  const measureTreeNode = optionalTreeMeasureProvider(
+    props.measureTreeNode,
+    "DevelopmentTreePanel",
+  );
   if (
     props.initiallyOpen !== undefined &&
     typeof props.initiallyOpen !== "boolean"
@@ -806,10 +1074,34 @@ export function DevelopmentTreePanel(
     { ownedWrite: true },
   );
   const [search, setSearch] = createSignal("", { ownedWrite: true });
+  const [highlightedNode, setHighlightedNode] = createSignal<
+    HighlightedTreeNodeState | undefined
+  >(undefined, { ownedWrite: true });
+  const [highlightError, setHighlightError] = createSignal<string | undefined>(
+    undefined,
+    { ownedWrite: true },
+  );
   let retainedSearchInput: SolidElement | undefined;
   let retainedPanel: SolidElement | undefined;
+  let highlightRequestId = 0;
+  let highlighting = false;
+  let disposed = false;
+  onCleanup(() => {
+    disposed = true;
+    highlighting = false;
+    highlightRequestId += 1;
+  });
 
+  const selectNode = (handle: number | undefined): void => {
+    highlighting = false;
+    highlightRequestId += 1;
+    setHighlightError(undefined);
+    setSelectedHandle(handle);
+  };
   const refresh = (): void => {
+    highlighting = false;
+    highlightRequestId += 1;
+    setHighlightError(undefined);
     const captured = captureValidatedTreeSnapshot(snapshotTree);
     setTreeSnapshot(captured.snapshot);
     setTreeFailure(captured.failure);
@@ -828,13 +1120,60 @@ export function DevelopmentTreePanel(
     }
   };
   const openPanel = (): void => {
+    setHighlightedNode(undefined);
     refresh();
     setOpen(true);
   };
+  const returnToInspector = (): void => {
+    setHighlightedNode(undefined);
+    setHighlightError(undefined);
+    setOpen(true);
+  };
+  const dismissHighlight = (): void => {
+    highlighting = false;
+    highlightRequestId += 1;
+    setHighlightedNode(undefined);
+  };
   const closePanel = (): void => {
+    highlighting = false;
+    highlightRequestId += 1;
+    setHighlightError(undefined);
     retainedPanel = undefined;
     retainedSearchInput = undefined;
     setOpen(false);
+  };
+  const highlightNode = (
+    entry: TreeInspectorEntry,
+    target: TreeInspectorEntry,
+  ): void => {
+    if (measureTreeNode === undefined || highlighting) return;
+    highlighting = true;
+    const requestId = ++highlightRequestId;
+    setHighlightError(undefined);
+    void resolveTreeHighlightBounds(measureTreeNode, target.node.handle).then(
+      (bounds) => {
+        if (disposed || requestId !== highlightRequestId) return;
+        highlighting = false;
+        if (bounds === undefined) {
+          setHighlightError(
+            `Node #${String(target.node.handle)} is no longer mounted or measurable. Refresh the UI tree.`,
+          );
+          return;
+        }
+        setHighlightedNode(
+          Object.freeze({
+            selectedHandle: entry.node.handle,
+            measuredHandle: target.node.handle,
+            summary: entry.summary,
+            measuredSummary: target.summary,
+            bounds,
+          }),
+        );
+        retainedPanel = undefined;
+        retainedSearchInput = undefined;
+        setOpen(false);
+      },
+    );
   };
 
   const applicationContainer = createComponent(View, {
@@ -916,7 +1255,7 @@ export function DevelopmentTreePanel(
                             createComponent(Pressable, {
                               accessibilityRole: "button",
                               accessibilityLabel: "Back to UI tree",
-                              onPress: () => setSelectedHandle(undefined),
+                              onPress: () => selectNode(undefined),
                               style: BUTTON_STYLE,
                               children: createComponent(Text, {
                                 style: BUTTON_TEXT_STYLE,
@@ -966,7 +1305,10 @@ export function DevelopmentTreePanel(
                 return treeNodeDetailContent({
                   index,
                   entry: selectedEntry,
-                  onSelectNode: (handle) => setSelectedHandle(handle),
+                  highlightError: highlightError(),
+                  onHighlightNode:
+                    measureTreeNode === undefined ? undefined : highlightNode,
+                  onSelectNode: (handle) => selectNode(handle),
                 });
               }
               return treeListContent({
@@ -974,7 +1316,7 @@ export function DevelopmentTreePanel(
                 failure,
                 search: search(),
                 maxVisibleNodes,
-                onSelectNode: (handle) => setSelectedHandle(handle),
+                onSelectNode: (handle) => selectNode(handle),
               });
             },
           }),
@@ -983,16 +1325,43 @@ export function DevelopmentTreePanel(
     });
     return retainedPanel;
   };
+  const highlightSlot = createComponent(View, {
+    collapsable: false,
+    style: OVERLAY_SLOT_STYLE,
+    get accessibilityElementsHidden() {
+      return open() || highlightedNode() === undefined;
+    },
+    get importantForAccessibility() {
+      return !open() && highlightedNode() !== undefined
+        ? "auto"
+        : "no-hide-descendants";
+    },
+    get pointerEvents() {
+      return !open() && highlightedNode() !== undefined ? "box-none" : "none";
+    },
+    get children() {
+      const activeHighlight = open() ? undefined : highlightedNode();
+      return activeHighlight === undefined
+        ? undefined
+        : TreeHighlightOverlay({
+            highlight: activeHighlight,
+            onReturnToInspector: returnToInspector,
+            onDismiss: dismissHighlight,
+          });
+    },
+  });
   const badgeSlot = createComponent(View, {
     style: OVERLAY_SLOT_STYLE,
     get accessibilityElementsHidden() {
-      return open();
+      return open() || highlightedNode() !== undefined;
     },
     get importantForAccessibility() {
-      return open() ? "no-hide-descendants" : "auto";
+      return open() || highlightedNode() !== undefined
+        ? "no-hide-descendants"
+        : "auto";
     },
     get pointerEvents() {
-      return open() ? "none" : "box-none";
+      return open() || highlightedNode() !== undefined ? "none" : "box-none";
     },
     children: badge,
   });
@@ -1013,6 +1382,6 @@ export function DevelopmentTreePanel(
   });
   return createComponent(View, {
     style: SHELL_STYLE,
-    children: [applicationContainer, badgeSlot, panelSlot],
+    children: [applicationContainer, badgeSlot, highlightSlot, panelSlot],
   });
 }

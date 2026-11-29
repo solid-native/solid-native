@@ -72,9 +72,13 @@ test("physical Android development overlay keeps its cross-layer contract aligne
   );
   assert.match(
     application,
-    /<DevelopmentCausalPanel[\s\S]*timeline=\{causalTimeline\}[\s\S]*solidDiagnostics=\{solidDiagnostics\}[\s\S]*snapshotTree=\{snapshotTree\}/u,
+    /<DevelopmentCausalPanel[\s\S]*timeline=\{causalTimeline\}[\s\S]*solidDiagnostics=\{solidDiagnostics\}[\s\S]*snapshotTree=\{snapshotTree\}[\s\S]*measureTreeNode=\{measureTreeNode\}/u,
   );
   assert.match(application, /application\.root\.snapshotTree\(\)/u);
+  assert.match(
+    application,
+    /application\.root\.measureNodeByHandle\(handle\)/u,
+  );
   assert.match(application, /createDevelopmentSolidDiagnosticsController/u);
   assert.match(
     application,
@@ -87,7 +91,7 @@ test("physical Android development overlay keeps its cross-layer contract aligne
   assert.match(application, /errorUtils\.reportError/u);
   assert.match(
     instrumentation,
-    /OPEN_NETWORK_LABEL[\s\S]*NETWORK_TITLE[\s\S]*CLOSE_NETWORK_LABEL[\s\S]*OPEN_NETWORK_LABEL[\s\S]*NETWORK_TITLE[\s\S]*CLOSE_NETWORK_LABEL[\s\S]*OPEN_CAUSAL_LABEL[\s\S]*GROUP_CAUSAL_LABEL[\s\S]*CAUSAL_FILTER_LABEL[\s\S]*SINGLE_MATCHING_GROUP_TEXT[\s\S]*INSPECT_CAUSAL_GROUP_PREFIX[\s\S]*SELECTED_TRACE_GROUP_TEXT[\s\S]*INSPECT_CAUSAL_PREFIX[\s\S]*CAUSAL_COMMIT_NAME[\s\S]*RETAINED_CAUSES_PREFIX[\s\S]*INSPECT_CAUSAL_PREFIX[\s\S]*CAUSAL_EVENT_NAME[\s\S]*RETAINED_EFFECTS_PREFIX[\s\S]*BACK_TO_CAUSAL_GROUP_LABEL[\s\S]*BACK_TO_CAUSAL_GROUPS_LABEL[\s\S]*CLEAR_CAUSAL_LABEL[\s\S]*EMPTY_CAUSAL_TEXT[\s\S]*CLOSE_CAUSAL_LABEL[\s\S]*START_SOLID_CAPTURE_LABEL[\s\S]*STOP_SOLID_CAPTURE_TEXT[\s\S]*DIAGNOSTICS_BUTTON_LABEL[\s\S]*DIAGNOSTICS_UPDATED_TEXT[\s\S]*STOP_SOLID_CAPTURE_LABEL[\s\S]*SOLID_CORRELATION_TITLE[\s\S]*DIAGNOSTICS_CORRELATION_ROW[\s\S]*INSPECT_UI_TREE_LABEL[\s\S]*TREE_FILTER_LABEL[\s\S]*SELECTED_UI_NODE_TEXT[\s\S]*LINKED_CAUSAL_OPERATIONS_PREFIX[\s\S]*LINKED_UI_NODES_PREFIX[\s\S]*ASYNC_BUTTON_LABEL/u,
+    /OPEN_NETWORK_LABEL[\s\S]*NETWORK_TITLE[\s\S]*CLOSE_NETWORK_LABEL[\s\S]*OPEN_NETWORK_LABEL[\s\S]*NETWORK_TITLE[\s\S]*CLOSE_NETWORK_LABEL[\s\S]*OPEN_CAUSAL_LABEL[\s\S]*GROUP_CAUSAL_LABEL[\s\S]*CAUSAL_FILTER_LABEL[\s\S]*SINGLE_MATCHING_GROUP_TEXT[\s\S]*INSPECT_CAUSAL_GROUP_PREFIX[\s\S]*SELECTED_TRACE_GROUP_TEXT[\s\S]*INSPECT_CAUSAL_PREFIX[\s\S]*CAUSAL_COMMIT_NAME[\s\S]*RETAINED_CAUSES_PREFIX[\s\S]*INSPECT_CAUSAL_PREFIX[\s\S]*CAUSAL_EVENT_NAME[\s\S]*RETAINED_EFFECTS_PREFIX[\s\S]*BACK_TO_CAUSAL_GROUP_LABEL[\s\S]*BACK_TO_CAUSAL_GROUPS_LABEL[\s\S]*CLEAR_CAUSAL_LABEL[\s\S]*EMPTY_CAUSAL_TEXT[\s\S]*CLOSE_CAUSAL_LABEL[\s\S]*START_SOLID_CAPTURE_LABEL[\s\S]*STOP_SOLID_CAPTURE_TEXT[\s\S]*DIAGNOSTICS_BUTTON_LABEL[\s\S]*DIAGNOSTICS_UPDATED_TEXT[\s\S]*STOP_SOLID_CAPTURE_LABEL[\s\S]*SOLID_CORRELATION_TITLE[\s\S]*DIAGNOSTICS_CORRELATION_ROW[\s\S]*INSPECT_UI_TREE_LABEL[\s\S]*TREE_FILTER_LABEL[\s\S]*SELECTED_UI_NODE_TEXT[\s\S]*HIGHLIGHT_UI_NODE_LABEL[\s\S]*HIGHLIGHT_TEXT_NODE_PREFIX[\s\S]*RETURN_TO_TREE_INSPECTOR_LABEL[\s\S]*LINKED_CAUSAL_OPERATIONS_PREFIX[\s\S]*LINKED_UI_NODES_PREFIX[\s\S]*ASYNC_BUTTON_LABEL/u,
   );
   assert.match(
     instrumentation,

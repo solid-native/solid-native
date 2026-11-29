@@ -108,6 +108,10 @@ async function run(): Promise<void> {
     application === undefined || application.root.disposed
       ? undefined
       : application.root.snapshotTree();
+  const measureTreeNode = (handle: number) =>
+    application === undefined || application.root.disposed
+      ? undefined
+      : application.root.measureNodeByHandle(handle);
   try {
     application = await startNativeApplication(
       () => {
@@ -157,6 +161,7 @@ async function run(): Promise<void> {
                 timeline={causalTimeline}
                 solidDiagnostics={solidDiagnostics}
                 snapshotTree={snapshotTree}
+                measureTreeNode={measureTreeNode}
               >
                 <View
                   style={{

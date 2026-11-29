@@ -32,15 +32,20 @@ import {
   DEVELOPMENT_TREE_PANEL_DEFAULT_VISIBLE_NODES,
   DEVELOPMENT_TREE_PANEL_MAX_SEARCH_LENGTH,
   DEVELOPMENT_TREE_PANEL_MAX_VISIBLE_NODES,
+  TreeHighlightOverlay,
   TreeNodeRow,
   captureValidatedTreeSnapshot,
   correlateTreeWithCausalSnapshot,
   indexTreeDebugSnapshot,
+  optionalTreeMeasureProvider,
   optionalTreeSnapshotProvider,
+  resolveTreeHighlightBounds,
   treeListContent,
   treeNodeDetailContent,
   treeSummaryText,
+  type DevelopmentTreeMeasureProvider,
   type DevelopmentTreeSnapshotProvider,
+  type HighlightedTreeNodeState,
   type TreeInspectorEntry,
 } from "./tree-solid.js";
 
@@ -55,6 +60,8 @@ export interface DevelopmentCausalPanelProps {
   readonly solidDiagnostics?: DevelopmentSolidDiagnosticsController;
   /** Captures a bounded, value-free snapshot of the mounted UI tree on open/refresh. */
   readonly snapshotTree?: DevelopmentTreeSnapshotProvider | undefined;
+  /** Measures a mounted element node by handle to highlight its live screen bounds. */
+  readonly measureTreeNode?: DevelopmentTreeMeasureProvider | undefined;
   readonly children: SolidElement;
   readonly initiallyOpen?: boolean;
   readonly maxVisibleOperations?: number;
@@ -507,6 +514,10 @@ export function DevelopmentCausalPanel(
     props.snapshotTree,
     "DevelopmentCausalPanel",
   );
+  const measureTreeNode = optionalTreeMeasureProvider(
+    props.measureTreeNode,
+    "DevelopmentCausalPanel",
+  );
   if (
     props.initiallyOpen !== undefined &&
     typeof props.initiallyOpen !== "boolean"
@@ -590,33 +601,54 @@ export function DevelopmentCausalPanel(
   const [solidDiagnosticsFailure, setSolidDiagnosticsFailure] = createSignal<
     string | undefined
   >(undefined, { ownedWrite: true });
+  const [highlightedTreeNode, setHighlightedTreeNode] = createSignal<
+    HighlightedTreeNodeState | undefined
+  >(undefined, { ownedWrite: true });
+  const [treeHighlightError, setTreeHighlightError] = createSignal<
+    string | undefined
+  >(undefined, { ownedWrite: true });
   let panelOwnsSolidDiagnostics = false;
   let retainedSearchInput: SolidElement | undefined;
   let retainedTreeSearchInput: SolidElement | undefined;
   let retainedPanel: SolidElement | undefined;
+  let highlightRequestId = 0;
+  let highlightingTreeNode = false;
+  let disposed = false;
   const switchViewMode = (nextMode: "operations" | "groups" | "tree"): void => {
     const previousMode = viewMode();
     if (previousMode === "tree" && nextMode !== "tree") {
       retainedTreeSearchInput = undefined;
+      highlightingTreeNode = false;
+      highlightRequestId += 1;
+      setTreeHighlightError(undefined);
     } else if (previousMode !== "tree" && nextMode === "tree") {
       retainedSearchInput = undefined;
     }
     setViewMode(nextMode);
   };
+  const selectTreeNodeHandle = (handle: number | undefined): void => {
+    highlightingTreeNode = false;
+    highlightRequestId += 1;
+    setTreeHighlightError(undefined);
+    setSelectedTreeNodeHandle(handle);
+  };
   const inspectTreeNode = (handle: number): void => {
     switchViewMode("tree");
     setSelectedOperationId(undefined);
     setSelectedGroupId(undefined);
-    setSelectedTreeNodeHandle(handle);
+    selectTreeNodeHandle(handle);
   };
   const inspectCausalOperation = (operation: CausalTimelineOperation): void => {
     switchViewMode("operations");
-    setSelectedTreeNodeHandle(undefined);
+    selectTreeNodeHandle(undefined);
     setSelectedGroupId(undefined);
     setSelectedOperationId(operation.operationId);
   };
   const refreshTree = (): void => {
     if (snapshotTree === undefined) return;
+    highlightingTreeNode = false;
+    highlightRequestId += 1;
+    setTreeHighlightError(undefined);
     const captured = captureValidatedTreeSnapshot(snapshotTree);
     setTreeSnapshot(captured.snapshot);
     setTreeFailure(captured.failure);
@@ -677,14 +709,62 @@ export function DevelopmentCausalPanel(
     }
   };
   const openPanel = (): void => {
+    setHighlightedTreeNode(undefined);
     refresh();
     setOpen(true);
   };
+  const returnToInspectorFromHighlight = (): void => {
+    setHighlightedTreeNode(undefined);
+    setTreeHighlightError(undefined);
+    setOpen(true);
+  };
+  const dismissTreeHighlight = (): void => {
+    highlightingTreeNode = false;
+    highlightRequestId += 1;
+    setHighlightedTreeNode(undefined);
+  };
   const closePanel = (): void => {
+    highlightingTreeNode = false;
+    highlightRequestId += 1;
+    setTreeHighlightError(undefined);
     retainedPanel = undefined;
     retainedSearchInput = undefined;
     retainedTreeSearchInput = undefined;
     setOpen(false);
+  };
+  const highlightTreeNode = (
+    entry: TreeInspectorEntry,
+    target: TreeInspectorEntry,
+  ): void => {
+    if (measureTreeNode === undefined || highlightingTreeNode) return;
+    highlightingTreeNode = true;
+    const requestId = ++highlightRequestId;
+    setTreeHighlightError(undefined);
+    void resolveTreeHighlightBounds(measureTreeNode, target.node.handle).then(
+      (bounds) => {
+        if (disposed || requestId !== highlightRequestId) return;
+        highlightingTreeNode = false;
+        if (bounds === undefined) {
+          setTreeHighlightError(
+            `Node #${String(target.node.handle)} is no longer mounted or measurable. Refresh the UI tree.`,
+          );
+          return;
+        }
+        setHighlightedTreeNode(
+          Object.freeze({
+            selectedHandle: entry.node.handle,
+            measuredHandle: target.node.handle,
+            summary: entry.summary,
+            measuredSummary: target.summary,
+            bounds,
+          }),
+        );
+        retainedPanel = undefined;
+        retainedSearchInput = undefined;
+        retainedTreeSearchInput = undefined;
+        setOpen(false);
+      },
+    );
   };
   const clear = (): void => {
     timeline.clear();
@@ -746,6 +826,8 @@ export function DevelopmentCausalPanel(
     setOpen(true);
   };
   onCleanup(() => {
+    disposed = true;
+    highlightRequestId += 1;
     if (!panelOwnsSolidDiagnostics || solidDiagnostics === undefined) return;
     panelOwnsSolidDiagnostics = false;
     try {
@@ -907,7 +989,7 @@ export function DevelopmentCausalPanel(
                                     : "Back to causal trace groups",
                               onPress: () => {
                                 if (selectedTreeEntry !== undefined) {
-                                  setSelectedTreeNodeHandle(undefined);
+                                  selectTreeNodeHandle(undefined);
                                 } else if (explanation !== undefined) {
                                   setSelectedOperationId(undefined);
                                 } else {
@@ -1095,7 +1177,12 @@ export function DevelopmentCausalPanel(
                       treeCorrelation?.operationsByNodeHandle.get(
                         selectedTreeEntry.node.handle,
                       ) ?? [],
-                    onSelectNode: (handle) => setSelectedTreeNodeHandle(handle),
+                    highlightError: treeHighlightError(),
+                    onHighlightNode:
+                      measureTreeNode === undefined
+                        ? undefined
+                        : highlightTreeNode,
+                    onSelectNode: (handle) => selectTreeNodeHandle(handle),
                     onSelectOperation: inspectCausalOperation,
                   });
                 }
@@ -1106,7 +1193,7 @@ export function DevelopmentCausalPanel(
                   maxVisibleNodes: maxVisibleTreeNodes,
                   operationsByNodeHandle:
                     treeCorrelation?.operationsByNodeHandle,
-                  onSelectNode: (handle) => setSelectedTreeNodeHandle(handle),
+                  onSelectNode: (handle) => selectTreeNodeHandle(handle),
                 });
               }
               if (explanation !== undefined) {
@@ -1207,16 +1294,47 @@ export function DevelopmentCausalPanel(
     });
     return retainedPanel;
   };
+  const highlightSlot = createComponent(View, {
+    collapsable: false,
+    style: OVERLAY_SLOT_STYLE,
+    get accessibilityElementsHidden() {
+      return open() || highlightedTreeNode() === undefined;
+    },
+    get importantForAccessibility() {
+      return !open() && highlightedTreeNode() !== undefined
+        ? "auto"
+        : "no-hide-descendants";
+    },
+    get pointerEvents() {
+      return !open() && highlightedTreeNode() !== undefined
+        ? "box-none"
+        : "none";
+    },
+    get children() {
+      const activeHighlight = open() ? undefined : highlightedTreeNode();
+      return activeHighlight === undefined
+        ? undefined
+        : TreeHighlightOverlay({
+            highlight: activeHighlight,
+            onReturnToInspector: returnToInspectorFromHighlight,
+            onDismiss: dismissTreeHighlight,
+          });
+    },
+  });
   const badgeSlot = createComponent(View, {
     style: OVERLAY_SLOT_STYLE,
     get accessibilityElementsHidden() {
-      return open();
+      return open() || highlightedTreeNode() !== undefined;
     },
     get importantForAccessibility() {
-      return open() ? "no-hide-descendants" : "auto";
+      return open() || highlightedTreeNode() !== undefined
+        ? "no-hide-descendants"
+        : "auto";
     },
     get pointerEvents() {
-      return open() ? "none" : "box-none";
+      return open() || highlightedTreeNode() !== undefined
+        ? "none"
+        : "box-none";
     },
     children: badge,
   });
@@ -1237,6 +1355,6 @@ export function DevelopmentCausalPanel(
   });
   return createComponent(View, {
     style: SHELL_STYLE,
-    children: [applicationContainer, badgeSlot, panelSlot],
+    children: [applicationContainer, badgeSlot, highlightSlot, panelSlot],
   });
 }

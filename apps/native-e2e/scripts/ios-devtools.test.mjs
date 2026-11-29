@@ -55,6 +55,9 @@ test("physical iOS development overlay keeps its cross-layer contract aligned", 
     "Inspect UI tree",
     "Filter UI tree nodes",
     "Selected UI node",
+    "Highlight UI node on screen",
+    "Highlight · <Text> #",
+    "Return to UI tree inspector",
     "Linked UI nodes (",
     "Dismiss development error",
     "Retry failed Solid subtree",
@@ -72,7 +75,7 @@ test("physical iOS development overlay keeps its cross-layer contract aligned", 
   );
   assert.match(
     automation,
-    /Start Solid diagnostics capture[\s\S]*Exercise Solid diagnostics capture[\s\S]*Stop Solid diagnostics capture[\s\S]*native correlation[\s\S]*Inspect UI tree[\s\S]*Filter UI tree nodes[\s\S]*Selected UI node[\s\S]*Linked UI nodes/u,
+    /Start Solid diagnostics capture[\s\S]*Exercise Solid diagnostics capture[\s\S]*Stop Solid diagnostics capture[\s\S]*native correlation[\s\S]*Inspect UI tree[\s\S]*Filter UI tree nodes[\s\S]*Selected UI node[\s\S]*Highlight UI node on screen[\s\S]*Return to UI tree inspector[\s\S]*Linked UI nodes/u,
   );
   assert.match(
     automation,

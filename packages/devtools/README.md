@@ -198,9 +198,11 @@ static-name/window correlation, not an exact per-rerun join. It renders neither
 reactive values nor diagnostic cause names, and an active panel-owned session
 is disposed automatically if the root unmounts.
 
-Pass `snapshotTree: () => root.snapshotTree()` to `DevelopmentCausalPanel` or
-`DevelopmentRoot` to add the on-device **Live UI Tree Inspector** inside the
-same **Trace** overlay (or use `DevelopmentTreePanel` standalone when no causal
+Pass `snapshotTree: () => root.snapshotTree()` (and optionally
+`measureTreeNode: (handle) => root.measureNodeByHandle(handle)`) to
+`DevelopmentCausalPanel` or `DevelopmentRoot` to add the on-device **Live UI
+Tree Inspector** with visual screen-bounds highlighting inside the same
+**Trace** overlay (or use `DevelopmentTreePanel` standalone when no causal
 timeline is attached):
 
 ```tsx
@@ -209,6 +211,11 @@ timeline is attached):
   solidDiagnostics={solidDiagnostics}
   snapshotTree={() =>
     application?.root.disposed ? undefined : application?.root.snapshotTree()
+  }
+  measureTreeNode={(handle) =>
+    application?.root.disposed
+      ? undefined
+      : application?.root.measureNodeByHandle(handle)
   }
 >
   <App />
@@ -223,7 +230,9 @@ static `CausalOwner`/`CausalComputation` annotations, while never reading or
 displaying rendered text, prop values, labels, or user input. Opening the
 panel captures the snapshot before the overlay mounts so DevTools nodes do not
 pollute the initial tree. From any selected UI node, developers can inspect
-parent/child nodes and jump straight to retained causal operations linked by
+parent/child nodes, visually highlight its live Fabric screen bounds on the
+running application (or a text node's parent element) without emitting causal
+measure telemetry, and jump straight to retained causal operations linked by
 `target.node`, `owner.name`, or `computation.name`—and jump back from a
 selected causal operation to its `Linked UI nodes`.
 
