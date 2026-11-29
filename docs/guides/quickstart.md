@@ -1,6 +1,6 @@
 # Quickstart
 
-Solid Native is in **Technical Preview** (all workspace packages are `0.0.0` and run from a source checkout while public npm packaging and licensing are finalized).
+Solid Native **`0.1.0-alpha.0`** is published on npm under `@solidnative-dev/*` (MIT license, Technical Preview).
 
 ## Requirements
 
@@ -11,43 +11,52 @@ Solid Native is in **Technical Preview** (all workspace packages are `0.0.0` and
 | **iOS**     | macOS + Xcode + CocoaPods            |
 | **Android** | Android Studio + Android SDK / NDK   |
 
-## 1. Clone and verify the workspace
+## 1. Create a new app
+
+```sh
+pnpm dlx --package=@solidnative-dev/cli@alpha sn create MyApp
+cd MyApp
+pnpm install
+```
+
+This generates a standalone project with visible `ios/` and `android/` folders, the Babel-free OXC Metro config, and an example Solid 2 app.
+
+## 2. Verify your environment & run tests
+
+```sh
+# Check Node, pnpm, Xcode/Android toolchains, Fabric, and Hermes
+pnpm sn doctor
+
+# Run TSX component tests in Node (no simulator needed)
+pnpm sn test
+```
+
+## 3. Start Metro and run natively
+
+```sh
+# Start the Babel-free OXC Metro dev server
+pnpm sn start
+
+# In another terminal, build & launch on iOS or Android
+pnpm sn run ios
+pnpm sn run android
+```
+
+## 4. Add native navigation (optional)
+
+```sh
+pnpm sn add navigation
+```
+
+This installs `@solidnative-dev/navigation`, `react-native-screens`, and applies the verified native patch in `pnpm-workspace.yaml`.
+
+## Developing from source
+
+To contribute to the monorepo itself:
 
 ```sh
 git clone https://github.com/solid-native/solid-native.git
 cd solid-native
-
-corepack enable
-corepack prepare pnpm@12.23.0 --activate
 pnpm install --frozen-lockfile
 pnpm ci:verify
-```
-
-`pnpm ci:verify` checks formatting, dependency licenses, native boundary rules, TypeScript builds across all 30 workspace projects, packed tarball installation, and unit tests.
-
-## 2. Run the in-memory Solid renderer sandbox
-
-Try the OXC compiler and transactional renderer locally without a simulator or phone:
-
-```sh
-pnpm --filter @solidnative-dev/native-sandbox start
-```
-
-## 3. Generate and verify a fresh standalone app
-
-To test the exact external user experience (`sn create`, `add navigation`, `doctor`, and Metro/OXC bundling) from packed tarballs:
-
-```sh
-pnpm run starter:verify
-
-# Also compile Release Android + iOS projects on macOS:
-pnpm run starter:verify -- --platform all --native-build
-```
-
-## 4. Inspect or run the native E2E app
-
-```sh
-node packages/cli/dist/bin.js doctor --cwd apps/native-e2e
-node packages/cli/dist/bin.js build ios --cwd apps/native-e2e --dry-run
-node packages/cli/dist/bin.js build android --cwd apps/native-e2e --dry-run
 ```
