@@ -20,7 +20,8 @@
     "boundaries:verify": "node scripts/verify-architecture-boundaries.mjs && pnpm --filter @solid-native/fabric-host boundary:verify",
     "packages:verify": "node scripts/verify-package-artifacts.mjs",
     "packages:release-plan": "node scripts/package-release-plan.mjs",
-    "starter:verify": "node scripts/verify-external-starter.mjs"
+    "starter:verify": "node scripts/verify-external-starter.mjs",
+    "docs:build": "node scripts/build-docs-site.mjs"
   },
   "devDependencies": {
     "prettier": "^3.6.2",

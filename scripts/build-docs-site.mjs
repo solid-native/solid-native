@@ -1,0 +1,1770 @@
+/**
+ * Zero-dependency static documentation site builder for https://solidnative.dev
+ * (designed for direct Cloudflare Pages deployment:
+ *   Build command: node scripts/build-docs-site.mjs
+ *   Build output directory: build/docs-site
+ *   Canonical domain: solidnative.dev; redirect solid-native.dev -> solidnative.dev).
+ *
+ * Reads directly from README.md, docs/*.md, and docs/adr/*.md without adding
+ * any third-party npm dependencies to the workspace license inventory.
+ */
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const REPO_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+const DEFAULT_ORIGIN = "https://solidnative.dev";
+const DEFAULT_OUT_DIR = path.join(REPO_ROOT, "build", "docs-site");
+const REPOSITORY_URL = "https://github.com/solid-native/solid-native";
+const REPOSITORY_BLOB_BASE = `${REPOSITORY_URL}/blob/main`;
+
+export const SIDEBAR_GROUPS = Object.freeze([
+  Object.freeze({
+    title: "Overview",
+    items: Object.freeze([
+      { docPath: "README.md", slug: "", label: "Home" },
+      { docPath: "docs/vision.md", slug: "vision", label: "Vision" },
+      {
+        docPath: "docs/why-solid-native.md",
+        slug: "why-solid-native",
+        label: "Why Solid Native",
+      },
+      {
+        docPath: "docs/nativescript-comparison.md",
+        slug: "nativescript-comparison",
+        label: "NativeScript Comparison",
+      },
+      {
+        docPath: "docs/project-status.md",
+        slug: "project-status",
+        label: "Project Status",
+      },
+      { docPath: "docs/roadmap.md", slug: "roadmap", label: "Roadmap" },
+    ]),
+  }),
+  Object.freeze({
+    title: "Guides & Platform",
+    items: Object.freeze([
+      {
+        docPath: "docs/getting-started.md",
+        slug: "getting-started",
+        label: "Getting Started",
+      },
+      {
+        docPath: "docs/developer-platform.md",
+        slug: "developer-platform",
+        label: "Developer Platform",
+      },
+      {
+        docPath: "docs/navigation.md",
+        slug: "navigation",
+        label: "Routing & Navigation",
+      },
+      {
+        docPath: "docs/observability.md",
+        slug: "observability",
+        label: "Causal Observability",
+      },
+      {
+        docPath: "CONTRIBUTING.md",
+        slug: "contributing",
+        label: "Contributing",
+      },
+    ]),
+  }),
+  Object.freeze({
+    title: "Architecture",
+    items: Object.freeze([
+      {
+        docPath: "docs/architecture.md",
+        slug: "architecture",
+        label: "Architecture",
+      },
+      {
+        docPath: "docs/host-contract.md",
+        slug: "host-contract",
+        label: "Host Contract",
+      },
+      {
+        docPath: "docs/adr/README.md",
+        slug: "adr",
+        label: "ADR Index",
+      },
+      {
+        docPath: "docs/adr/0001-first-host-backend.md",
+        slug: "adr/0001-first-host-backend",
+        label: "ADR 0001: First Host Backend",
+      },
+      {
+        docPath: "docs/adr/0002-tanstack-router.md",
+        slug: "adr/0002-tanstack-router",
+        label: "ADR 0002: TanStack Router",
+      },
+      {
+        docPath: "docs/adr/0003-transactional-commits.md",
+        slug: "adr/0003-transactional-commits",
+        label: "ADR 0003: Transactional Commits",
+      },
+      {
+        docPath: "docs/adr/0004-solid-server-native-client.md",
+        slug: "adr/0004-solid-server-native-client",
+        label: "ADR 0004: Server & Continuation Model",
+      },
+    ]),
+  }),
+  Object.freeze({
+    title: "Compatibility & Releases",
+    items: Object.freeze([
+      {
+        docPath: "docs/react-native-compatibility.md",
+        slug: "react-native-compatibility",
+        label: "React Native Compatibility",
+      },
+      {
+        docPath: "docs/react-native-0.88-upgrade-rehearsal.md",
+        slug: "react-native-0.88-upgrade-rehearsal",
+        label: "RN 0.88 Upgrade Rehearsal",
+      },
+      {
+        docPath: "docs/compatibility-fingerprints.md",
+        slug: "compatibility-fingerprints",
+        label: "Compatibility Fingerprints",
+      },
+      {
+        docPath: "docs/release-envelopes.md",
+        slug: "release-envelopes",
+        label: "Release Envelopes",
+      },
+      {
+        docPath: "docs/device-proof-receipts.md",
+        slug: "device-proof-receipts",
+        label: "Device Proof Receipts",
+      },
+      {
+        docPath: "docs/package-publication.md",
+        slug: "package-publication",
+        label: "Package Publication",
+      },
+      {
+        docPath: "docs/dependency-licenses.md",
+        slug: "dependency-licenses",
+        label: "Dependency Licenses",
+      },
+    ]),
+  }),
+  Object.freeze({
+    title: "Research & Decisions",
+    items: Object.freeze([
+      {
+        docPath: "docs/benchmarks.md",
+        slug: "benchmarks",
+        label: "Benchmarks",
+      },
+      {
+        docPath: "docs/fabric-spike-react-native-0.87.md",
+        slug: "fabric-spike-react-native-0.87",
+        label: "Fabric Spike (RN 0.87)",
+      },
+      { docPath: "docs/naming.md", slug: "naming", label: "Naming" },
+      {
+        docPath: "docs/risks-and-open-questions.md",
+        slug: "risks-and-open-questions",
+        label: "Risks & Open Questions",
+      },
+    ]),
+  }),
+]);
+
+export function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+export function slugifyHeading(text, counts) {
+  const plain = text
+    .replace(/`([^`]+)`/gu, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/gu, "$1")
+    .replace(/[*_~]/gu, "")
+    .trim()
+    .toLowerCase();
+  const base =
+    plain
+      .replace(/[^\p{L}\p{N}\s-]/gu, "")
+      .replace(/\s+/gu, "-")
+      .replace(/-+/gu, "-")
+      .replace(/^-|-$/gu, "") || "section";
+  const seen = counts.get(base) ?? 0;
+  counts.set(base, seen + 1);
+  return seen === 0 ? base : `${base}-${String(seen)}`;
+}
+
+function normalizePosix(value) {
+  return value.split(path.sep).join("/");
+}
+
+export function routeHrefForSlug(slug) {
+  return slug === "" ? "/" : `/${slug}/`;
+}
+
+export function resolveMarkdownHref(rawHref, sourceDocPath, docPathToSlug) {
+  const trimmed = rawHref.trim();
+  if (
+    trimmed.length === 0 ||
+    trimmed.startsWith("#") ||
+    /^(?:https?:|mailto:|tel:)/iu.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  if (/^(?:javascript|vbscript|data):/iu.test(trimmed)) {
+    return "#";
+  }
+
+  const hashIndex = trimmed.indexOf("#");
+  const targetPart = hashIndex === -1 ? trimmed : trimmed.slice(0, hashIndex);
+  const hashPart = hashIndex === -1 ? "" : trimmed.slice(hashIndex);
+  const queryIndex = targetPart.indexOf("?");
+  const filePart =
+    queryIndex === -1 ? targetPart : targetPart.slice(0, queryIndex);
+
+  const sourceDir = path.posix.dirname(normalizePosix(sourceDocPath));
+  const resolved = path.posix.normalize(
+    filePart.startsWith("/")
+      ? filePart.slice(1)
+      : path.posix.join(sourceDir === "." ? "" : sourceDir, filePart),
+  );
+
+  if (docPathToSlug.has(resolved)) {
+    const slug = docPathToSlug.get(resolved);
+    return `${routeHrefForSlug(slug)}${hashPart}`;
+  }
+  if (docPathToSlug.has(`${resolved}/README.md`)) {
+    const slug = docPathToSlug.get(`${resolved}/README.md`);
+    return `${routeHrefForSlug(slug)}${hashPart}`;
+  }
+
+  // Link repository code/artifacts directly to GitHub.
+  if (
+    resolved.startsWith("packages/") ||
+    resolved.startsWith("apps/") ||
+    resolved.startsWith("scripts/") ||
+    resolved.startsWith("docs/") ||
+    resolved === "package.json" ||
+    resolved === "pnpm-workspace.yaml"
+  ) {
+    return `${REPOSITORY_BLOB_BASE}/${resolved}${hashPart}`;
+  }
+
+  return trimmed;
+}
+
+function renderInlineMarkdown(text, context) {
+  const tokens = [];
+  const stash = (html) => {
+    const id = `\u0000T${String(tokens.length)}\u0000`;
+    tokens.push(html);
+    return id;
+  };
+
+  let working = text;
+
+  // 1. Inline code spans first so contents are never further transformed.
+  working = working.replace(/(`+)([^`]+?)\1/gu, (_match, _ticks, code) =>
+    stash(`<code>${escapeHtml(code)}</code>`),
+  );
+
+  // 2. Images ![alt](src)
+  working = working.replace(
+    /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/gu,
+    (_match, alt, src, title) => {
+      const resolvedSrc = resolveMarkdownHref(
+        src,
+        context.sourceDocPath,
+        context.docPathToSlug,
+      );
+      const titleAttr =
+        title === undefined ? "" : ` title="${escapeHtml(title)}"`;
+      return stash(
+        `<img src="${escapeHtml(resolvedSrc)}" alt="${escapeHtml(alt)}" loading="lazy"${titleAttr} />`,
+      );
+    },
+  );
+
+  // 3. Links [label](href)
+  working = working.replace(
+    /\[([^\]]+)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/gu,
+    (_match, label, href, title) => {
+      const resolvedHref = resolveMarkdownHref(
+        href,
+        context.sourceDocPath,
+        context.docPathToSlug,
+      );
+      if (
+        !href.startsWith("http://") &&
+        !href.startsWith("https://") &&
+        !href.startsWith("#") &&
+        href.includes(".md") &&
+        resolvedHref === href.trim()
+      ) {
+        context.unresolvedMarkdownLinks.push({
+          sourceDocPath: context.sourceDocPath,
+          href,
+        });
+      }
+      const external = /^https?:\/\//iu.test(resolvedHref);
+      const attrs = external
+        ? ' target="_blank" rel="noopener noreferrer"'
+        : "";
+      const titleAttr =
+        title === undefined ? "" : ` title="${escapeHtml(title)}"`;
+      const renderedLabel = renderInlineMarkdown(label, context);
+      return stash(
+        `<a href="${escapeHtml(resolvedHref)}"${titleAttr}${attrs}>${renderedLabel}</a>`,
+      );
+    },
+  );
+
+  // 4. Autolinks <https://...>
+  working = working.replace(/<(https?:\/\/[^\s>]+)>/gu, (_match, url) =>
+    stash(
+      `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(url)}</a>`,
+    ),
+  );
+
+  // 5. Escape raw HTML in remaining text.
+  working = escapeHtml(working);
+
+  // 6. Strong, emphasis, strikethrough.
+  working = working.replace(/\*\*([^*]+)\*\*/gu, "<strong>$1</strong>");
+  working = working.replace(/__([^_]+)__/gu, "<strong>$1</strong>");
+  working = working.replace(/~~([^~]+)~~/gu, "<del>$1</del>");
+  working = working.replace(
+    /(^|[\s(—–-])\*([^*\n]+)\*(?=[\s).,;:!?—–-]|$)/gu,
+    "$1<em>$2</em>",
+  );
+  working = working.replace(
+    /(^|[\s(—–-])_([^_\n]+)_(?=[\s).,;:!?—–-]|$)/gu,
+    "$1<em>$2</em>",
+  );
+
+  // 7. Restore stashed inline HTML tokens.
+  return working.replace(/\u0000T(\d+)\u0000/gu, (_match, index) => {
+    return tokens[Number(index)] ?? "";
+  });
+}
+
+function splitTableCells(line) {
+  const trimmed = line.trim().replace(/^\|/u, "").replace(/\|$/u, "");
+  const cells = [];
+  let current = "";
+  let escaped = false;
+  for (const ch of trimmed) {
+    if (escaped) {
+      current += ch;
+      escaped = false;
+      continue;
+    }
+    if (ch === "\\") {
+      escaped = true;
+      continue;
+    }
+    if (ch === "|") {
+      cells.push(current.trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  cells.push(current.trim());
+  return cells;
+}
+
+function parseTableAlignments(separatorLine) {
+  const trimmed = separatorLine.trim();
+  if (!trimmed.includes("-")) return undefined;
+  const cells = splitTableCells(trimmed);
+  if (cells.length === 0) return undefined;
+  const alignments = [];
+  for (const cell of cells) {
+    if (!/^:?-{3,}:?$/u.test(cell)) return undefined;
+    const left = cell.startsWith(":");
+    const right = cell.endsWith(":");
+    alignments.push(
+      left && right ? "center" : right ? "right" : left ? "left" : "",
+    );
+  }
+  return alignments;
+}
+
+const ALERT_TITLES = Object.freeze({
+  NOTE: "Note",
+  TIP: "Tip",
+  IMPORTANT: "Important",
+  WARNING: "Warning",
+  CAUTION: "Caution",
+});
+
+export function renderMarkdown(markdown, options) {
+  const lines = markdown.replace(/\r\n?/gu, "\n").split("\n");
+  const headings = [];
+  const headingCounts = new Map();
+  const context = {
+    sourceDocPath: options.sourceDocPath,
+    docPathToSlug: options.docPathToSlug,
+    unresolvedMarkdownLinks: options.unresolvedMarkdownLinks ?? [],
+  };
+
+  let index = 0;
+  const htmlParts = [];
+
+  const isBlockBoundary = (line) => {
+    if (line === undefined) return true;
+    const trimmed = line.trim();
+    if (trimmed.length === 0) return true;
+    if (/^(?:```|~~~)/u.test(trimmed)) return true;
+    if (/^#{1,6}\s+/u.test(trimmed)) return true;
+    if (/^(?:---+|\*\*\*+|___+)$/u.test(trimmed)) return true;
+    if (/^>\s?/u.test(trimmed)) return true;
+    if (/^[-*+]\s+/u.test(trimmed)) return true;
+    if (/^\d+\.\s+/u.test(trimmed)) return true;
+    return false;
+  };
+
+  const renderList = (startIndex, baseIndent) => {
+    const firstMatch = lines[startIndex].match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/u);
+    const ordered = /\d+\./u.test(firstMatch[2]);
+    const tag = ordered ? "ol" : "ul";
+    const items = [];
+    let cursor = startIndex;
+
+    while (cursor < lines.length) {
+      const line = lines[cursor];
+      if (line.trim().length === 0) {
+        const nextLine = lines[cursor + 1];
+        if (nextLine === undefined) {
+          cursor += 1;
+          break;
+        }
+        const nextMatch = nextLine.match(/^(\s*)([-*+]|\d+\.)\s+/u);
+        if (
+          nextMatch !== null &&
+          nextMatch[1].length === baseIndent &&
+          /\d+\./u.test(nextMatch[2]) === ordered
+        ) {
+          cursor += 1;
+          continue;
+        }
+        break;
+      }
+      const match = line.match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/u);
+      if (
+        match === null ||
+        match[1].length !== baseIndent ||
+        /\d+\./u.test(match[2]) !== ordered
+      ) {
+        break;
+      }
+
+      const itemLines = [match[3]];
+      let nestedHtml = "";
+      cursor += 1;
+
+      while (cursor < lines.length) {
+        const cont = lines[cursor];
+        if (cont.trim().length === 0) break;
+        const nextListMatch = cont.match(/^(\s*)([-*+]|\d+\.)\s+/u);
+        if (nextListMatch !== null) {
+          if (nextListMatch[1].length > baseIndent) {
+            const nested = renderList(cursor, nextListMatch[1].length);
+            nestedHtml += nested.html;
+            cursor = nested.nextIndex;
+            continue;
+          }
+          break;
+        }
+        const indentMatch = cont.match(/^(\s+)/u);
+        if (indentMatch !== null && indentMatch[1].length > baseIndent) {
+          itemLines.push(cont.trim());
+          cursor += 1;
+          continue;
+        }
+        if (indentMatch === null && !isBlockBoundary(cont)) {
+          itemLines.push(cont.trim());
+          cursor += 1;
+          continue;
+        }
+        break;
+      }
+
+      items.push(
+        `<li>${renderInlineMarkdown(itemLines.join(" "), context)}${nestedHtml}</li>`,
+      );
+    }
+
+    return {
+      html: `<${tag}>${items.join("")}</${tag}>`,
+      nextIndex: cursor,
+    };
+  };
+
+  while (index < lines.length) {
+    const line = lines[index];
+    const trimmed = line.trim();
+
+    if (trimmed.length === 0) {
+      index += 1;
+      continue;
+    }
+
+    // Fenced code block
+    const fenceMatch = trimmed.match(/^(```+|~~~+)\s*([^\s`~]*)/u);
+    if (fenceMatch !== null) {
+      const fence = fenceMatch[1];
+      const lang = fenceMatch[2] || "text";
+      const codeLines = [];
+      index += 1;
+      while (index < lines.length) {
+        if (lines[index].trim().startsWith(fence)) {
+          index += 1;
+          break;
+        }
+        codeLines.push(lines[index]);
+        index += 1;
+      }
+      const codeText = codeLines.join("\n");
+      htmlParts.push(
+        `<div class="code-block"><div class="code-header"><span class="code-lang">${escapeHtml(lang)}</span><button class="copy-btn" type="button" data-copy>Copy</button></div><pre><code class="language-${escapeHtml(lang)}">${escapeHtml(codeText)}</code></pre></div>`,
+      );
+      continue;
+    }
+
+    // ATX Heading
+    const headingMatch = trimmed.match(/^(#{1,6})\s+(.*?)\s*#*$/u);
+    if (headingMatch !== null) {
+      const level = headingMatch[1].length;
+      const rawText = headingMatch[2];
+      const id = slugifyHeading(rawText, headingCounts);
+      const plainText = rawText
+        .replace(/`([^`]+)`/gu, "$1")
+        .replace(/\[([^\]]+)\]\([^)]+\)/gu, "$1")
+        .replace(/[*_~]/gu, "")
+        .trim();
+      headings.push({ level, id, text: plainText });
+      const rendered = renderInlineMarkdown(rawText, context);
+      const anchor =
+        level >= 2
+          ? `<a class="heading-anchor" href="#${escapeHtml(id)}" aria-label="Link to ${escapeHtml(plainText)}">#</a>`
+          : "";
+      htmlParts.push(
+        `<h${String(level)} id="${escapeHtml(id)}">${rendered}${anchor}</h${String(level)}>`,
+      );
+      index += 1;
+      continue;
+    }
+
+    // Horizontal rule
+    if (/^(?:---+|\*\*\*+|___+)$/u.test(trimmed)) {
+      htmlParts.push("<hr />");
+      index += 1;
+      continue;
+    }
+
+    // GFM Table
+    if (
+      trimmed.includes("|") &&
+      index + 1 < lines.length &&
+      parseTableAlignments(lines[index + 1]) !== undefined
+    ) {
+      const headers = splitTableCells(line);
+      const alignments = parseTableAlignments(lines[index + 1]);
+      index += 2;
+      const rows = [];
+      while (index < lines.length) {
+        const rowLine = lines[index].trim();
+        if (rowLine.length === 0 || !rowLine.includes("|")) break;
+        rows.push(splitTableCells(lines[index]));
+        index += 1;
+      }
+      const headHtml = headers
+        .map((cell, cellIndex) => {
+          const align = alignments[cellIndex]
+            ? ` style="text-align:${alignments[cellIndex]}"`
+            : "";
+          return `<th${align}>${renderInlineMarkdown(cell, context)}</th>`;
+        })
+        .join("");
+      const bodyHtml = rows
+        .map(
+          (row) =>
+            `<tr>${headers
+              .map((_, cellIndex) => {
+                const align = alignments[cellIndex]
+                  ? ` style="text-align:${alignments[cellIndex]}"`
+                  : "";
+                return `<td${align}>${renderInlineMarkdown(row[cellIndex] ?? "", context)}</td>`;
+              })
+              .join("")}</tr>`,
+        )
+        .join("");
+      htmlParts.push(
+        `<div class="table-wrap"><table><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table></div>`,
+      );
+      continue;
+    }
+
+    // Blockquote / GFM Alert
+    if (/^>\s?/u.test(trimmed)) {
+      const quoteLines = [];
+      while (index < lines.length && /^>\s?/u.test(lines[index].trim())) {
+        quoteLines.push(lines[index].trim().replace(/^>\s?/u, ""));
+        index += 1;
+      }
+      const alertMatch = quoteLines[0]?.match(
+        /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]$/u,
+      );
+      if (alertMatch !== null) {
+        const kind = alertMatch[1];
+        const inner = renderMarkdown(quoteLines.slice(1).join("\n"), {
+          sourceDocPath: context.sourceDocPath,
+          docPathToSlug: context.docPathToSlug,
+          unresolvedMarkdownLinks: context.unresolvedMarkdownLinks,
+        });
+        htmlParts.push(
+          `<aside class="callout callout-${kind.toLowerCase()}"><div class="callout-title">${ALERT_TITLES[kind]}</div><div class="callout-body">${inner.html}</div></aside>`,
+        );
+      } else {
+        const inner = renderMarkdown(quoteLines.join("\n"), {
+          sourceDocPath: context.sourceDocPath,
+          docPathToSlug: context.docPathToSlug,
+          unresolvedMarkdownLinks: context.unresolvedMarkdownLinks,
+        });
+        htmlParts.push(`<blockquote>${inner.html}</blockquote>`);
+      }
+      continue;
+    }
+
+    // List
+    const listMatch = line.match(/^(\s*)([-*+]|\d+\.)\s+/u);
+    if (listMatch !== null) {
+      const listResult = renderList(index, listMatch[1].length);
+      htmlParts.push(listResult.html);
+      index = listResult.nextIndex;
+      continue;
+    }
+
+    // Paragraph
+    const paraLines = [trimmed];
+    index += 1;
+    while (index < lines.length && !isBlockBoundary(lines[index])) {
+      if (
+        lines[index].includes("|") &&
+        index + 1 < lines.length &&
+        parseTableAlignments(lines[index + 1]) !== undefined
+      ) {
+        break;
+      }
+      paraLines.push(lines[index].trim());
+      index += 1;
+    }
+    htmlParts.push(
+      `<p>${renderInlineMarkdown(paraLines.join(" "), context)}</p>`,
+    );
+  }
+
+  return {
+    html: htmlParts.join("\n"),
+    headings,
+  };
+}
+
+function stripMarkdownToPlainText(markdown) {
+  return markdown
+    .replace(/```[\s\S]*?```/gu, " ")
+    .replace(/`([^`]+)`/gu, "$1")
+    .replace(/!\[([^\]]*)\]\([^)]+\)/gu, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/gu, "$1")
+    .replace(/^#+\s+/gmu, "")
+    .replace(/[>*_~|]/gu, " ")
+    .replace(/\s+/gu, " ")
+    .trim();
+}
+
+function extractDescription(markdown) {
+  const lines = markdown.replace(/\r\n?/gu, "\n").split("\n");
+  const buffer = [];
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (line.length === 0) {
+      if (buffer.length > 0) break;
+      continue;
+    }
+    if (
+      line.startsWith("#") ||
+      line.startsWith(">") ||
+      line.startsWith("```") ||
+      line.startsWith("|") ||
+      line.startsWith("-")
+    ) {
+      if (buffer.length > 0) break;
+      continue;
+    }
+    buffer.push(line);
+  }
+  const summary = stripMarkdownToPlainText(buffer.join(" "));
+  return summary.length > 165 ? `${summary.slice(0, 162)}...` : summary;
+}
+
+async function discoverMarkdownDocs(repoRoot) {
+  const found = new Set(["README.md"]);
+  for (const entry of await readdir(repoRoot, { withFileTypes: true })) {
+    if (entry.isFile() && entry.name.endsWith(".md")) {
+      found.add(entry.name);
+    }
+  }
+  const docsDir = path.join(repoRoot, "docs");
+  for (const entry of await readdir(docsDir, { withFileTypes: true })) {
+    if (entry.isFile() && entry.name.endsWith(".md")) {
+      found.add(`docs/${entry.name}`);
+    }
+  }
+  const adrDir = path.join(docsDir, "adr");
+  for (const entry of await readdir(adrDir, { withFileTypes: true })) {
+    if (entry.isFile() && entry.name.endsWith(".md")) {
+      found.add(`docs/adr/${entry.name}`);
+    }
+  }
+  return found;
+}
+
+function buildSidebarAndPages(discoveredDocs) {
+  const groups = [];
+  const docPathToSlug = new Map();
+  const seenDocs = new Set();
+
+  for (const group of SIDEBAR_GROUPS) {
+    const items = [];
+    for (const item of group.items) {
+      if (!discoveredDocs.has(item.docPath)) continue;
+      seenDocs.add(item.docPath);
+      docPathToSlug.set(item.docPath, item.slug);
+      items.push(item);
+    }
+    if (items.length > 0) {
+      groups.push({ title: group.title, items });
+    }
+  }
+
+  // Automatically include any additional markdown docs added under docs/ or docs/adr/.
+  const extraItems = [];
+  for (const docPath of [...discoveredDocs].sort()) {
+    if (seenDocs.has(docPath)) continue;
+    const slug = docPath.replace(/^docs\//u, "").replace(/\.md$/u, "");
+    const label = path.posix
+      .basename(slug)
+      .split("-")
+      .map((part) => part.slice(0, 1).toUpperCase() + part.slice(1))
+      .join(" ");
+    docPathToSlug.set(docPath, slug);
+    extraItems.push({ docPath, slug, label });
+  }
+  if (extraItems.length > 0) {
+    groups.push({ title: "Additional Docs", items: extraItems });
+  }
+
+  const orderedPages = groups.flatMap((group) =>
+    group.items.map((item) => ({ ...item, group: group.title })),
+  );
+
+  return { groups, orderedPages, docPathToSlug };
+}
+
+function renderSidebarHtml(groups, currentSlug) {
+  return groups
+    .map((group) => {
+      const links = group.items
+        .map((item) => {
+          const active =
+            item.slug === currentSlug ? ' aria-current="page"' : "";
+          return `<li><a href="${escapeHtml(routeHrefForSlug(item.slug))}"${active}>${escapeHtml(item.label)}</a></li>`;
+        })
+        .join("");
+      return `<section class="nav-group"><h2>${escapeHtml(group.title)}</h2><ul>${links}</ul></section>`;
+    })
+    .join("");
+}
+
+function renderLandingHero() {
+  return `
+<section class="hero">
+  <div class="hero-badge">Technical Preview · Solid 2.0.4 · React Native 0.88.1 Fabric Backend</div>
+  <h1>Solid 2 for real iOS and Android apps.</h1>
+  <p class="hero-lead">
+    Solid owns the component, reactive, async, and resource lifetime model.
+    A versioned host contract connects directly to Fabric, Yoga, Hermes, JSI,
+    and native platform views — with zero React or Fiber renderer overhead.
+  </p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="/getting-started/">Get Started</a>
+    <a class="btn btn-secondary" href="/architecture/">Read Architecture</a>
+    <a class="btn btn-ghost" href="${REPOSITORY_URL}" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</section>
+
+<section class="feature-grid" aria-label="Core capabilities">
+  <article class="feature-card">
+    <h3>Fine-grained native commits</h3>
+    <p>Signal updates target exact native props and text leaves, coalescing into atomic Fabric shadow-tree transactions.</p>
+  </article>
+  <article class="feature-card">
+    <h3>Babel-free OXC compiler</h3>
+    <p>Compiles Solid 2 universal TSX directly with Metro source-map composition and zero Babel transform overhead.</p>
+  </article>
+  <article class="feature-card">
+    <h3>Native navigation &amp; tabs</h3>
+    <p>TanStack Router core drives native stacks, headers, sheets, tabs, blockers, deep links, and process restoration.</p>
+  </article>
+  <article class="feature-card">
+    <h3>120 Hz UI-thread worklets</h3>
+    <p>Bounded animation graphs run directly on CADisplayLink / Choreographer with springs, decay, keyframes, and native pan handoff.</p>
+  </article>
+  <article class="feature-card">
+    <h3>Causal observability &amp; UI tree</h3>
+    <p>Privacy-safe causal tracing links native input through Solid updates, commits, mounts, frames, and an on-device visual UI Tree inspector.</p>
+  </article>
+  <article class="feature-card">
+    <h3>Physical-device evidence</h3>
+    <p>Release-mode proofs continuously qualify iPhone 17 Pro (iOS 27.2.1) and Pixel 9a hardware alongside deterministic CI.</p>
+  </article>
+</section>`;
+}
+
+function renderLayout({
+  origin,
+  title,
+  description,
+  slug,
+  groups,
+  bodyHtml,
+  tocHeadings,
+  prevPage,
+  nextPage,
+  sourceDocPath,
+  isHome = false,
+}) {
+  const canonicalUrl = `${origin.replace(/\/$/u, "")}${routeHrefForSlug(slug)}`;
+  const fullTitle = isHome
+    ? "Solid Native — Solid 2 for iOS and Android"
+    : `${title} · Solid Native`;
+  const tocItems = tocHeadings.filter((h) => h.level === 2 || h.level === 3);
+  const tocHtml =
+    tocItems.length === 0
+      ? ""
+      : `<aside class="toc" aria-label="On this page">
+  <div class="toc-title">On this page</div>
+  <ul>
+    ${tocItems
+      .map(
+        (heading) =>
+          `<li class="toc-l${String(heading.level)}"><a href="#${escapeHtml(heading.id)}">${escapeHtml(heading.text)}</a></li>`,
+      )
+      .join("\n    ")}
+  </ul>
+</aside>`;
+
+  const pagerHtml =
+    prevPage !== undefined || nextPage !== undefined
+      ? `<nav class="pager" aria-label="Page navigation">
+  ${
+    prevPage !== undefined
+      ? `<a class="pager-link prev" href="${escapeHtml(routeHrefForSlug(prevPage.slug))}"><span class="pager-dir">Previous</span><span class="pager-label">${escapeHtml(prevPage.label)}</span></a>`
+      : `<span></span>`
+  }
+  ${
+    nextPage !== undefined
+      ? `<a class="pager-link next" href="${escapeHtml(routeHrefForSlug(nextPage.slug))}"><span class="pager-dir">Next</span><span class="pager-label">${escapeHtml(nextPage.label)}</span></a>`
+      : `<span></span>`
+  }
+</nav>`
+      : "";
+
+  const editLink =
+    sourceDocPath === undefined
+      ? ""
+      : `<div class="doc-footer">
+  <a href="${REPOSITORY_BLOB_BASE}/${escapeHtml(sourceDocPath)}" target="_blank" rel="noopener noreferrer">View source on GitHub</a>
+  <span>Canonical docs: <a href="${escapeHtml(canonicalUrl)}">solidnative.dev</a></span>
+</div>`;
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${escapeHtml(fullTitle)}</title>
+  <meta name="description" content="${escapeHtml(description)}" />
+  <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Solid Native" />
+  <meta property="og:title" content="${escapeHtml(fullTitle)}" />
+  <meta property="og:description" content="${escapeHtml(description)}" />
+  <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="theme-color" content="#071a18" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sn-theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button class="icon-btn mobile-menu-btn" type="button" data-menu-toggle aria-label="Toggle navigation" aria-expanded="false">☰</button>
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">◆</span>
+          <span class="brand-name">Solid Native</span>
+        </a>
+      </div>
+      <div class="topbar-right">
+        <button class="search-trigger" type="button" data-search-open aria-label="Search documentation">
+          <span>Search docs…</span>
+          <kbd>⌘K</kbd>
+        </button>
+        <a class="topbar-link" href="${REPOSITORY_URL}" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle color theme">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" data-sidebar aria-label="Documentation navigation">
+      ${renderSidebarHtml(groups, slug)}
+    </nav>
+    <div class="sidebar-backdrop" data-sidebar-backdrop hidden></div>
+
+    <main class="content">
+      ${isHome ? renderLandingHero() : ""}
+      <article class="prose">
+        ${bodyHtml}
+      </article>
+      ${pagerHtml}
+      ${editLink}
+    </main>
+
+    ${tocHtml}
+  </div>
+
+  <div class="search-modal" data-search-modal hidden role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-panel">
+      <div class="search-input-row">
+        <input type="search" data-search-input placeholder="Search Solid Native docs (architecture, navigation, Fabric, worklets, devtools)…" autocomplete="off" />
+        <button class="icon-btn" type="button" data-search-close aria-label="Close search">✕</button>
+      </div>
+      <div class="search-results" data-search-results></div>
+    </div>
+  </div>
+
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>
+`;
+}
+
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#071a18"/>
+  <path d="M32 10 L54 32 L32 54 L10 32 Z" fill="#10b981"/>
+  <path d="M32 20 L44 32 L32 44 L20 32 Z" fill="#071a18"/>
+</svg>
+`;
+
+const STYLES_CSS = `:root {
+  --bg: #071211;
+  --bg-elevated: #0c1d1b;
+  --bg-subtle: #112724;
+  --border: #1e3d38;
+  --text: #e6f4f1;
+  --text-muted: #93b7b0;
+  --accent: #10b981;
+  --accent-strong: #34d399;
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --code-bg: #0a1917;
+  --warning-bg: rgba(245, 158, 11, 0.12);
+  --warning-border: #d97706;
+  --note-bg: rgba(56, 189, 248, 0.12);
+  --note-border: #0284c7;
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f8fbfa;
+    --bg-elevated: #ffffff;
+    --bg-subtle: #eef5f3;
+    --border: #d4e3df;
+    --text: #0f2421;
+    --text-muted: #4b6a64;
+    --accent: #047857;
+    --accent-strong: #065f46;
+    --accent-soft: rgba(4, 120, 87, 0.1);
+    --code-bg: #f1f6f5;
+    --warning-bg: #fffbeb;
+    --warning-border: #d97706;
+    --note-bg: #f0f9ff;
+    --note-border: #0284c7;
+    --shadow: 0 18px 48px rgba(15, 36, 33, 0.12);
+  }
+}
+
+:root[data-theme="light"] {
+  --bg: #f8fbfa;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #eef5f3;
+  --border: #d4e3df;
+  --text: #0f2421;
+  --text-muted: #4b6a64;
+  --accent: #047857;
+  --accent-strong: #065f46;
+  --accent-soft: rgba(4, 120, 87, 0.1);
+  --code-bg: #f1f6f5;
+  --warning-bg: #fffbeb;
+  --warning-border: #d97706;
+  --note-bg: #f0f9ff;
+  --note-border: #0284c7;
+  --shadow: 0 18px 48px rgba(15, 36, 33, 0.12);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent-strong); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 60px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1440px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.topbar-left, .topbar-right { display: flex; align-items: center; gap: 12px; }
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-weight: 750;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+.brand:hover { text-decoration: none; }
+.brand-mark { color: var(--accent); font-size: 18px; }
+.topbar-link { color: var(--text-muted); font-size: 14px; font-weight: 600; }
+.topbar-link:hover { color: var(--text); text-decoration: none; }
+
+.icon-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-btn:hover { border-color: var(--accent); }
+.mobile-menu-btn { display: none; }
+
+.search-trigger {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  border-radius: 9px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+.search-trigger:hover { border-color: var(--accent); color: var(--text); }
+.search-trigger kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-subtle);
+}
+
+.layout {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr) 232px;
+  gap: 0;
+}
+
+.sidebar {
+  position: sticky;
+  top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  padding: 24px 16px 40px 20px;
+  border-right: 1px solid var(--border);
+}
+.nav-group { margin-bottom: 22px; }
+.nav-group h2 {
+  margin: 0 0 8px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.nav-group ul { list-style: none; margin: 0; padding: 0; }
+.nav-group a {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 14px;
+  color: var(--text-muted);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.nav-group a:hover { background: var(--bg-subtle); color: var(--text); text-decoration: none; }
+.nav-group a[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 650;
+}
+
+.content {
+  min-width: 0;
+  padding: 32px 44px 72px;
+}
+
+.hero {
+  margin-bottom: 36px;
+  padding: 32px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-subtle));
+  border: 1px solid var(--border);
+}
+.hero-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.hero-lead {
+  margin: 0 0 22px;
+  max-width: 68ch;
+  font-size: 17px;
+  color: var(--text-muted);
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 18px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 650;
+  border: 1px solid transparent;
+}
+.btn:hover { text-decoration: none; }
+.btn-primary { background: var(--accent); color: #031510; }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-secondary { background: var(--bg-elevated); border-color: var(--border); color: var(--text); }
+.btn-secondary:hover { border-color: var(--accent); }
+.btn-ghost { color: var(--text-muted); border-color: var(--border); }
+.btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 40px;
+}
+.feature-card {
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+.feature-card h3 { margin: 0 0 6px; font-size: 15px; }
+.feature-card p { margin: 0; font-size: 13.5px; color: var(--text-muted); line-height: 1.55; }
+
+.prose h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.025em; margin: 0 0 18px; }
+.prose h2 {
+  font-size: 22px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin: 36px 0 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.prose h3 { font-size: 17px; margin: 24px 0 8px; }
+.prose h4 { font-size: 15px; margin: 18px 0 6px; }
+.heading-anchor {
+  margin-left: 8px;
+  color: var(--text-muted);
+  opacity: 0;
+  font-weight: 500;
+  transition: opacity 0.12s ease;
+}
+.prose h2:hover .heading-anchor,
+.prose h3:hover .heading-anchor,
+.prose h4:hover .heading-anchor { opacity: 1; }
+.prose p { margin: 0 0 16px; }
+.prose ul, .prose ol { margin: 0 0 16px; padding-left: 24px; }
+.prose li { margin: 5px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
+.prose blockquote {
+  margin: 18px 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent);
+  background: var(--bg-subtle);
+  border-radius: 0 8px 8px 0;
+  color: var(--text-muted);
+}
+.prose blockquote p:last-child { margin-bottom: 0; }
+.prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+.code-block {
+  margin: 18px 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+}
+.code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.copy-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.copy-btn:hover { color: var(--text); border-color: var(--accent); }
+.code-block pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.code-block code { background: none; border: 0; padding: 0; font-size: inherit; }
+
+.table-wrap { overflow-x: auto; margin: 18px 0; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.prose th, .prose td {
+  border: 1px solid var(--border);
+  padding: 9px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.prose th { background: var(--bg-subtle); font-weight: 650; }
+
+.callout {
+  margin: 18px 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  background: var(--note-bg);
+  border-left-color: var(--note-border);
+}
+.callout-warning, .callout-caution {
+  background: var(--warning-bg);
+  border-left-color: var(--warning-border);
+}
+.callout-tip, .callout-important {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+}
+.callout-title {
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.callout-body p:last-child { margin-bottom: 0; }
+
+.toc {
+  position: sticky;
+  top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  padding: 28px 18px 40px 16px;
+  border-left: 1px solid var(--border);
+  font-size: 13px;
+}
+.toc-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 5px 0; }
+.toc-l3 { padding-left: 12px; }
+.toc a { color: var(--text-muted); }
+.toc a:hover { color: var(--text); text-decoration: none; }
+
+.pager {
+  margin-top: 44px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.pager-link {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+.pager-link:hover { border-color: var(--accent); text-decoration: none; }
+.pager-link.next { text-align: right; }
+.pager-dir { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.pager-label { font-size: 15px; font-weight: 650; color: var(--text); }
+
+.doc-footer {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.search-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 10vh 16px 16px;
+}
+.search-modal[hidden] { display: none; }
+.search-panel {
+  width: min(640px, 100%);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.search-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.search-input-row input {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  font-size: 15px;
+  outline: none;
+}
+.search-results {
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: 8px;
+}
+.search-item {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--text);
+}
+.search-item:hover { background: var(--bg-subtle); text-decoration: none; }
+.search-item-title { font-weight: 650; font-size: 14px; }
+.search-item-meta { font-size: 12px; color: var(--accent-strong); margin-left: 8px; }
+.search-item-excerpt { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+.search-empty { padding: 18px; text-align: center; color: var(--text-muted); font-size: 14px; }
+
+@media (max-width: 1180px) {
+  .layout { grid-template-columns: 248px minmax(0, 1fr); }
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .mobile-menu-btn { display: inline-flex; }
+  .sidebar {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    z-index: 45;
+    background: var(--bg);
+    transform: translateX(-100%);
+    transition: transform 0.18s ease;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 60px 0 0 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.45);
+  }
+  .content { padding: 22px 18px 56px; }
+  .hero { padding: 22px; }
+  .search-trigger span { display: none; }
+}
+`;
+
+const SITE_JS = `(() => {
+  const root = document.documentElement;
+  const themeBtn = document.querySelector("[data-theme-toggle]");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+      const current = root.dataset.theme || (prefersLight ? "light" : "dark");
+      const next = current === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("sn-theme", next); } catch {}
+    });
+  }
+
+  const menuBtn = document.querySelector("[data-menu-toggle]");
+  const sidebar = document.querySelector("[data-sidebar]");
+  const backdrop = document.querySelector("[data-sidebar-backdrop]");
+  const setMenuOpen = (open) => {
+    if (!sidebar || !backdrop || !menuBtn) return;
+    sidebar.classList.toggle("open", open);
+    backdrop.hidden = !open;
+    menuBtn.setAttribute("aria-expanded", String(open));
+  };
+  menuBtn?.addEventListener("click", () => setMenuOpen(!sidebar?.classList.contains("open")));
+  backdrop?.addEventListener("click", () => setMenuOpen(false));
+
+  document.addEventListener("click", async (event) => {
+    const button = event.target instanceof Element ? event.target.closest("[data-copy]") : null;
+    if (!button) return;
+    const code = button.closest(".code-block")?.querySelector("pre code")?.textContent ?? "";
+    try {
+      await navigator.clipboard.writeText(code);
+      button.textContent = "Copied";
+      setTimeout(() => { button.textContent = "Copy"; }, 1400);
+    } catch {
+      button.textContent = "Failed";
+    }
+  });
+
+  const modal = document.querySelector("[data-search-modal]");
+  const input = document.querySelector("[data-search-input]");
+  const resultsEl = document.querySelector("[data-search-results]");
+  let indexPromise;
+  const loadIndex = () => {
+    indexPromise ??= fetch("/search-index.json").then((r) => r.json()).catch(() => []);
+    return indexPromise;
+  };
+  const escape = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const renderResults = (items, query) => {
+    if (!resultsEl) return;
+    const q = query.trim().toLowerCase();
+    const matches = q.length === 0
+      ? items.slice(0, 8)
+      : items.filter((item) =>
+          item.title.toLowerCase().includes(q) ||
+          item.group.toLowerCase().includes(q) ||
+          item.headings.toLowerCase().includes(q) ||
+          item.excerpt.toLowerCase().includes(q)
+        ).slice(0, 12);
+    if (matches.length === 0) {
+      resultsEl.innerHTML = '<div class="search-empty">No documentation pages match this search.</div>';
+      return;
+    }
+    resultsEl.innerHTML = matches.map((item) =>
+      '<a class="search-item" href="' + escape(item.href) + '">' +
+        '<div><span class="search-item-title">' + escape(item.title) + '</span>' +
+        '<span class="search-item-meta">' + escape(item.group) + '</span></div>' +
+        '<div class="search-item-excerpt">' + escape(item.excerpt) + '</div>' +
+      '</a>'
+    ).join("");
+  };
+  const openSearch = async () => {
+    if (!modal || !input) return;
+    modal.hidden = false;
+    input.focus();
+    const items = await loadIndex();
+    renderResults(items, input.value);
+  };
+  const closeSearch = () => {
+    if (!modal) return;
+    modal.hidden = true;
+  };
+  document.querySelector("[data-search-open]")?.addEventListener("click", openSearch);
+  document.querySelector("[data-search-close]")?.addEventListener("click", closeSearch);
+  modal?.addEventListener("click", (event) => {
+    if (event.target === modal) closeSearch();
+  });
+  input?.addEventListener("input", async () => {
+    const items = await loadIndex();
+    renderResults(items, input.value);
+  });
+  document.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      if (modal?.hidden) void openSearch();
+      else closeSearch();
+    } else if (event.key === "/" && document.activeElement?.tagName !== "INPUT" && modal?.hidden) {
+      event.preventDefault();
+      void openSearch();
+    } else if (event.key === "Escape") {
+      closeSearch();
+      setMenuOpen(false);
+    }
+  });
+})();
+`;
+
+const CLOUDFLARE_HEADERS = `/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+`;
+
+export async function buildDocsSite(options = {}) {
+  const repoRoot = options.repoRoot ?? REPO_ROOT;
+  const outDir = options.outDir ?? DEFAULT_OUT_DIR;
+  const origin = (options.origin ?? DEFAULT_ORIGIN).replace(/\/$/u, "");
+
+  const discoveredDocs = await discoverMarkdownDocs(repoRoot);
+  const { groups, orderedPages, docPathToSlug } =
+    buildSidebarAndPages(discoveredDocs);
+
+  await rm(outDir, { recursive: true, force: true });
+  await mkdir(path.join(outDir, "assets"), { recursive: true });
+
+  await Promise.all([
+    writeFile(path.join(outDir, "assets", "styles.css"), STYLES_CSS, "utf8"),
+    writeFile(path.join(outDir, "assets", "site.js"), SITE_JS, "utf8"),
+    writeFile(path.join(outDir, "assets", "favicon.svg"), FAVICON_SVG, "utf8"),
+    writeFile(path.join(outDir, "_headers"), CLOUDFLARE_HEADERS, "utf8"),
+  ]);
+
+  const searchIndex = [];
+  const sitemapUrls = [];
+  const unresolvedMarkdownLinks = [];
+
+  for (let index = 0; index < orderedPages.length; index += 1) {
+    const page = orderedPages[index];
+    const sourceFile = path.join(repoRoot, page.docPath);
+    const rawMarkdown = await readFile(sourceFile, "utf8");
+    const rendered = renderMarkdown(rawMarkdown, {
+      sourceDocPath: page.docPath,
+      docPathToSlug,
+      unresolvedMarkdownLinks,
+    });
+    const title =
+      rendered.headings.find((heading) => heading.level === 1)?.text ??
+      page.label;
+    const description =
+      extractDescription(rawMarkdown) ||
+      `${title} — Solid Native documentation.`;
+    const isHome = page.slug === "";
+    const prevPage = index > 0 ? orderedPages[index - 1] : undefined;
+    const nextPage =
+      index + 1 < orderedPages.length ? orderedPages[index + 1] : undefined;
+
+    const html = renderLayout({
+      origin,
+      title,
+      description,
+      slug: page.slug,
+      groups,
+      bodyHtml: rendered.html,
+      tocHeadings: rendered.headings,
+      prevPage,
+      nextPage,
+      sourceDocPath: page.docPath,
+      isHome,
+    });
+
+    const pageDir =
+      page.slug === "" ? outDir : path.join(outDir, ...page.slug.split("/"));
+    await mkdir(pageDir, { recursive: true });
+    await writeFile(path.join(pageDir, "index.html"), html, "utf8");
+
+    const href = routeHrefForSlug(page.slug);
+    sitemapUrls.push(`${origin}${href}`);
+    searchIndex.push({
+      title,
+      group: page.group,
+      href,
+      headings: rendered.headings.map((heading) => heading.text).join(" · "),
+      excerpt: description,
+    });
+  }
+
+  if (unresolvedMarkdownLinks.length > 0) {
+    const details = unresolvedMarkdownLinks
+      .map((entry) => `${entry.sourceDocPath} -> ${entry.href}`)
+      .join(", ");
+    throw new Error(
+      `Found unresolved internal Markdown documentation links: ${details}`,
+    );
+  }
+
+  const notFoundHtml = renderLayout({
+    origin,
+    title: "Page Not Found",
+    description: "The requested Solid Native documentation page was not found.",
+    slug: "404",
+    groups,
+    bodyHtml: `<h1>Page not found</h1><p>This documentation route does not exist on <code>solidnative.dev</code>.</p><p><a href="/">Return to the Solid Native documentation home</a> or press <kbd>⌘K</kbd> / <kbd>/</kbd> to search.</p>`,
+    tocHeadings: [],
+  });
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapUrls.map((url) => `  <url><loc>${escapeHtml(url)}</loc></url>`).join("\n")}
+</urlset>
+`;
+  const robotsTxt = `User-agent: *
+Allow: /
+
+Sitemap: ${origin}/sitemap.xml
+`;
+
+  await Promise.all([
+    writeFile(path.join(outDir, "404.html"), notFoundHtml, "utf8"),
+    writeFile(
+      path.join(outDir, "search-index.json"),
+      JSON.stringify(searchIndex, null, 2),
+      "utf8",
+    ),
+    writeFile(path.join(outDir, "sitemap.xml"), sitemapXml, "utf8"),
+    writeFile(path.join(outDir, "robots.txt"), robotsTxt, "utf8"),
+  ]);
+
+  return {
+    outDir,
+    origin,
+    pageCount: orderedPages.length,
+    pages: orderedPages.map((page) => ({
+      docPath: page.docPath,
+      href: routeHrefForSlug(page.slug),
+    })),
+  };
+}
+
+function parseCliArgs(argv) {
+  let outDir = DEFAULT_OUT_DIR;
+  let origin = process.env.SOLID_NATIVE_DOCS_ORIGIN ?? DEFAULT_ORIGIN;
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === "--out-dir" && argv[index + 1] !== undefined) {
+      outDir = path.resolve(argv[++index]);
+    } else if (arg === "--origin" && argv[index + 1] !== undefined) {
+      origin = argv[++index];
+    } else if (arg === "--help" || arg === "-h") {
+      console.log(
+        "Usage: node scripts/build-docs-site.mjs [--out-dir PATH] [--origin URL]",
+      );
+      process.exit(0);
+    } else {
+      throw new Error(`Unknown docs build option: ${arg}`);
+    }
+  }
+  return { outDir, origin };
+}
+
+if (
+  process.argv[1] !== undefined &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  const options = parseCliArgs(process.argv.slice(2));
+  const summary = await buildDocsSite(options);
+  console.log(
+    `Built Solid Native docs site (${String(summary.pageCount)} pages) for ${summary.origin} -> ${summary.outDir}`,
+  );
+}
