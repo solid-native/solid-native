@@ -1,7 +1,7 @@
 # `@solid-native/runtime`
 
 The TypeScript runtime applies the framework-neutral host contract's capability
-and component validation before mounting an application. Its React Native 0.87
+and component validation before mounting an application. Its React Native 0.88
 integration composes `@solid-native/fabric-host` with the Solid renderer. Fabric
 Host implements the same `NativeHost` contract as the in-memory backend; this
 package retains the compatible Solid owner and application-bootstrap facade.
@@ -31,8 +31,8 @@ surface rollback before rethrowing the original error. Use
 transactional boundary: failure is not reported until native rollback has
 settled, and independent render and cleanup failures are retained together.
 
-The first backend is now pinned to React Native 0.87.0 and Hermes
-250829098.0.16. Its empty-surface bootstrap, direct Fabric mount, and clone-based
+The first backend is now pinned to React Native 0.88.1 and Hermes
+260318099.0.5 (HBC 99). Its empty-surface bootstrap, direct Fabric mount, and clone-based
 text update run in an iOS simulator without a React component render. JSI
 host-contract transport now runs synchronously from Hermes into that surface;
 the compiled boundary also routes normalized subscribed events through the
@@ -48,7 +48,7 @@ surface publication, native UI-worklet handlers, and acknowledged teardown;
 the app supplies its ordinary React Native host and Activity callbacks. Android therefore shares the portable
 transaction coordinator rather than maintaining a second logical renderer. The React-free
 bundle resolves the native `PlatformConstants` TurboModule through React
-Native's standard registry, verifies its 0.87.0 fingerprint, and awaits the
+Native's standard registry, verifies its 0.88.1 fingerprint, and awaits the
 platform Linking module's initial-URL promise before mounting. A native
 AppState lifecycle event must also reach Hermes before the press proof can
 complete. On Pixel, core's platform-event wrapper retains that TurboModule

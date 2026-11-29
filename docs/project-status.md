@@ -4,6 +4,30 @@ Snapshot: 2026-11-29
 
 Recent milestones (2026-11-29):
 
+- Promoted the workspace React Native backend from `0.87.0` (Hermes
+  `250829098.0.16`, HBC 98) to stable **`react-native@0.88.1`** (Hermes
+  `260318099.0.5`, **HBC 99**, `react@19.3.0`, `metro-transform-worker@0.87.3`)
+  with **zero behavioral C++, Objective-C++, Swift, Kotlin, or CMake changes**
+  behind the 36-header `react-native-boundary.json` seam, updated
+  `solid-native create` for `@react-native-community/template@0.88.1`'s iOS
+  `SceneDelegate.swift` and `UIApplicationSceneManifest`, refreshed the
+  reviewed license inventory (`492` package versions across 11 permissive
+  licenses), and physically verified the upgraded backend on both devices:
+  - **Pixel 9a (Android 17)**: `android:fabric-host:test` (451 Gradle tasks,
+    framework-free source map, clean uninstall), full
+    `connectedSolidReleaseAndroidTest` (Solid `2.0.4` Release E2E), and
+    `android:causal-debug:test` (`108` operations, `30` Solid reruns, `45`
+    causes, `19` complete native frame chains, `5`-node live UI tree, and
+    `report-android` retaining `228` operations / `20` frame chains).
+  - **iPhone 17 Pro (iOS 27.2.1)**: `pod install` (`97` deps / `96` pods),
+    101-target HBC 99 Release compilation, signed framework-free Fabric Host
+    Release proof (`READY`, `UPDATE`, `REORDER`, `FRAME`, `TEARDOWN`, clean
+    uninstall), signed iOS 27.2.1 view-controller `StatusBar` pixel proof
+    (also widening the test's Dynamic Island mask to `[0.26, 0.74]` to exclude
+    active Live Activity pills), and `ios-causal-debug-test.sh` (`116`
+    operations, `28` Solid reruns, `42` causes, `19` complete native frame
+    chains, `5`-node live UI tree on `committedSequence: 35`, and `report-ios`
+    retaining `236` operations / `30` reruns / `5` tree nodes).
 - Upgraded the workspace to Solid `2.0.4` stable (`solid-js`,
   `@solidjs/universal`, `@solidjs/diagnostics`) and Solid's official OXC JSX
   compiler `@solidjs/compiler@2.0.3`, removing the temporary RC3 development
@@ -450,7 +474,7 @@ supported.
 
 | Area                                           | Android                                                                                  | iOS                                                                                  | Important qualification                                                        |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| React-free Hermes/Fabric application shell     | Device verified, including framework-neutral host proof                                  | Device verified, including framework-neutral host proof                              | Pinned to React Native 0.87.0                                                  |
+| React-free Hermes/Fabric application shell     | Device verified, including framework-neutral host proof                                  | Device verified, including framework-neutral host proof                              | Pinned to React Native 0.88.1 (Hermes HBC 99)                                  |
 | Core mount/update/event/measure/teardown       | Device verified, including Pressable movement, cancellation, scroll takeover, and ripple | Device verified, including Pressable movement, release recovery, and scroll takeover | Same-gesture iOS re-entry, raw cancellation, and physical pointer hover remain |
 | Accessibility smoke tree                       | Device verified                                                                          | Device verified                                                                      | Full preference/delivery parity remains                                        |
 | Keyboard avoidance and focus traversal         | Device verified                                                                          | Device verified                                                                      | IME composition, autofill UI, and hardware-keyboard traversal remain           |

@@ -1,6 +1,7 @@
 export {
   IncompatibleNativeBackendError,
-  REACT_NATIVE_0_87_BACKEND,
+  REACT_NATIVE_0_88_BACKEND,
+  VERIFIED_NATIVE_BACKEND,
   assertCompatibleNativeBackend,
   inspectNativeBackend,
   type NativeBackendDefinition,
@@ -8,7 +9,7 @@ export {
   type NativeBackendProof,
   type NativeBackendValidationReport,
   type NativePlatform,
-} from "./react-native-0.87.js";
+} from "./react-native-0.88.js";
 export {
   createNativeHostTransaction,
   type NativeHostTransaction,

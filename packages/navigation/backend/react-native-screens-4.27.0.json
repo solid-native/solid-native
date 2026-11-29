@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageName": "react-native-screens",
   "packageVersion": "4.27.0",
-  "reactNativeVersion": "0.87.0",
+  "reactNativeVersion": "0.88.1",
   "patch": {
     "path": "patches/react-native-screens@4.27.0.patch",
     "sha256": "83e68ebe9f914a58bed4de9291780984479d6fdf3263f4acd59d6de4459d80d7"

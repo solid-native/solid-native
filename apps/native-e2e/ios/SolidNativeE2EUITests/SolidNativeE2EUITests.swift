@@ -594,8 +594,9 @@ final class SolidNativeE2EUITests: XCTestCase {
         return nil
       }
 
-      let leftLimit = Int(Double(width) * 0.36)
-      let rightLimit = Int(Double(width) * 0.64)
+      // Exclude the Dynamic Island, including compact Live Activity pills (~27%..73%).
+      let leftLimit = Int(Double(width) * 0.26)
+      let rightLimit = Int(Double(width) * 0.74)
       let scale = CGFloat(width) / applicationWidth
       let statusBarHeight = min(height, Int((64 * scale).rounded(.up)))
       var dark = 0

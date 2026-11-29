@@ -39,7 +39,7 @@ async function temporaryProject(t, manifest = {}) {
         packageManager: "pnpm@9.15.0",
         dependencies: {
           "@solid-native/core": "0.0.0",
-          "react-native": "0.87.0",
+          "react-native": "0.88.1",
         },
         ...manifest,
       },
@@ -94,7 +94,7 @@ async function installNavigationFixture(projectRoot, version, patchSource) {
       schemaVersion: 1,
       packageName: "react-native-screens",
       packageVersion: "4.27.0",
-      reactNativeVersion: "0.87.0",
+      reactNativeVersion: "0.88.1",
       patch: {
         path: "patches/react-native-screens@4.27.0.patch",
         sha256: digest(patchSource),
@@ -248,7 +248,7 @@ test("fails closed on dependency, package-manager, and patch conflicts", async (
     dependencies: {
       "@solid-native/core": "0.0.0",
       "@solid-native/navigation": "latest",
-      "react-native": "0.87.0",
+      "react-native": "0.88.1",
     },
   });
   await assert.rejects(
@@ -263,7 +263,7 @@ test("fails closed on dependency, package-manager, and patch conflicts", async (
     dependencies: {
       "@solid-native/core": "0.0.0",
       "@solid-native/navigation": "0.0.0",
-      "react-native": "0.87.0",
+      "react-native": "0.88.1",
       "react-native-screens": "4.27.0",
     },
   });
@@ -292,7 +292,7 @@ test("rejects redirected targets and tampered executable plans", async (t) => {
     dependencies: {
       "@solid-native/core": "0.0.0",
       "@solid-native/navigation": "0.0.0",
-      "react-native": "0.87.0",
+      "react-native": "0.88.1",
       "react-native-screens": "4.27.0",
     },
   });
@@ -369,7 +369,7 @@ test("does not report success when pnpm leaves unpatched native bytes", async (t
     dependencies: {
       "@solid-native/core": "0.0.0",
       "@solid-native/navigation": "0.0.0",
-      "react-native": "0.87.0",
+      "react-native": "0.88.1",
       "react-native-screens": "4.27.0",
     },
   });
@@ -407,7 +407,7 @@ test("exposes a non-mutating machine-readable navigation recipe", async (t) => {
   const project = await temporaryProject(t, {
     dependencies: {
       "@solid-native/core": "0.0.0",
-      "react-native": "0.87.0",
+      "react-native": "0.88.1",
     },
   });
   const bin = new URL("../dist/bin.js", import.meta.url);

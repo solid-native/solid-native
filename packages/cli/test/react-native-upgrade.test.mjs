@@ -181,15 +181,15 @@ test("audits an isolated React Native candidate without promoting it", async (t)
   const source = path.join(root, "source");
   const candidate = path.join(root, "candidate");
   const sourceIdentity = await writeUpgradeProject(source, {
-    reactNativeVersion: "0.87.0",
-    hermesVersion: "250829098.0.16",
-    bytecodeVersion: 98,
+    reactNativeVersion: "0.88.1",
+    hermesVersion: "260318099.0.5",
+    bytecodeVersion: 99,
   });
   const candidateIdentity = await writeUpgradeProject(candidate, {
-    reactNativeVersion: "0.88.0-nightly-20260825-5a29c68af",
-    runtimeVersion: "0.88.0",
-    hermesVersion: "260318099.0.1",
-    bytecodeVersion: 99,
+    reactNativeVersion: "0.89.0-nightly-20261128-5a29c68af",
+    runtimeVersion: "0.89.0",
+    hermesVersion: "260901100.0.1",
+    bytecodeVersion: 100,
     additionalHeaders: ["react/renderer/core/NewCandidateAPI.h"],
   });
 
@@ -210,13 +210,13 @@ test("audits an isolated React Native candidate without promoting it", async (t)
   assert.equal(report.ok, true);
   assert.equal(report.candidateSupported, false);
   assert.equal(report.promotionReady, false);
-  assert.equal(report.source?.packageVersion, "0.87.0");
+  assert.equal(report.source?.packageVersion, "0.88.1");
   assert.equal(
     report.candidate?.packageVersion,
-    "0.88.0-nightly-20260825-5a29c68af",
+    "0.89.0-nightly-20261128-5a29c68af",
   );
-  assert.equal(report.candidate?.runtimeVersion, "0.88.0");
-  assert.equal(report.candidate?.hermesBytecodeVersion, 99);
+  assert.equal(report.candidate?.runtimeVersion, "0.89.0");
+  assert.equal(report.candidate?.hermesBytecodeVersion, 100);
   assert.deepEqual(report.boundary?.changedHeaders, [
     "react/renderer/uimanager/UIManager.h",
   ]);
@@ -237,15 +237,15 @@ test("rejects a guessed Hermes compiler instead of trusting a native build", asy
   const source = path.join(root, "source");
   const candidate = path.join(root, "candidate");
   const sourceIdentity = await writeUpgradeProject(source, {
-    reactNativeVersion: "0.87.0",
-    hermesVersion: "250829098.0.16",
-    bytecodeVersion: 98,
+    reactNativeVersion: "0.88.1",
+    hermesVersion: "260318099.0.5",
+    bytecodeVersion: 99,
   });
   const candidateIdentity = await writeUpgradeProject(candidate, {
-    reactNativeVersion: "0.88.0",
-    hermesVersion: "260318099.0.1",
-    declaredHermesVersion: "250829098.0.17",
-    bytecodeVersion: 99,
+    reactNativeVersion: "0.89.0",
+    hermesVersion: "260901100.0.1",
+    declaredHermesVersion: "260318099.0.6",
+    bytecodeVersion: 100,
   });
 
   const report = await auditNativeReactNativeUpgrade({
@@ -266,7 +266,7 @@ test("rejects a guessed Hermes compiler instead of trusting a native build", asy
   assert.match(
     report.checks.find((entry) => entry.id === "candidate.hermes.pair")
       ?.message,
-    /requires 260318099\.0\.1.*declares 250829098\.0\.17/u,
+    /requires 260901100\.0\.1.*declares 260318099\.0\.6/u,
   );
 });
 
@@ -275,16 +275,16 @@ test("requires the candidate Fabric boundary to name the exact package release",
   const source = path.join(root, "source");
   const candidate = path.join(root, "candidate");
   const sourceIdentity = await writeUpgradeProject(source, {
-    reactNativeVersion: "0.87.0",
-    hermesVersion: "250829098.0.16",
-    bytecodeVersion: 98,
+    reactNativeVersion: "0.88.1",
+    hermesVersion: "260318099.0.5",
+    bytecodeVersion: 99,
   });
   const candidateIdentity = await writeUpgradeProject(candidate, {
-    reactNativeVersion: "0.88.0-nightly-20260825-5a29c68af",
-    runtimeVersion: "0.88.0",
-    hermesVersion: "260318099.0.1",
-    bytecodeVersion: 99,
-    boundaryVersion: "0.88.0",
+    reactNativeVersion: "0.89.0-nightly-20261128-5a29c68af",
+    runtimeVersion: "0.89.0",
+    hermesVersion: "260901100.0.1",
+    bytecodeVersion: 100,
+    boundaryVersion: "0.89.0",
   });
 
   const report = await auditNativeReactNativeUpgrade({
@@ -306,7 +306,7 @@ test("requires the candidate Fabric boundary to name the exact package release",
     report.checks.find(
       (entry) => entry.id === "candidate.fabric-boundary.version",
     )?.message,
-    /declares React Native 0\.88\.0.*installs 0\.88\.0-nightly/u,
+    /declares React Native 0\.89\.0.*installs 0\.89\.0-nightly/u,
   );
 });
 

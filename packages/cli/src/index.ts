@@ -3143,13 +3143,13 @@ export async function runDoctor(
           "runtime.node",
           "Node.js",
           "pass",
-          `Node.js ${dependencies.nodeVersion} satisfies the React Native 0.87 toolchain requirement.`,
+          `Node.js ${dependencies.nodeVersion} satisfies the React Native 0.88 toolchain requirement.`,
         )
       : check(
           "runtime.node",
           "Node.js",
           "fail",
-          `Node.js ${dependencies.nodeVersion} is outside the React Native 0.87 toolchain range.`,
+          `Node.js ${dependencies.nodeVersion} is outside the React Native 0.88 toolchain range.`,
           "Install Node.js 22.13+, 24.3+, or 26+ before running Solid Native tooling.",
         ),
   );
@@ -3407,7 +3407,7 @@ export async function runDoctor(
 const PROJECT_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9]*$/u;
 const PACKAGE_NAME_PATTERN = /^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$/u;
 const CREATE_TEMPLATE_DIRECTORY = fileURLToPath(
-  new URL("../templates/react-native-0.87", import.meta.url),
+  new URL("../templates/react-native-0.88", import.meta.url),
 );
 const requireFromCli = createRequire(import.meta.url);
 const SOLID_NATIVE_DEPENDENCY_VERSION =
@@ -3751,6 +3751,12 @@ export async function applyNativeCreateTemplate(
       plan.projectName,
       "AppDelegate.swift",
     ),
+    sceneDelegate: path.join(
+      target,
+      "ios",
+      plan.projectName,
+      "SceneDelegate.swift",
+    ),
   };
   const [
     packageManifest,
@@ -3762,6 +3768,7 @@ export async function applyNativeCreateTemplate(
     podfile,
     infoPlist,
     appDelegate,
+    sceneDelegate,
   ] = await Promise.all([
     readFile(paths.packageManifest, "utf8"),
     readFile(paths.gitIgnore, "utf8"),
@@ -3772,6 +3779,17 @@ export async function applyNativeCreateTemplate(
     readFile(paths.podfile, "utf8"),
     readFile(paths.infoPlist, "utf8"),
     readFile(paths.appDelegate, "utf8"),
+    readFile(paths.sceneDelegate, "utf8").catch((error: unknown) => {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "ENOENT"
+      ) {
+        return undefined;
+      }
+      throw error;
+    }),
   ]);
 
   requireGeneratedMarker(
@@ -3784,11 +3802,24 @@ export async function applyNativeCreateTemplate(
     "ReactActivity",
     "android MainActivity.kt",
   );
-  requireGeneratedMarker(
-    appDelegate,
-    "RCTReactNativeFactory",
-    "iOS AppDelegate.swift",
-  );
+  if (sceneDelegate !== undefined) {
+    requireGeneratedMarker(
+      appDelegate,
+      "UIApplicationDelegate",
+      "iOS AppDelegate.swift",
+    );
+    requireGeneratedMarker(
+      sceneDelegate,
+      "RCTReactNativeFactory",
+      "iOS SceneDelegate.swift",
+    );
+  } else {
+    requireGeneratedMarker(
+      appDelegate,
+      "RCTReactNativeFactory",
+      "iOS AppDelegate.swift",
+    );
+  }
 
   const gradleIntegration = `apply plugin: "com.facebook.react"
 
@@ -3861,12 +3892,19 @@ platform :ios`;
   pod 'SolidNativeFabric', :path => solid_native_fabric_host_native_path`,
     "ios/Podfile",
   );
-  const nextInfoPlist = replaceGeneratedMarker(
+  const hasSceneManifest = infoPlist.includes(
+    "<key>UIApplicationSceneManifest</key>",
+  );
+  const hasStatusBarAppearance = infoPlist.includes(
+    "<key>UIViewControllerBasedStatusBarAppearance</key>",
+  );
+  let nextInfoPlist = replaceGeneratedMarker(
     infoPlist,
     "\t<key>NSLocationWhenInUseUsageDescription</key>\n\t<string></string>\n",
-    `\t<key>UIViewControllerBasedStatusBarAppearance</key>
-\t<true/>
-\t<key>UIApplicationSceneManifest</key>
+    `${hasStatusBarAppearance ? "" : "\t<key>UIViewControllerBasedStatusBarAppearance</key>\n\t<true/>\n"}${
+      hasSceneManifest
+        ? ""
+        : `\t<key>UIApplicationSceneManifest</key>
 \t<dict>
 \t\t<key>UIApplicationSupportsMultipleScenes</key>
 \t\t<false/>
@@ -3883,9 +3921,30 @@ platform :ios`;
 \t\t\t</array>
 \t\t</dict>
 \t</dict>
-`,
+`
+    }`,
     "iOS Info.plist",
   );
+  if (hasSceneManifest) {
+    nextInfoPlist = replaceGeneratedMarker(
+      nextInfoPlist,
+      "<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>",
+      "<string>$(PRODUCT_MODULE_NAME).SolidNativeSceneDelegate</string>",
+      "iOS Info.plist",
+    );
+    if (nextInfoPlist.includes("<string>Default Configuration</string>")) {
+      nextInfoPlist = nextInfoPlist.replace(
+        "<string>Default Configuration</string>",
+        "<string>Solid Native</string>",
+      );
+    }
+  }
+  if (hasStatusBarAppearance) {
+    nextInfoPlist = nextInfoPlist.replace(
+      /<key>UIViewControllerBasedStatusBarAppearance<\/key>\s*<false\/>/u,
+      "<key>UIViewControllerBasedStatusBarAppearance</key>\n\t<true/>",
+    );
+  }
 
   const replacements = {
     ANDROID_PACKAGE: plan.packageName,
@@ -3972,6 +4031,14 @@ platform :ios`;
     writeFile(paths.gradleProperties, nextGradleProperties),
     writeFile(paths.podfile, nextPodfile),
     writeFile(paths.infoPlist, nextInfoPlist),
+    ...(sceneDelegate === undefined
+      ? []
+      : [
+          writeFile(
+            paths.sceneDelegate,
+            "// Scene lifecycle ownership lives in SolidNativeSceneDelegate inside AppDelegate.swift.\n",
+          ),
+        ]),
     writeFile(
       path.join(target, "tsconfig.json"),
       `${JSON.stringify(
@@ -4880,7 +4947,7 @@ async function createSolidBindingInput(
 ): Promise<NativeSolidBindingInput> {
   if (Array.isArray(config.libraries)) {
     throw new TypeError(
-      `${packageName} uses the deprecated codegenConfig.libraries shape; migrate it to one React Native 0.87 Codegen config before generating Solid bindings.`,
+      `${packageName} uses the deprecated codegenConfig.libraries shape; migrate it to one React Native 0.88 Codegen config before generating Solid bindings.`,
     );
   }
   const kind = config.type;

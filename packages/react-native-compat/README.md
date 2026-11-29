@@ -10,7 +10,7 @@ explicit and independently reviewable:
 - the matching Hermes compiler release;
 - the matching Hermes bytecode format.
 
-Those values happen to share the same `0.87.0` package/runtime string in the
+Those values happen to share the same `0.88.1` package/runtime string in the
 current stable backend. They must not be treated as one identity: React Native
 nightly packages retain a prerelease suffix while their native runtime exposes
 only major, minor, and patch numbers.

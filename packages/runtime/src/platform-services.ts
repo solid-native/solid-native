@@ -1,5 +1,5 @@
 import {
-  REACT_NATIVE_0_87_RELEASE,
+  REACT_NATIVE_0_88_RELEASE,
   assertVerifiedReactNativePlatform,
 } from "@solid-native/react-native-compat";
 
@@ -61,7 +61,7 @@ export type NativeKeyboardState =
 
 export interface NativePlatformFingerprint {
   readonly backend: "react-native";
-  readonly backendVersion: typeof REACT_NATIVE_0_87_RELEASE.runtimeVersion;
+  readonly backendVersion: typeof REACT_NATIVE_0_88_RELEASE.runtimeVersion;
   readonly platform: "android" | "ios";
 }
 

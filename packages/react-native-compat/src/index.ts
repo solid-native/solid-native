@@ -18,7 +18,7 @@ export interface VerifiedReactNativeRelease {
 
 export interface VerifiedReactNativePlatform {
   readonly platform: ReactNativePlatform;
-  readonly runtimeVersion: typeof REACT_NATIVE_0_87_RELEASE.runtimeVersion;
+  readonly runtimeVersion: typeof REACT_NATIVE_0_88_RELEASE.runtimeVersion;
 }
 
 /**
@@ -28,13 +28,16 @@ export interface VerifiedReactNativePlatform {
  * nightly package has a prerelease suffix while PlatformConstants exposes only
  * its normalized major/minor/patch tuple.
  */
-export const REACT_NATIVE_0_87_RELEASE = Object.freeze({
-  packageVersion: "0.87.0",
-  runtimeVersion: "0.87.0",
-  runtimeVersionParts: Object.freeze({ major: 0, minor: 87, patch: 0 }),
-  hermesCompilerVersion: "250829098.0.16",
-  hermesBytecodeVersion: 98,
+export const REACT_NATIVE_0_88_RELEASE = Object.freeze({
+  packageVersion: "0.88.1",
+  runtimeVersion: "0.88.1",
+  runtimeVersionParts: Object.freeze({ major: 0, minor: 88, patch: 1 }),
+  hermesCompilerVersion: "260318099.0.5",
+  hermesBytecodeVersion: 99,
 }) satisfies VerifiedReactNativeRelease;
+
+/** Version-neutral alias for the active verified React Native release. */
+export const VERIFIED_REACT_NATIVE_RELEASE = REACT_NATIVE_0_88_RELEASE;
 
 function record(
   value: unknown,
@@ -77,14 +80,14 @@ export function assertVerifiedReactNativePlatform(
       "PlatformConstants.reactNativeVersion.patch",
     ),
   };
-  const expected = REACT_NATIVE_0_87_RELEASE.runtimeVersionParts;
+  const expected = REACT_NATIVE_0_88_RELEASE.runtimeVersionParts;
   if (
     observed.major !== expected.major ||
     observed.minor !== expected.minor ||
     observed.patch !== expected.patch
   ) {
     throw new Error(
-      `${capability} is verified only with React Native runtime ${REACT_NATIVE_0_87_RELEASE.runtimeVersion}; received ${String(observed.major)}.${String(observed.minor)}.${String(observed.patch)}.`,
+      `${capability} is verified only with React Native runtime ${REACT_NATIVE_0_88_RELEASE.runtimeVersion}; received ${String(observed.major)}.${String(observed.minor)}.${String(observed.patch)}.`,
     );
   }
 
@@ -104,6 +107,6 @@ export function assertVerifiedReactNativePlatform(
 
   return Object.freeze({
     platform,
-    runtimeVersion: REACT_NATIVE_0_87_RELEASE.runtimeVersion,
+    runtimeVersion: REACT_NATIVE_0_88_RELEASE.runtimeVersion,
   });
 }

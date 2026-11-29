@@ -87,7 +87,7 @@
             },
             {
               "path": "ios/SolidNativeE2EUITests/SolidNativeE2EUITests.swift",
-              "sha256": "ccee973c98014bab9ef402334e786770dd9dc427f4c1ad30c15b3552481430d0"
+              "sha256": "581fa6b66126335ebf735ed2bf902bd2348451f19c467d2e4b71ec774ee9a349"
             },
             {
               "path": "scripts/ios-notifications-test.sh",
@@ -242,7 +242,7 @@
             },
             {
               "path": "ios/SolidNativeE2EUITests/SolidNativeE2EUITests.swift",
-              "sha256": "ccee973c98014bab9ef402334e786770dd9dc427f4c1ad30c15b3552481430d0"
+              "sha256": "581fa6b66126335ebf735ed2bf902bd2348451f19c467d2e4b71ec774ee9a349"
             },
             {
               "path": "scripts/ios-navigation-restoration-test.sh",
@@ -270,7 +270,7 @@
             },
             {
               "path": "ios/SolidNativeE2EUITests/SolidNativeE2EUITests.swift",
-              "sha256": "ccee973c98014bab9ef402334e786770dd9dc427f4c1ad30c15b3552481430d0"
+              "sha256": "581fa6b66126335ebf735ed2bf902bd2348451f19c467d2e4b71ec774ee9a349"
             },
             {
               "path": "scripts/ios-navigation-sheet-test.sh",
@@ -298,7 +298,7 @@
             },
             {
               "path": "ios/SolidNativeE2EUITests/SolidNativeE2EUITests.swift",
-              "sha256": "ccee973c98014bab9ef402334e786770dd9dc427f4c1ad30c15b3552481430d0"
+              "sha256": "581fa6b66126335ebf735ed2bf902bd2348451f19c467d2e4b71ec774ee9a349"
             },
             {
               "path": "scripts/ios-navigation-restoration-test.sh",
@@ -330,7 +330,7 @@
             },
             {
               "path": "ios/SolidNativeE2EUITests/SolidNativeE2EUITests.swift",
-              "sha256": "ccee973c98014bab9ef402334e786770dd9dc427f4c1ad30c15b3552481430d0"
+              "sha256": "581fa6b66126335ebf735ed2bf902bd2348451f19c467d2e4b71ec774ee9a349"
             },
             {
               "path": "scripts/ios-tabs-product-test.sh",
@@ -354,7 +354,7 @@
             },
             {
               "path": "ios/SolidNativeE2EUITests/SolidNativeE2EUITests.swift",
-              "sha256": "ccee973c98014bab9ef402334e786770dd9dc427f4c1ad30c15b3552481430d0"
+              "sha256": "581fa6b66126335ebf735ed2bf902bd2348451f19c467d2e4b71ec774ee9a349"
             },
             {
               "path": "scripts/ios-navigation-restoration-test.sh",
@@ -382,7 +382,7 @@
             },
             {
               "path": "ios/SolidNativeE2EUITests/SolidNativeE2EUITests.swift",
-              "sha256": "ccee973c98014bab9ef402334e786770dd9dc427f4c1ad30c15b3552481430d0"
+              "sha256": "581fa6b66126335ebf735ed2bf902bd2348451f19c467d2e4b71ec774ee9a349"
             },
             {
               "path": "scripts/ios-tabs-test.sh",
@@ -410,7 +410,7 @@
             },
             {
               "path": "ios/SolidNativeE2EUITests/SolidNativeE2EUITests.swift",
-              "sha256": "ccee973c98014bab9ef402334e786770dd9dc427f4c1ad30c15b3552481430d0"
+              "sha256": "581fa6b66126335ebf735ed2bf902bd2348451f19c467d2e4b71ec774ee9a349"
             },
             {
               "path": "scripts/ios-tabs-test.sh",

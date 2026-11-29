@@ -205,7 +205,7 @@ function ReactListControlApplication() {
           mountedRowCount: mountedKeys.size,
           containsFirstRow: visibleKeys.current.has("item-0"),
           runtime: "react-native-fabric",
-          runtimeVersion: "0.87.0",
+          runtimeVersion: "0.88.1",
           platform: "android",
         })}`,
       );

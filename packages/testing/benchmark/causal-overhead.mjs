@@ -79,7 +79,7 @@ function createTelemetry(mode, metadata) {
       sink() {},
       resource: {
         runtimeName: "react-native-fabric",
-        runtimeVersion: "0.87.0",
+        runtimeVersion: "0.88.1",
         hostContractVersion: 1,
         platform: "benchmark",
         buildFingerprint: "local:benchmark",

@@ -214,7 +214,7 @@ function commandResult(stdout = "", stderr = "") {
   return { exitCode: 0, stdout, stderr, timedOut: false };
 }
 
-function reactNativeBoundaryFixture(reactNativeVersion = "0.87.0") {
+function reactNativeBoundaryFixture(reactNativeVersion = "0.88.1") {
   return {
     schemaVersion: 1,
     reactNativeVersion,
@@ -299,8 +299,8 @@ async function installSolidNativeMetro(project, version = "0.0.0") {
 async function installReactNativeHermesPair(
   project,
   {
-    reactNativeVersion = "0.87.0",
-    requiredCompilerVersion = "250829098.0.16",
+    reactNativeVersion = "0.88.1",
+    requiredCompilerVersion = "260318099.0.5",
     installedCompilerVersion = requiredCompilerVersion,
   } = {},
 ) {
@@ -336,7 +336,7 @@ async function installReactNativeHermesPair(
     ...binaries.map((binary) =>
       writeFile(
         binary,
-        `#!/bin/sh\necho 'Hermes release version: ${installedCompilerVersion}'\necho 'HBC bytecode version: 98'\n`,
+        `#!/bin/sh\necho 'Hermes release version: ${installedCompilerVersion}'\necho 'HBC bytecode version: 99'\n`,
       ),
     ),
   ]);
@@ -374,7 +374,7 @@ async function installNavigationBackendFixture(project) {
     schemaVersion: 1,
     packageName: "react-native-screens",
     packageVersion: "4.27.0",
-    reactNativeVersion: "0.87.0",
+    reactNativeVersion: "0.88.1",
     patch: {
       path: patchRelativePath,
       sha256: createHash("sha256").update(patchSource).digest("hex"),
@@ -431,14 +431,14 @@ const verifiedApplicationDependencies = {
   "@solid-native/fabric-host": "0.0.0",
   "@solid-native/metro": "0.0.0",
   "@solid-native/runtime": "0.0.0",
-  "react-native": "0.87.0",
+  "react-native": "0.88.1",
   "solid-js": "2.0.4",
 };
 
 const verifiedApplicationDevDependencies = {
-  "@react-native/codegen": "0.87.0",
-  "@react-native/gradle-plugin": "0.87.0",
-  "hermes-compiler": "250829098.0.16",
+  "@react-native/codegen": "0.88.1",
+  "@react-native/gradle-plugin": "0.88.1",
+  "hermes-compiler": "260318099.0.5",
 };
 
 async function writeGeneratedReactNativeProject(
@@ -479,19 +479,19 @@ async function writeGeneratedReactNativeProject(
           test: "jest",
         },
         dependencies: {
-          react: "19.2.3",
-          "react-native": "0.87.0",
-          "@react-native/new-app-screen": "0.87.0",
+          react: "19.3.0",
+          "react-native": "0.88.1",
+          "@react-native/new-app-screen": "0.88.1",
           "react-native-safe-area-context": "^5.5.2",
         },
         devDependencies: {
           "@react-native-community/cli": "20.2.0",
           "@react-native-community/cli-platform-android": "20.2.0",
           "@react-native-community/cli-platform-ios": "20.2.0",
-          "@react-native/babel-preset": "0.87.0",
-          "@react-native/metro-config": "0.87.0",
-          "@react-native/typescript-config": "0.87.0",
-          "@react-native/jest-preset": "0.87.0",
+          "@react-native/babel-preset": "0.88.1",
+          "@react-native/metro-config": "0.88.1",
+          "@react-native/typescript-config": "0.88.1",
+          "@react-native/jest-preset": "0.88.1",
           "@types/jest": "^29.0.0",
           jest: "^29.0.0",
           typescript: "^6.0.0",
@@ -542,11 +542,42 @@ async function writeGeneratedReactNativeProject(
     ),
     writeFile(
       path.join(iosApplication, "AppDelegate.swift"),
-      "import UIKit\nlet factory = RCTReactNativeFactory()\n",
+      "import UIKit\n@main\nclass AppDelegate: UIResponder, UIApplicationDelegate {}\n",
+    ),
+    writeFile(
+      path.join(iosApplication, "SceneDelegate.swift"),
+      "import UIKit\nclass SceneDelegate: UIResponder, UIWindowSceneDelegate {\n  let factory = RCTReactNativeFactory()\n}\n",
     ),
     writeFile(
       path.join(iosApplication, "Info.plist"),
-      "<plist>\n\t<key>NSLocationWhenInUseUsageDescription</key>\n\t<string></string>\n</plist>\n",
+      [
+        "<plist>",
+        "<dict>",
+        "\t<key>NSLocationWhenInUseUsageDescription</key>",
+        "\t<string></string>",
+        "\t<key>UIApplicationSceneManifest</key>",
+        "\t<dict>",
+        "\t\t<key>UIApplicationSupportsMultipleScenes</key>",
+        "\t\t<false/>",
+        "\t\t<key>UISceneConfigurations</key>",
+        "\t\t<dict>",
+        "\t\t\t<key>UIWindowSceneSessionRoleApplication</key>",
+        "\t\t\t<array>",
+        "\t\t\t\t<dict>",
+        "\t\t\t\t\t<key>UISceneConfigurationName</key>",
+        "\t\t\t\t\t<string>Default Configuration</string>",
+        "\t\t\t\t\t<key>UISceneDelegateClassName</key>",
+        "\t\t\t\t\t<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>",
+        "\t\t\t\t</dict>",
+        "\t\t\t</array>",
+        "\t\t</dict>",
+        "\t</dict>",
+        "\t<key>UIViewControllerBasedStatusBarAppearance</key>",
+        "\t<true/>",
+        "</dict>",
+        "</plist>",
+        "",
+      ].join("\n"),
     ),
     writeFile(
       path.join(project, "App.tsx"),
@@ -625,13 +656,13 @@ test("accepts a fully configured device-verified application", async (t) => {
           "@solid-native/fabric-host": "0.0.0",
           "@solid-native/metro": "0.0.0",
           "@solid-native/runtime": "0.0.0",
-          "react-native": "0.87.0",
+          "react-native": "0.88.1",
           "solid-js": "2.0.4",
         },
         devDependencies: {
-          "@react-native/codegen": "0.87.0",
-          "@react-native/gradle-plugin": "0.87.0",
-          "hermes-compiler": "250829098.0.16",
+          "@react-native/codegen": "0.88.1",
+          "@react-native/gradle-plugin": "0.88.1",
+          "hermes-compiler": "260318099.0.5",
         },
       }),
     ),
@@ -832,7 +863,7 @@ test("accepts a fully configured device-verified application", async (t) => {
         switch (path.basename(command)) {
           case "hermesc":
             return commandResult(
-              "Hermes release version: 250829098.0.16\nHBC bytecode version: 98",
+              "Hermes release version: 260318099.0.5\nHBC bytecode version: 99",
             );
           case "java":
             return commandResult("", 'openjdk version "21.0.2"');
@@ -996,7 +1027,7 @@ test("rejects an incomplete Solid compiler and application bootstrap", async (t)
         "@solid-native/core": "0.0.0",
         "@solid-native/fabric-host": "0.0.0",
         "@solid-native/runtime": "0.0.0",
-        "react-native": "0.87.0",
+        "react-native": "0.88.1",
         "solid-js": "^2.0.0",
       },
     }),
@@ -1048,14 +1079,14 @@ test("rejects a React Native/Hermes compiler mismatch before native build", asyn
     installSolidNativePair(project),
     installVerifiedJavaScriptApplication(project),
     installReactNativeHermesPair(project, {
-      requiredCompilerVersion: "260318099.0.1",
-      installedCompilerVersion: "250829098.0.16",
+      requiredCompilerVersion: "260901100.0.1",
+      installedCompilerVersion: "260318099.0.5",
     }),
   ]);
 
   await assert.rejects(
     createNativeBuildPlan({ cwd: project, platform: "android" }),
-    /requires hermes-compiler 260318099\.0\.1 but the application resolves 250829098\.0\.16/u,
+    /requires hermes-compiler 260901100\.0\.1 but the application resolves 260318099\.0\.5/u,
   );
 });
 
@@ -1083,7 +1114,7 @@ test("rejects a compiler that reports the wrong Hermes bytecode format", async (
       async runCommand(command) {
         assert.equal(path.basename(command), "hermesc");
         return commandResult(
-          "Hermes release version: 250829098.0.16\nHBC bytecode version: 99",
+          "Hermes release version: 260318099.0.5\nHBC bytecode version: 100",
         );
       },
     },
@@ -1096,7 +1127,7 @@ test("rejects a compiler that reports the wrong Hermes bytecode format", async (
   );
   assert.equal(pair?.status, "pass");
   assert.equal(bytecode?.status, "fail");
-  assert.match(bytecode?.message ?? "", /emits HBC 99.*HBC 98/u);
+  assert.match(bytecode?.message ?? "", /emits HBC 100.*HBC 99/u);
   assert.match(bytecode?.remediation ?? "", /aborts at application launch/u);
 });
 
@@ -1148,7 +1179,7 @@ test("verifies the installed native navigation backend bytes", async (t) => {
     JSON.stringify({
       dependencies: {
         "@solid-native/navigation": "0.0.0",
-        "react-native": "0.87.0",
+        "react-native": "0.88.1",
         "react-native-screens": "4.27.0",
       },
     }),
@@ -1239,7 +1270,7 @@ test("reports actionable backend and host failures", async (t) => {
         dependencies: {
           "@solid-native/core": "0.0.0",
           "@solid-native/fabric-host": "0.0.0",
-          "react-native": "^0.87.0",
+          "react-native": "^0.88.1",
         },
       }),
     ),
@@ -1275,7 +1306,7 @@ test("reports actionable backend and host failures", async (t) => {
   assert.match(
     report.checks.find((entry) => entry.id === "project.react-native")
       ?.remediation,
-    /exactly 0\.87\.0/u,
+    /exactly 0\.88\.1/u,
   );
 });
 
@@ -1290,7 +1321,7 @@ test("rejects the legacy iOS smoke bootstrap for production runs", async (t) => 
           "@solid-native/core": "0.0.0",
           "@solid-native/fabric-host": "0.0.0",
           "@solid-native/runtime": "0.0.0",
-          "react-native": "0.87.0",
+          "react-native": "0.88.1",
         },
       }),
     ),
@@ -1338,7 +1369,7 @@ test("rejects an Android project with an incomplete native startup chain", async
           "@solid-native/core": "0.0.0",
           "@solid-native/fabric-host": "0.0.0",
           "@solid-native/runtime": "0.0.0",
-          "react-native": "0.87.0",
+          "react-native": "0.88.1",
         },
       }),
     ),
@@ -1400,7 +1431,7 @@ test("rejects mismatched declared Solid Native releases", async (t) => {
         "@solid-native/core": "0.4.0",
         "@solid-native/fabric-host": "0.4.0",
         "@solid-native/runtime": "0.5.0",
-        "react-native": "0.87.0",
+        "react-native": "0.88.1",
       },
     }),
   );
@@ -1447,7 +1478,7 @@ test("rejects an installed Fabric Host missing its platform export", async (t) =
           "@solid-native/core": "0.4.0",
           "@solid-native/fabric-host": "0.4.0",
           "@solid-native/runtime": "0.4.0",
-          "react-native": "0.87.0",
+          "react-native": "0.88.1",
         },
       }),
     ),
@@ -1489,7 +1520,7 @@ test("rejects a missing or incompatible installed React Native boundary", async 
       "@solid-native/core": "0.4.0",
       "@solid-native/fabric-host": "0.4.0",
       "@solid-native/runtime": "0.4.0",
-      "react-native": "0.87.0",
+      "react-native": "0.88.1",
     },
   };
 
@@ -1532,7 +1563,7 @@ test("rejects a missing or incompatible installed React Native boundary", async 
       "native",
       "react-native-boundary.json",
     ),
-    JSON.stringify(reactNativeBoundaryFixture("0.88.0")),
+    JSON.stringify(reactNativeBoundaryFixture("0.89.0")),
   );
   const incompatibleReport = await runDoctor({
     cwd: incompatible,
@@ -1543,11 +1574,11 @@ test("rejects a missing or incompatible installed React Native boundary", async 
     incompatibleReport.checks.find(
       (entry) => entry.id === "project.solid-native-installation",
     )?.message,
-    /does not contain the verified React Native 0\.87\.0 boundary inventory/u,
+    /does not contain the verified React Native 0\.88\.1 boundary inventory/u,
   );
 });
 
-test("matches the React Native 0.87 Node.js engine range", async (t) => {
+test("matches the React Native 0.88 Node.js engine range", async (t) => {
   const project = await temporaryProject(t);
   const versions = new Map([
     ["22.12.0", false],
@@ -1617,7 +1648,7 @@ test("inherits the pinned package manager from a monorepo root", async (t) => {
           "@solid-native/core": "0.0.0",
           "@solid-native/fabric-host": "0.0.0",
           "@solid-native/runtime": "0.0.0",
-          "react-native": "0.87.0",
+          "react-native": "0.88.1",
         },
       }),
     ),
@@ -1679,7 +1710,7 @@ test("builds a fail-closed React Native 0.87 create plan", async (t) => {
     "init",
     "DemoApp",
     "--version",
-    "0.87.0",
+    "0.88.1",
     "--directory",
     targetDirectory,
   ]);
@@ -1747,7 +1778,7 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
   );
   assert.equal(manifest.name, "demo-app");
   assert.equal(manifest.packageManager, "pnpm@9.15.0");
-  assert.equal(manifest.dependencies["react-native"], "0.87.0");
+  assert.equal(manifest.dependencies["react-native"], "0.88.1");
   assert.equal(manifest.dependencies["@solid-native/accessibility"], "0.0.0");
   assert.equal(manifest.dependencies["@solid-native/animation"], "0.0.0");
   assert.equal(manifest.dependencies["@solid-native/core"], "0.0.0");
@@ -1764,10 +1795,10 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
   assert.equal(manifest.dependencies["solid-js"], "2.0.4");
   assert.equal(
     manifest.devDependencies["@react-native/gradle-plugin"],
-    "0.87.0",
+    "0.88.1",
   );
-  assert.equal(manifest.devDependencies["@react-native/codegen"], "0.87.0");
-  assert.equal(manifest.devDependencies["hermes-compiler"], "250829098.0.16");
+  assert.equal(manifest.devDependencies["@react-native/codegen"], "0.88.1");
+  assert.equal(manifest.devDependencies["hermes-compiler"], "260318099.0.5");
   assert.equal(manifest.devDependencies["@solid-native/testing"], "0.0.0");
   assert.equal(manifest.devDependencies["@types/node"], "^22.10.0");
   assert.equal(
@@ -1985,6 +2016,25 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
   assert.match(delegate, /sceneDidDisconnect[\s\S]*disconnectScene\(scene\)/u);
   assert.doesNotMatch(delegate, /UIWindow\(frame:|applicationDidBecomeActive/u);
   assert.match(infoPlist, /UIApplicationSceneManifest/u);
+  assert.equal(
+    (infoPlist.match(/<key>UIApplicationSceneManifest<\/key>/gu) ?? []).length,
+    1,
+  );
+  assert.equal(
+    (
+      infoPlist.match(
+        /<key>UIViewControllerBasedStatusBarAppearance<\/key>/gu,
+      ) ?? []
+    ).length,
+    1,
+  );
+  assert.match(
+    await readFile(
+      path.join(project, "ios", "DemoApp", "SceneDelegate.swift"),
+      "utf8",
+    ),
+    /SolidNativeSceneDelegate/u,
+  );
   assert.match(
     infoPlist,
     /UIApplicationSupportsMultipleScenes<\/key>\s*<false\/>/u,
@@ -3269,7 +3319,7 @@ test(
     const created = JSON.parse(stdout).manifest;
     assert.equal(created.embeddedBundle.path, "assets/index.android.bundle");
     assert.equal(created.embeddedBundle.format, "hermes-bytecode");
-    assert.equal(created.embeddedBundle.bytecodeVersion, 98);
+    assert.equal(created.embeddedBundle.bytecodeVersion, 99);
     assert.equal(created.embeddedBundle.bytes, compiledBundle.length);
     assert.match(created.embeddedBundle.sourceSha1, /^[a-f0-9]{40}$/u);
     assert.match(created.embeddedBundle.sha256, /^[a-f0-9]{64}$/u);
@@ -5093,14 +5143,14 @@ test("rejects run plans outside the verified backend contract", async (t) => {
           "@solid-native/core": "0.0.0",
           "@solid-native/fabric-host": "0.0.0",
           "@solid-native/runtime": "0.0.0",
-          "react-native": "^0.87.0",
+          "react-native": "^0.88.1",
         },
       }),
     ),
   ]);
   await assert.rejects(
     createNativeRunPlan({ cwd: project, platform: "android" }),
-    /only exact 0\.87\.0 is device-verified/u,
+    /only exact 0\.88\.1 is device-verified/u,
   );
 });
 
@@ -5119,7 +5169,7 @@ test("rejects run plans from an incomplete installed Fabric Host", async (t) => 
           "@solid-native/core": "0.0.0",
           "@solid-native/fabric-host": "0.0.0",
           "@solid-native/runtime": "0.0.0",
-          "react-native": "0.87.0",
+          "react-native": "0.88.1",
         },
       }),
     ),
@@ -5148,7 +5198,7 @@ test("rejects run, build, bundle, and start plans with an incomplete Solid compi
           "@solid-native/core": "0.0.0",
           "@solid-native/fabric-host": "0.0.0",
           "@solid-native/runtime": "0.0.0",
-          "react-native": "0.87.0",
+          "react-native": "0.88.1",
         },
       }),
     ),
@@ -5230,7 +5280,7 @@ test("builds inspectable application-local Codegen plans", async (t) => {
           "@solid-native/core": "0.0.0",
           "@solid-native/fabric-host": "0.0.0",
           "@solid-native/runtime": "0.0.0",
-          "react-native": "0.87.0",
+          "react-native": "0.88.1",
         },
       }),
     ),
@@ -5489,7 +5539,7 @@ test("generates raw TurboModule and mixed Solid bindings", async (t) => {
         "@solid-native/core": "0.0.0",
         "@solid-native/fabric-host": "0.0.0",
         "@solid-native/runtime": "0.0.0",
-        "react-native": "0.87.0",
+        "react-native": "0.88.1",
       },
     });
   await Promise.all([
@@ -5589,7 +5639,7 @@ test("combines explicitly selected dependency Codegen into one Solid module", as
           "@solid-native/fabric-host": "0.0.0",
           "@solid-native/runtime": "0.0.0",
           [packageName]: "1.0.0",
-          "react-native": "0.87.0",
+          "react-native": "0.88.1",
         },
       }),
     ),

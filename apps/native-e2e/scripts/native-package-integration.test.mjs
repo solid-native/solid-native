@@ -9,7 +9,7 @@ import {
   VERIFIED_REACT_NATIVE_PACKAGE_VERSION,
   VERIFIED_REACT_NATIVE_RUNTIME_VERSION,
 } from "@solid-native/cli";
-import { REACT_NATIVE_0_87_BACKEND } from "@solid-native/fabric-host";
+import { REACT_NATIVE_0_88_BACKEND } from "@solid-native/fabric-host";
 
 const require = createRequire(new URL("../package.json", import.meta.url));
 
@@ -37,7 +37,7 @@ test("invalidates native layout for changed child families without treating prop
 });
 
 test("keeps package, runtime, Hermes, and native host identities aligned", () => {
-  const release = REACT_NATIVE_0_87_BACKEND;
+  const release = REACT_NATIVE_0_88_BACKEND;
   const applicationManifest = JSON.parse(read("../package.json"));
   const nativeHeader = read(
     "../../../packages/fabric-host/native/fabric/SolidNativeFabricApi.h",

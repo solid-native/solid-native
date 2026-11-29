@@ -1,7 +1,7 @@
 # Reviewed React Native Fabric boundary
 
 This directory is the exact-release native seam for the Solid Native Fabric
-backend. React Native 0.87.0 remains the only supported and device-verified
+backend. React Native 0.88.1 remains the only supported and device-verified
 release. Application-facing packages must not include these headers or expose
 React Native types.
 
@@ -29,7 +29,7 @@ rewriting the implementation namespace or Podspec. That compile selection is
 not a support claim: the public compatibility matrix remains fail-closed until
 all qualification gates are complete.
 
-The current manifest selects React Native `0.87.0`. The CocoaPods target and
+The current manifest selects React Native `0.88.1`. The CocoaPods target and
 package-owned Android CMake/Kotlin seam compile the same portable transaction coordinator with
 direct calls to:
 

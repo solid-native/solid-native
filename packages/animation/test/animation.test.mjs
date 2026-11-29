@@ -205,7 +205,7 @@ test("binds one product animation ref after native mount and owns its lifetime",
   const binding = {
     contractVersion: 1,
     backend: "react-native-fabric",
-    backendVersion: "0.87.0",
+    backendVersion: "0.88.1",
     platform: "android",
     getSurfaceInfo() {
       return {

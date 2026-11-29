@@ -22,7 +22,7 @@
     "test": "pnpm build && node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@react-native/codegen": "0.87.0",
+    "@react-native/codegen": "0.88.1",
     "@solid-native/host-contract": "workspace:*"
   },
   "devDependencies": {

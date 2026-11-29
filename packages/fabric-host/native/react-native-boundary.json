@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reactNativeVersion": "0.87.0",
+  "reactNativeVersion": "0.88.1",
   "nativeHeaders": [
     "React/RCTBridge.h",
     "React/RCTConstants.h",
@@ -69,27 +69,27 @@
     },
     {
       "name": "React-Fabric/core",
-      "version": "= 0.87.0"
+      "version": "= 0.88.1"
     },
     {
       "name": "React-Fabric/mounting",
-      "version": "= 0.87.0"
+      "version": "= 0.88.1"
     },
     {
       "name": "React-Fabric/uimanager",
-      "version": "= 0.87.0"
+      "version": "= 0.88.1"
     },
     {
       "name": "React-RCTFabric",
-      "version": "= 0.87.0"
+      "version": "= 0.88.1"
     },
     {
       "name": "React-RuntimeApple",
-      "version": "= 0.87.0"
+      "version": "= 0.88.1"
     },
     {
       "name": "React-jsi",
-      "version": "= 0.87.0"
+      "version": "= 0.88.1"
     },
     {
       "name": "ReactCodegen",

@@ -349,7 +349,7 @@ test("attaches immutable runtime and delivery identity to every record", () => {
   const nativeCompatibilityFingerprint = `sha256:${"c".repeat(64)}`;
   const resource = {
     runtimeName: "react-native-fabric",
-    runtimeVersion: "0.87.0",
+    runtimeVersion: "0.88.1",
     hostContractVersion: 1,
     platform: "android",
     buildFingerprint: "ci/482:aarch64",
@@ -384,7 +384,7 @@ test("attaches immutable runtime and delivery identity to every record", () => {
 
   const expected = {
     "resource.runtime.name": "react-native-fabric",
-    "resource.runtime.version": "0.87.0",
+    "resource.runtime.version": "0.88.1",
     "resource.runtime.host_contract_version": 1,
     "resource.platform": "android",
     "resource.build.fingerprint": "ci/482:aarch64",
@@ -424,7 +424,7 @@ test("binds one input-verified release identity to every record", () => {
     sink: (record) => records.push(record),
     resource: {
       runtimeName: "react-native-fabric",
-      runtimeVersion: "0.87.0",
+      runtimeVersion: "0.88.1",
       hostContractVersion: 1,
       platform: "ios",
       buildFingerprint: "ci/482:arm64",
@@ -451,7 +451,7 @@ test("binds one input-verified release identity to every record", () => {
 
   const expected = {
     "resource.runtime.name": "react-native-fabric",
-    "resource.runtime.version": "0.87.0",
+    "resource.runtime.version": "0.88.1",
     "resource.runtime.host_contract_version": 1,
     "resource.platform": "ios",
     "resource.build.fingerprint": "ci/482:arm64",

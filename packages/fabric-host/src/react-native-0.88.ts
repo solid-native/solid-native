@@ -1,5 +1,5 @@
 import { HOST_CONTRACT_VERSION } from "@solid-native/host-contract";
-import { REACT_NATIVE_0_87_RELEASE } from "@solid-native/react-native-compat";
+import { REACT_NATIVE_0_88_RELEASE } from "@solid-native/react-native-compat";
 
 export type NativePlatform = "ios" | "android";
 export type NativeBackendProof =
@@ -47,13 +47,13 @@ export interface NativeBackendValidationReport {
  * `device-verified` means the compatibility target compiled and linked, then
  * mounted, updated, measured, handled input, and tore down on real hardware.
  */
-export const REACT_NATIVE_0_87_BACKEND = {
+export const REACT_NATIVE_0_88_BACKEND = {
   backend: "react-native-fabric",
-  packageVersion: REACT_NATIVE_0_87_RELEASE.packageVersion,
-  backendVersion: REACT_NATIVE_0_87_RELEASE.runtimeVersion,
+  packageVersion: REACT_NATIVE_0_88_RELEASE.packageVersion,
+  backendVersion: REACT_NATIVE_0_88_RELEASE.runtimeVersion,
   engine: "hermes",
-  engineVersion: REACT_NATIVE_0_87_RELEASE.hermesCompilerVersion,
-  engineBytecodeVersion: REACT_NATIVE_0_87_RELEASE.hermesBytecodeVersion,
+  engineVersion: REACT_NATIVE_0_88_RELEASE.hermesCompilerVersion,
+  engineBytecodeVersion: REACT_NATIVE_0_88_RELEASE.hermesBytecodeVersion,
   hostContractVersion: HOST_CONTRACT_VERSION,
   minimumIosVersion: "15.1",
   platformProof: {
@@ -69,6 +69,9 @@ export const REACT_NATIVE_0_87_BACKEND = {
   ],
 } as const satisfies NativeBackendDefinition;
 
+/** Version-neutral alias for the active verified native backend. */
+export const VERIFIED_NATIVE_BACKEND = REACT_NATIVE_0_88_BACKEND;
+
 export class IncompatibleNativeBackendError extends Error {
   readonly report: NativeBackendValidationReport;
 
@@ -82,7 +85,7 @@ export class IncompatibleNativeBackendError extends Error {
 export function inspectNativeBackend(
   observed: NativeBackendFingerprint,
 ): NativeBackendValidationReport {
-  const expected: NativeBackendDefinition = REACT_NATIVE_0_87_BACKEND;
+  const expected: NativeBackendDefinition = REACT_NATIVE_0_88_BACKEND;
   const proof = expected.platformProof[observed.platform];
   const issues: string[] = [];
 

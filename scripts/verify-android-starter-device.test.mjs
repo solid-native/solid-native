@@ -201,7 +201,7 @@ test("parses and verifies the packed starter accessibility contract", () => {
 test("keeps the generated application aligned with the hardware contract", async () => {
   const template = await readFile(
     new URL(
-      "../packages/cli/templates/react-native-0.87/src/App.tsx",
+      "../packages/cli/templates/react-native-0.88/src/App.tsx",
       import.meta.url,
     ),
     "utf8",

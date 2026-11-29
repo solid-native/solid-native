@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 
-import { REACT_NATIVE_0_87_RELEASE } from "@solid-native/react-native-compat";
+import { REACT_NATIVE_0_88_RELEASE } from "@solid-native/react-native-compat";
 
 export type NativeReactNativeUpgradeCheckStatus = "pass" | "warn" | "fail";
 
@@ -1048,12 +1048,12 @@ function isVerifiedBackendIdentity(
   identity: NativeReactNativeUpgradeIdentity | undefined,
 ): boolean {
   return (
-    identity?.packageVersion === REACT_NATIVE_0_87_RELEASE.packageVersion &&
-    identity.runtimeVersion === REACT_NATIVE_0_87_RELEASE.runtimeVersion &&
+    identity?.packageVersion === REACT_NATIVE_0_88_RELEASE.packageVersion &&
+    identity.runtimeVersion === REACT_NATIVE_0_88_RELEASE.runtimeVersion &&
     identity.hermesCompilerVersion ===
-      REACT_NATIVE_0_87_RELEASE.hermesCompilerVersion &&
+      REACT_NATIVE_0_88_RELEASE.hermesCompilerVersion &&
     identity.hermesBytecodeVersion ===
-      REACT_NATIVE_0_87_RELEASE.hermesBytecodeVersion
+      REACT_NATIVE_0_88_RELEASE.hermesBytecodeVersion
   );
 }
 
@@ -1082,14 +1082,14 @@ export async function auditNativeReactNativeUpgrade(
             id: "source.supported-matrix",
             label: "Verified upgrade baseline",
             status: "pass",
-            message: `The source is the device-verified React Native ${REACT_NATIVE_0_87_RELEASE.packageVersion} backend.`,
+            message: `The source is the device-verified React Native ${REACT_NATIVE_0_88_RELEASE.packageVersion} backend.`,
           }
         : {
             id: "source.supported-matrix",
             label: "Verified upgrade baseline",
             status: "fail",
             message: `The source is React Native ${source.identity.packageVersion} / runtime ${source.identity.runtimeVersion} / Hermes ${source.identity.hermesCompilerVersion} HBC ${String(source.identity.hermesBytecodeVersion)}, not the device-verified baseline.`,
-            remediation: `Run the comparison from the verified React Native ${REACT_NATIVE_0_87_RELEASE.packageVersion} backend so the delta has a trusted anchor.`,
+            remediation: `Run the comparison from the verified React Native ${REACT_NATIVE_0_88_RELEASE.packageVersion} backend so the delta has a trusted anchor.`,
           },
     );
     compareIdentity(source.identity, candidate.identity, checks);
@@ -1202,13 +1202,13 @@ export async function auditNativeReactNativeUpgrade(
           id: "candidate.supported-matrix",
           label: "Supported backend matrix",
           status: "pass",
-          message: `React Native ${REACT_NATIVE_0_87_RELEASE.packageVersion} is already in the device-verified backend matrix.`,
+          message: `React Native ${REACT_NATIVE_0_88_RELEASE.packageVersion} is already in the device-verified backend matrix.`,
         }
       : {
           id: "candidate.supported-matrix",
           label: "Supported backend matrix",
           status: "warn",
-          message: `The candidate is not the device-verified React Native ${REACT_NATIVE_0_87_RELEASE.packageVersion} backend. This audit does not add support.`,
+          message: `The candidate is not the device-verified React Native ${REACT_NATIVE_0_88_RELEASE.packageVersion} backend. This audit does not add support.`,
           remediation:
             "Keep the candidate isolated until every qualification gate is complete and reviewed evidence is recorded.",
         },

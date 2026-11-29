@@ -3,7 +3,8 @@ import test from "node:test";
 
 import {
   IncompatibleNativeHostBindingError,
-  REACT_NATIVE_0_87_BACKEND,
+  REACT_NATIVE_0_88_BACKEND,
+  VERIFIED_NATIVE_BACKEND,
   NativeFabricSurfaceOwnershipError,
   NativeSurfaceStartupError,
   assertNativeHostBinding,
@@ -110,19 +111,20 @@ test("encodes a pinned Fabric transaction without a framework runtime", () => {
   assert.equal(
     inspectNativeBackend({
       backend: "react-native-fabric",
-      backendVersion: "0.87.0",
+      backendVersion: "0.88.1",
       platform: "android",
       engine: "hermes",
-      engineVersion: "250829098.0.16",
+      engineVersion: "260318099.0.5",
       hostContractVersion: 1,
       fabricEnabled: true,
     }).compatible,
     true,
   );
-  assert.equal(REACT_NATIVE_0_87_BACKEND.packageVersion, "0.87.0");
-  assert.equal(REACT_NATIVE_0_87_BACKEND.backendVersion, "0.87.0");
-  assert.equal(REACT_NATIVE_0_87_BACKEND.engineVersion, "250829098.0.16");
-  assert.equal(REACT_NATIVE_0_87_BACKEND.engineBytecodeVersion, 98);
+  assert.equal(VERIFIED_NATIVE_BACKEND, REACT_NATIVE_0_88_BACKEND);
+  assert.equal(REACT_NATIVE_0_88_BACKEND.packageVersion, "0.88.1");
+  assert.equal(REACT_NATIVE_0_88_BACKEND.backendVersion, "0.88.1");
+  assert.equal(REACT_NATIVE_0_88_BACKEND.engineVersion, "260318099.0.5");
+  assert.equal(REACT_NATIVE_0_88_BACKEND.engineBytecodeVersion, 99);
 });
 
 test("normalizes colors throughout native appearance objects", () => {
@@ -272,7 +274,7 @@ test("owns a Fabric surface through only the neutral NativeHost contract", async
   const binding = {
     contractVersion: 1,
     backend: "react-native-fabric",
-    backendVersion: "0.87.0",
+    backendVersion: "0.88.1",
     platform: "ios",
     getSurfaceInfo: () => ({
       ready,
@@ -353,7 +355,7 @@ test("leases one native binding to exactly one active Fabric host", async () => 
   const binding = {
     contractVersion: 1,
     backend: "react-native-fabric",
-    backendVersion: "0.87.0",
+    backendVersion: "0.88.1",
     platform: "ios",
     getSurfaceInfo: () => ({
       ready,
@@ -429,7 +431,7 @@ test("validates paired optional native status-bar host methods", () => {
   const baseBinding = {
     contractVersion: 1,
     backend: "react-native-fabric",
-    backendVersion: "0.87.0",
+    backendVersion: "0.88.1",
     platform: "ios",
     getSurfaceInfo: () => ({
       ready: true,

@@ -30,7 +30,7 @@
     "@jridgewell/remapping": "2.3.5",
     "@jridgewell/trace-mapping": "0.3.31",
     "@solid-native/compiler": "workspace:^",
-    "metro-transform-worker": "0.87.0",
+    "metro-transform-worker": "0.87.3",
     "vlq": "1.0.1"
   }
 }

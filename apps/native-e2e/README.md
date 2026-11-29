@@ -1,6 +1,6 @@
 # Native physical-device integration
 
-This checked-in React Native 0.87 shell exercises the production Solid Native
+This checked-in React Native 0.88.1 shell exercises the production Solid Native
 path beneath React's renderer. Its application tree is compiled with Solid's
 universal transform and committed through `NativeFabricHost` directly into an
 empty Fabric surface.
@@ -53,7 +53,7 @@ scripts.
 1. Hermes receives the versioned JSI host before application code runs.
 2. Solid Native's pinned platform service resolves React Native's
    `PlatformConstants` TurboModule without a React component renderer, validates
-   the 0.87.0 runtime and native platform, and keeps its internal import out of
+   the 0.88.1 runtime and native platform, and keeps its internal import out of
    application code. The app also loads the checked-in React-free ABI and frozen
    audit descriptors generated alongside the app component from AsyncStorage's
    and Notify Kit's dependency-owned Codegen specs through the CLI's explicit dependency plan,

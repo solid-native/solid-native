@@ -433,19 +433,19 @@ Expo modules should be evaluated individually. Native modules may be adaptable w
 
 The project should support a small explicit matrix rather than “latest React Native”:
 
-| Solid Native line | Host contract | React Native backend               | Status                                        |
-| ----------------- | ------------- | ---------------------------------- | --------------------------------------------- |
-| `0.x`             | `v0`          | `0.87.0` / Hermes `250829098.0.16` | Signed physical iPhone + Pixel Release proofs |
+| Solid Native line | Host contract | React Native backend                       | Status                                                  |
+| ----------------- | ------------- | ------------------------------------------ | ------------------------------------------------------- |
+| `0.x`             | `v0`          | `0.88.1` / Hermes `260318099.0.5` (HBC 99) | Signed physical iPhone 17 Pro + Pixel 9a Release proofs |
 
-An isolated [React Native 0.88 nightly rehearsal](react-native-0.88-upgrade-rehearsal.md)
-passes workspace build/check, Android Release compilation, and the ordinary
-physical Pixel launch. A fresh mainline candidate also passes CocoaPods, a
-100-target generic-device iOS Release build, and the strict one-Solid/no-React-
-facade bundle gate. The same nightly now compiles, signs, launches, survives a
-bounded process check, and cleans up on the physical iPhone 17 Pro under a
-collision-free identity. It remains a forward-compatibility canary rather than
-a supported matrix entry; the representative behavioral suites and stable
-0.88 release have not yet been promoted.
+The active workspace backend was promoted from `0.87.0` (HBC 98) to stable
+`0.88.1` (HBC 99) after the earlier
+[React Native 0.88 nightly rehearsal](react-native-0.88-upgrade-rehearsal.md)
+validated the boundary contract. Promotion required zero behavioral C++,
+Objective-C++, Swift, Kotlin, or CMake changes and passed full workspace CI plus
+physical Pixel 9a and iPhone 17 Pro proofs for the framework-free Fabric Host,
+Release E2E, iOS 27.2.1 view-controller `StatusBar`, and causal diagnostics /
+live UI tree suites. Older single-feature device suites outside those core
+proofs remain to be individually requalified on `0.88.1` as they are touched.
 
 Future rehearsals start with
 `solid-native upgrade react-native --candidate path/to/installed-candidate`.

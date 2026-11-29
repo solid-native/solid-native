@@ -2,21 +2,23 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  REACT_NATIVE_0_87_RELEASE,
+  REACT_NATIVE_0_88_RELEASE,
+  VERIFIED_REACT_NATIVE_RELEASE,
   assertVerifiedReactNativePlatform,
 } from "@solid-native/react-native-compat";
 
 test("keeps package, runtime, and Hermes release identities explicit", () => {
-  assert.deepEqual(REACT_NATIVE_0_87_RELEASE, {
-    packageVersion: "0.87.0",
-    runtimeVersion: "0.87.0",
-    runtimeVersionParts: { major: 0, minor: 87, patch: 0 },
-    hermesCompilerVersion: "250829098.0.16",
-    hermesBytecodeVersion: 98,
+  assert.equal(VERIFIED_REACT_NATIVE_RELEASE, REACT_NATIVE_0_88_RELEASE);
+  assert.deepEqual(REACT_NATIVE_0_88_RELEASE, {
+    packageVersion: "0.88.1",
+    runtimeVersion: "0.88.1",
+    runtimeVersionParts: { major: 0, minor: 88, patch: 1 },
+    hermesCompilerVersion: "260318099.0.5",
+    hermesBytecodeVersion: 99,
   });
-  assert.equal(Object.isFrozen(REACT_NATIVE_0_87_RELEASE), true);
+  assert.equal(Object.isFrozen(REACT_NATIVE_0_88_RELEASE), true);
   assert.equal(
-    Object.isFrozen(REACT_NATIVE_0_87_RELEASE.runtimeVersionParts),
+    Object.isFrozen(REACT_NATIVE_0_88_RELEASE.runtimeVersionParts),
     true,
   );
 });
@@ -25,22 +27,22 @@ test("recognizes Android and iOS only on the verified normalized runtime", () =>
   assert.deepEqual(
     assertVerifiedReactNativePlatform(
       {
-        reactNativeVersion: { major: 0, minor: 87, patch: 0 },
+        reactNativeVersion: { major: 0, minor: 88, patch: 1 },
         Version: 36,
       },
       "Native test",
     ),
-    { platform: "android", runtimeVersion: "0.87.0" },
+    { platform: "android", runtimeVersion: "0.88.1" },
   );
   assert.deepEqual(
     assertVerifiedReactNativePlatform(
       {
-        reactNativeVersion: { major: 0, minor: 87, patch: 0 },
+        reactNativeVersion: { major: 0, minor: 88, patch: 1 },
         systemName: "iOS",
       },
       "Native test",
     ),
-    { platform: "ios", runtimeVersion: "0.87.0" },
+    { platform: "ios", runtimeVersion: "0.88.1" },
   );
 });
 
@@ -49,18 +51,18 @@ test("rejects runtime drift and malformed platform constants", () => {
     () =>
       assertVerifiedReactNativePlatform(
         {
-          reactNativeVersion: { major: 0, minor: 88, patch: 0 },
+          reactNativeVersion: { major: 0, minor: 89, patch: 0 },
           Version: 36,
         },
         "Native test",
       ),
-    /Native test is verified only with React Native runtime 0\.87\.0; received 0\.88\.0/u,
+    /Native test is verified only with React Native runtime 0\.88\.1; received 0\.89\.0/u,
   );
   assert.throws(
     () =>
       assertVerifiedReactNativePlatform(
         {
-          reactNativeVersion: { major: 0, minor: 87, patch: 0 },
+          reactNativeVersion: { major: 0, minor: 88, patch: 1 },
         },
         "Native test",
       ),
@@ -70,7 +72,7 @@ test("rejects runtime drift and malformed platform constants", () => {
     () =>
       assertVerifiedReactNativePlatform(
         {
-          reactNativeVersion: { major: 0, minor: "87", patch: 0 },
+          reactNativeVersion: { major: 0, minor: "88", patch: 1 },
           Version: 36,
         },
         "Native test",

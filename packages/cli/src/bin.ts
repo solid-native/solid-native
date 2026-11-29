@@ -361,7 +361,7 @@ const CREATE_HELP = `Usage:
   solid-native create NAME [--directory PATH] [--package-name ID] [--title TITLE]
                            [--skip-install] [--dry-run] [--json]
 
-Creates an application-owned React Native 0.87 shell, replaces its React root
+Creates an application-owned React Native 0.88 shell, replaces its React root
 with Solid Native's OXC/Metro and JSI/Fabric bootstrap, and installs with the
 validated pnpm 9 toolchain. Use --dry-run to inspect the upstream init command.`;
 
@@ -372,7 +372,7 @@ const GENERATE_HELP = `Usage:
                         [--solid-output FILE | --no-solid]
                         [--audit | --check | --dry-run] [--json]
 
-Solid Native resolves the application-local React Native 0.87 Codegen command.
+Solid Native resolves the application-local React Native 0.88 Codegen command.
 Generated native artifacts stay in the application-owned platform tree unless
 an explicit output path is supplied. Component and TurboModule application
 schemas also emit React-free typed Solid bindings under generated/ by default.
@@ -464,7 +464,7 @@ const RUN_HELP = `Usage:
   solid-native run ios [--cwd PATH] [--dry-run] [--json] [--] [run-ios options]
   solid-native run android [--cwd PATH] [--dry-run] [--json] [--] [run-android options]
 
-Solid Native resolves the application-local React Native 0.87 CLI and streams
+Solid Native resolves the application-local React Native 0.88 CLI and streams
 its native build output directly. Arguments after the platform are forwarded;
 use --dry-run to inspect the exact command without building or installing.
 An explicit Android --device or --deviceId value is verified through adb before
@@ -527,7 +527,7 @@ const BUILD_HELP = `Usage:
   solid-native build android [--cwd PATH] [--dry-run] [--json] [--] [build-android options]
 
 Creates a non-launching Release build through the application-local React
-Native 0.87 CLI. Native options can select another mode, scheme, destination,
+Native 0.88 CLI. Native options can select another mode, scheme, destination,
 or Gradle task. Android Release mode produces bundle/release/app-release.aab;
 pass --tasks assembleRelease explicitly when an APK is required. Use --dry-run
 to inspect the exact command without building.`;
@@ -553,7 +553,7 @@ const START_HELP = `Usage:
   solid-native start [--cwd PATH] [--dry-run] [--json] [--] [Metro options]
 
 Validates the installed Solid runtime, OXC/Metro compiler, and application
-bootstrap before starting the application-local React Native 0.87 Metro server.
+bootstrap before starting the application-local React Native 0.88 Metro server.
 Use --dry-run to inspect the exact command without opening a listening port.`;
 
 const TEST_HELP = `Usage:

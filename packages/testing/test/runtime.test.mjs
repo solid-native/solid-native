@@ -13,7 +13,7 @@ import {
   IncompatibleNativeHostBindingError,
   NATIVE_HOST_GLOBAL,
   NativeSurfaceStartupError,
-  REACT_NATIVE_0_87_BACKEND,
+  REACT_NATIVE_0_88_BACKEND,
   assertCompatibleNativeBackend,
   commitNativeHostTransaction,
   createNativeFabricHost,
@@ -373,7 +373,7 @@ test("waits for native surface ownership and mounts in one bounded bootstrap", a
   const binding = {
     contractVersion: 1,
     backend: "react-native-fabric",
-    backendVersion: "0.87.0",
+    backendVersion: "0.88.1",
     platform: "android",
     getSurfaceInfo: () => {
       if (destroyed) {
@@ -449,7 +449,7 @@ test("bounds failed native surface startup and validates polling options", async
   const binding = {
     contractVersion: 1,
     backend: "react-native-fabric",
-    backendVersion: "0.87.0",
+    backendVersion: "0.88.1",
     platform: "ios",
     getSurfaceInfo: () => ({
       ready: false,
@@ -612,7 +612,7 @@ test("owns the fatal Hermes bridge for the native application lifetime", async (
   const binding = {
     contractVersion: 1,
     backend: "react-native-fabric",
-    backendVersion: "0.87.0",
+    backendVersion: "0.88.1",
     platform: "android",
     getSurfaceInfo: () => ({
       ready,
@@ -721,7 +721,7 @@ test(
     const binding = {
       contractVersion: 1,
       backend: "react-native-fabric",
-      backendVersion: "0.87.0",
+      backendVersion: "0.88.1",
       platform: "ios",
       getSurfaceInfo: () => ({
         ready,
@@ -794,7 +794,7 @@ test("reclaims native ownership after root initialization fails", async () => {
   const binding = {
     contractVersion: 1,
     backend: "react-native-fabric",
-    backendVersion: "0.87.0",
+    backendVersion: "0.88.1",
     platform: "ios",
     getSurfaceInfo: () => ({
       ready,
@@ -866,7 +866,7 @@ test("hands terminal native commits to the shell and application observer", asyn
   const binding = {
     contractVersion: 1,
     backend: "react-native-fabric",
-    backendVersion: "0.87.0",
+    backendVersion: "0.88.1",
     platform: "android",
     getSurfaceInfo: () => ({
       ready: true,
@@ -928,10 +928,10 @@ test("throws a structured compatibility error", () => {
 test("accepts the exact device-verified React Native backends", () => {
   const observed = {
     backend: "react-native-fabric",
-    backendVersion: "0.87.0",
+    backendVersion: "0.88.1",
     platform: "ios",
     engine: "hermes",
-    engineVersion: "250829098.0.16",
+    engineVersion: "260318099.0.5",
     hostContractVersion: 1,
     fabricEnabled: true,
   };
@@ -940,7 +940,7 @@ test("accepts the exact device-verified React Native backends", () => {
   assert.equal(inspectNativeBackend(observed).proof, "device-verified");
   assert.equal(
     assertCompatibleNativeBackend(observed),
-    REACT_NATIVE_0_87_BACKEND,
+    REACT_NATIVE_0_88_BACKEND,
   );
   assert.equal(
     inspectNativeBackend({ ...observed, platform: "android" }).proof,
@@ -951,7 +951,7 @@ test("accepts the exact device-verified React Native backends", () => {
 test("rejects version drift on a device-verified platform", () => {
   const report = inspectNativeBackend({
     backend: "react-native-fabric",
-    backendVersion: "0.88.0",
+    backendVersion: "0.89.0",
     platform: "android",
     engine: "hermes",
     engineVersion: "unknown",
@@ -962,8 +962,8 @@ test("rejects version drift on a device-verified platform", () => {
   assert.equal(report.compatible, false);
   assert.equal(report.proof, "device-verified");
   assert.deepEqual(report.issues, [
-    "Expected React Native 0.87.0, received 0.88.0.",
-    "Expected Hermes 250829098.0.16, received unknown.",
+    "Expected React Native 0.88.1, received 0.89.0.",
+    "Expected Hermes 260318099.0.5, received unknown.",
     "The React Native Fabric renderer is disabled.",
   ]);
   assert.throws(
@@ -1002,7 +1002,7 @@ test("normalizes native platform modules behind a validated service", async () =
       return url !== "missing-app://resource";
     },
     getPlatformConstants: () => ({
-      reactNativeVersion: { major: 0, minor: 87, patch: 0 },
+      reactNativeVersion: { major: 0, minor: 88, patch: 1 },
       Version: 36,
     }),
     getColorScheme: () => currentColorScheme,
@@ -1074,7 +1074,7 @@ test("normalizes native platform modules behind a validated service", async () =
     },
     {
       backend: "react-native",
-      backendVersion: "0.87.0",
+      backendVersion: "0.88.1",
       platform: "android",
     },
   );
@@ -1250,7 +1250,7 @@ test("rejects platform-module version drift and malformed transport", async () =
   const adapter = {
     canOpenURL: async () => true,
     getPlatformConstants: () => ({
-      reactNativeVersion: { major: 0, minor: 87, patch: 0 },
+      reactNativeVersion: { major: 0, minor: 88, patch: 1 },
       systemName: "iOS",
     }),
     getColorScheme: () => "light",
@@ -1282,11 +1282,11 @@ test("rejects platform-module version drift and malformed transport", async () =
       createNativePlatformServices({
         ...adapter,
         getPlatformConstants: () => ({
-          reactNativeVersion: { major: 0, minor: 88, patch: 0 },
+          reactNativeVersion: { major: 0, minor: 89, patch: 0 },
           systemName: "iOS",
         }),
       }),
-    /verified only with React Native runtime 0\.87\.0; received 0\.88\.0/,
+    /verified only with React Native runtime 0\.88\.1; received 0\.89\.0/,
   );
   assert.throws(
     () =>
@@ -1301,7 +1301,7 @@ test("rejects platform-module version drift and malformed transport", async () =
       createNativePlatformServices({
         ...adapter,
         getPlatformConstants: () => ({
-          reactNativeVersion: { major: 0, minor: 87, patch: 0 },
+          reactNativeVersion: { major: 0, minor: 88, patch: 1 },
         }),
       }),
     /did not identify/,
@@ -1634,7 +1634,7 @@ test("validates and calls the installed synchronous JSI binding", () => {
     [NATIVE_HOST_GLOBAL]: {
       contractVersion: 1,
       backend: "react-native-fabric",
-      backendVersion: "0.87.0",
+      backendVersion: "0.88.1",
       platform: "ios",
       getSurfaceInfo: () => ({
         ready: true,
@@ -1855,7 +1855,7 @@ test("adapts the single native Fabric surface to the renderer host", async () =>
   const binding = {
     contractVersion: 1,
     backend: "react-native-fabric",
-    backendVersion: "0.87.0",
+    backendVersion: "0.88.1",
     platform: "android",
     getSurfaceInfo: () => ({
       ready: surfaceReady,
@@ -1971,7 +1971,7 @@ test("publishes UI worklets only for a complete native binding", () => {
   const binding = {
     contractVersion: 1,
     backend: "react-native-fabric",
-    backendVersion: "0.87.0",
+    backendVersion: "0.88.1",
     platform: "android",
     getSurfaceInfo: () => ({
       ready: true,
@@ -2136,7 +2136,7 @@ test("rejects retained native resources at ownership transfer and teardown", asy
   const binding = {
     contractVersion: 1,
     backend: "react-native-fabric",
-    backendVersion: "0.87.0",
+    backendVersion: "0.88.1",
     platform: "android",
     getSurfaceInfo: () => ({
       ready: surfaceReady,
@@ -2209,7 +2209,7 @@ test("mounts and tears down a renderer tree through the native adapter", async (
     binding: {
       contractVersion: 1,
       backend: "react-native-fabric",
-      backendVersion: "0.87.0",
+      backendVersion: "0.88.1",
       platform: "ios",
       getSurfaceInfo: () => ({
         ready: surfaceReady,
@@ -2282,7 +2282,7 @@ test("waits for the platform to acknowledge an asynchronous surface stop", async
   const binding = {
     contractVersion: 1,
     backend: "react-native-fabric",
-    backendVersion: "0.87.0",
+    backendVersion: "0.88.1",
     platform: "android",
     getSurfaceInfo: () => {
       const ready = !stopRequested || stopPolls++ < 2;
@@ -2345,7 +2345,7 @@ test("waits for retired Fabric identities before destroying a native surface", a
     binding: {
       contractVersion: 1,
       backend: "react-native-fabric",
-      backendVersion: "0.87.0",
+      backendVersion: "0.88.1",
       platform: "ios",
       getSurfaceInfo: () => ({
         ready: surfaceReady,
@@ -2420,7 +2420,7 @@ test("aborts deferred teardown if a native resource appears", async () => {
     binding: {
       contractVersion: 1,
       backend: "react-native-fabric",
-      backendVersion: "0.87.0",
+      backendVersion: "0.88.1",
       platform: "ios",
       getSurfaceInfo: () => {
         if (!tearingDown) {
@@ -2499,7 +2499,7 @@ test("rejects missing, drifted, and malformed native JSI bindings", () => {
       readNativeSurfaceInfo({
         contractVersion: 1,
         backend: "react-native-fabric",
-        backendVersion: "0.87.0",
+        backendVersion: "0.88.1",
         platform: "ios",
         getSurfaceInfo: () => ({
           ready: true,
@@ -2531,7 +2531,7 @@ test("rejects missing, drifted, and malformed native JSI bindings", () => {
         {
           contractVersion: 1,
           backend: "react-native-fabric",
-          backendVersion: "0.87.0",
+          backendVersion: "0.88.1",
           platform: "ios",
           getSurfaceInfo: () => ({
             ready: true,

@@ -15,7 +15,7 @@ import {
   createNativeHostTransaction,
   type NativeHostTransaction,
 } from "./native-transaction.js";
-import { REACT_NATIVE_0_87_BACKEND } from "./react-native-0.87.js";
+import { REACT_NATIVE_0_88_BACKEND } from "./react-native-0.88.js";
 
 export const NATIVE_HOST_GLOBAL = "__solidNativeHost" as const;
 export const NATIVE_FATAL_ERROR_NAME_MAX_LENGTH = 128;
@@ -144,7 +144,7 @@ export type NativeFabricStatusBarAnimation = "none" | "fade" | "slide";
 export interface NativeFabricBinding {
   readonly contractVersion: typeof HOST_CONTRACT_VERSION;
   readonly backend: "react-native-fabric";
-  readonly backendVersion: typeof REACT_NATIVE_0_87_BACKEND.backendVersion;
+  readonly backendVersion: typeof REACT_NATIVE_0_88_BACKEND.backendVersion;
   readonly platform: "android" | "ios";
 
   getSurfaceInfo(): NativeSurfaceInfo;
@@ -261,9 +261,9 @@ export function assertNativeHostBinding(value: unknown): NativeFabricBinding {
       `Expected react-native-fabric, received ${String(value.backend)}.`,
     );
   }
-  if (value.backendVersion !== REACT_NATIVE_0_87_BACKEND.backendVersion) {
+  if (value.backendVersion !== REACT_NATIVE_0_88_BACKEND.backendVersion) {
     issues.push(
-      `Expected React Native ${REACT_NATIVE_0_87_BACKEND.backendVersion}, received ${String(value.backendVersion)}.`,
+      `Expected React Native ${REACT_NATIVE_0_88_BACKEND.backendVersion}, received ${String(value.backendVersion)}.`,
     );
   }
   if (value.platform !== "android" && value.platform !== "ios") {

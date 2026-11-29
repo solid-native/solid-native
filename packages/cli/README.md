@@ -66,7 +66,7 @@ solid-native upgrade react-native --cwd path/to/current-app --candidate path/to/
 ```
 
 `create` delegates the base platform projects to the exact upstream React
-Native 0.87 community template, always with dependency and CocoaPods
+Native 0.88 community template, always with dependency and CocoaPods
 installation disabled. It validates the generated shape before changing any
 file, then installs the package-owned iOS application, Android surface,
 BindingsInstaller, app-level CMake/JNI entrypoint, OXC Metro worker, and a small
@@ -421,7 +421,7 @@ simulator or device. It selects Release mode unless `--mode`, Android `--tasks`,
 or interactive selection is forwarded explicitly. Dry-run and JSON plans
 expose the exact command and non-overriding environment defaults for local CI
 and signing workflows; streamed builds preserve their native exit code and
-signal cleanup. React Native 0.87's Android Release mode runs `bundleRelease`,
+signal cleanup. React Native 0.88's Android Release mode runs `bundleRelease`,
 so the generated starter's default artifact is
 `android/app/build/outputs/bundle/release/app-release.aab`. An explicit
 `--tasks assembleRelease` selects an APK build instead.

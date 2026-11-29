@@ -1,7 +1,7 @@
 # **PROJECT_NAME**
 
 **APP_TITLE** is a Solid Native application backed by the version-pinned React
-Native 0.87 Fabric runtime. Solid owns the application component tree; React is
+Native 0.88.1 Fabric runtime. Solid owns the application component tree; React is
 present only as a native backend dependency.
 
 ## First run and first edit
@@ -250,7 +250,7 @@ pnpm release -- create \
   --android-upload-certificate-sha256 "$ANDROID_UPLOAD_CERTIFICATE_SHA256"
 ```
 
-The ordinary `pnpm build:android` command delegates to React Native 0.87's
+The ordinary `pnpm build:android` command delegates to React Native 0.88's
 Release `bundle` task and writes that AAB path. Pass an explicit Gradle task
 such as `--tasks assembleRelease` only when an APK is intentionally required,
 then select the corresponding artifact path yourself. For that APK path, replace

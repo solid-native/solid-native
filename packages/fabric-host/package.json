@@ -28,7 +28,7 @@
     "test": "pnpm build && pnpm boundary:verify && node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@react-native/normalize-colors": "0.87.0",
+    "@react-native/normalize-colors": "0.88.1",
     "@solid-native/host-contract": "workspace:*",
     "@solid-native/react-native-compat": "workspace:*"
   }

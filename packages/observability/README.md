@@ -109,7 +109,7 @@ const telemetry = createSampledCausalTelemetry({
   authorizedRelease: verifiedRelease,
   resource: {
     runtimeName: "react-native-fabric",
-    runtimeVersion: "0.87.0",
+    runtimeVersion: "0.88.1",
     hostContractVersion: 1,
     platform: "ios",
     buildFingerprint: "ci/482:arm64",

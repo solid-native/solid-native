@@ -9,7 +9,7 @@ test("the physical app and generated starter share the scene lifecycle adapter",
   );
   const starter = await readFile(
     new URL(
-      "../../../packages/cli/templates/react-native-0.87/ios/AppDelegate.swift",
+      "../../../packages/cli/templates/react-native-0.88/ios/AppDelegate.swift",
       import.meta.url,
     ),
     "utf8",

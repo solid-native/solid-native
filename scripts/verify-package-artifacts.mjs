@@ -59,8 +59,8 @@ const requiredPackageFiles = new Map([
       "dist/native-fabric-host.js",
       "dist/native-transaction.d.ts",
       "dist/native-transaction.js",
-      "dist/react-native-0.87.d.ts",
-      "dist/react-native-0.87.js",
+      "dist/react-native-0.88.d.ts",
+      "dist/react-native-0.88.js",
       "native/SolidNativeFabric.podspec",
       "native/react-native-boundary.json",
       "scripts/verify-react-native-boundary.mjs",
@@ -74,6 +74,8 @@ const requiredPackageFiles = new Map([
       "native/fabric/SolidNativeDirtyNodes.h",
       "native/fabric/SolidNativeFabricApplication.h",
       "native/fabric/SolidNativeFabricApplication.mm",
+      "native/fabric/SolidNativeRootViewController.h",
+      "native/fabric/SolidNativeRootViewController.mm",
       "native/fabric/SolidNativeStagedNodeMap.h",
       "native/fabric/SolidNativeStartupFailureView.h",
       "native/fabric/SolidNativeStartupFailureView.mm",
@@ -95,17 +97,17 @@ const requiredPackageFiles = new Map([
   [
     "@solid-native/cli",
     [
-      "templates/react-native-0.87/README.md",
-      "templates/react-native-0.87/android/CMakeLists.txt",
-      "templates/react-native-0.87/android/MainActivity.kt",
-      "templates/react-native-0.87/android/MainApplication.kt",
-      "templates/react-native-0.87/android/OnLoad.cpp",
-      "templates/react-native-0.87/index.js",
-      "templates/react-native-0.87/ios/AppDelegate.swift",
-      "templates/react-native-0.87/metro.config.js",
-      "templates/react-native-0.87/src/App.tsx",
-      "templates/react-native-0.87/src/main.tsx",
-      "templates/react-native-0.87/test/App.test.tsx",
+      "templates/react-native-0.88/README.md",
+      "templates/react-native-0.88/android/CMakeLists.txt",
+      "templates/react-native-0.88/android/MainActivity.kt",
+      "templates/react-native-0.88/android/MainApplication.kt",
+      "templates/react-native-0.88/android/OnLoad.cpp",
+      "templates/react-native-0.88/index.js",
+      "templates/react-native-0.88/ios/AppDelegate.swift",
+      "templates/react-native-0.88/metro.config.js",
+      "templates/react-native-0.88/src/App.tsx",
+      "templates/react-native-0.88/src/main.tsx",
+      "templates/react-native-0.88/test/App.test.tsx",
     ],
   ],
 ]);
@@ -120,8 +122,8 @@ const forbiddenPackageFiles = new Map([
       "dist/native-fabric-host.js",
       "dist/native-transaction.d.ts",
       "dist/native-transaction.js",
-      "dist/react-native-0.87.d.ts",
-      "dist/react-native-0.87.js",
+      "dist/react-native-0.88.d.ts",
+      "dist/react-native-0.88.js",
       "native/SolidNativeFabric.podspec",
       "native/android/solid-native.gradle",
     ],
@@ -335,6 +337,22 @@ async function readUniqueLockedOverrides() {
   for (const [name, versions] of versionsByName) {
     if (versions.size === 1) {
       overrides[name] = [...versions][0];
+      continue;
+    }
+    const byRange = new Map();
+    for (const version of versions) {
+      const parsed = /^(\d+)\.(\d+)\.(\d+)$/u.exec(version);
+      if (parsed === null) continue;
+      const range =
+        parsed[1] === "0" ? `~0.${parsed[2]}.0` : `^${parsed[1]}.0.0`;
+      const bucket = byRange.get(range) ?? [];
+      bucket.push(version);
+      byRange.set(range, bucket);
+    }
+    for (const [range, bucket] of byRange) {
+      if (bucket.length === 1) {
+        overrides[`${name}@${range}`] = bucket[0];
+      }
     }
   }
   return overrides;
@@ -369,8 +387,8 @@ async function verifyConsumerInstallation(destination, packages) {
         dependencies: {
           ...localPackages,
           "@types/node": "26.2.0",
-          react: "19.2.3",
-          "react-native": "0.87.0",
+          react: "19.3.0",
+          "react-native": "0.88.1",
           "react-native-screens": "4.27.0",
           "solid-js": "2.0.4",
           typescript: "5.9.3",
@@ -655,7 +673,7 @@ test("runs packed Solid Native TSX", async () => {
       throw new Error("React Native boundary manifest resolved outside the Fabric Host package");
     }
     const boundary = JSON.parse(await readFile(reactNativeBoundary, "utf8"));
-    if (boundary.schemaVersion !== 1 || boundary.reactNativeVersion !== "0.87.0") {
+    if (boundary.schemaVersion !== 1 || boundary.reactNativeVersion !== "0.88.1") {
       throw new Error("Installed React Native boundary manifest is incompatible");
     }
     const boundaryVerification = spawnSync(
