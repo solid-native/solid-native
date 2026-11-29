@@ -3,6 +3,10 @@
   "scope": "All installed workspace production and development dependencies",
   "reviewedPackageVersions": 492,
   "inventorySha256": "8083abade97a0f3126599e28fc36e940214da9121259dbd0c9e44621c8c407db",
+  "platformInventorySha256": {
+    "darwin-arm64": "8083abade97a0f3126599e28fc36e940214da9121259dbd0c9e44621c8c407db",
+    "linux-x64": "49fb2aab62d994a6b9dda09b99433c0ff6481a2c4c76edbb7a424f63ed4b7208"
+  },
   "licenseCounts": {
     "(MIT OR Apache-2.0)": 1,
     "(MIT OR CC0-1.0)": 1,

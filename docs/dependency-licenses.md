@@ -12,7 +12,9 @@ pnpm licenses:inventory > dependency-licenses.json
 
 `licenses:verify` normalizes every installed package name, exact version, and
 declared license expression from pnpm, then compares the entry count, per-license
-counts, and SHA-256 fingerprint with
+counts, and host-specific SHA-256 fingerprint (`platformInventorySha256`, which
+pins exact optional native compiler bindings per host such as `darwin-arm64`
+and `linux-x64`) with
 [`dependency-license-policy.json`](dependency-license-policy.json). CI fails on
 an added, removed, upgraded, or re-licensed dependency until the normalized
 inventory is reviewed and the policy is intentionally updated. Absolute local

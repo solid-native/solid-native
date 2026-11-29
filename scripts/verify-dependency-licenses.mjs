@@ -137,9 +137,26 @@ invariant(
     JSON.stringify(policy.licenseCounts),
   `Dependency license counts changed. Actual: ${JSON.stringify(summary.licenseCounts)}.`,
 );
+const hostPlatform = `${process.platform}-${process.arch}`;
+const platformDigests = policy.platformInventorySha256;
+let expectedInventorySha256 = policy.inventorySha256;
+if (platformDigests !== undefined) {
+  invariant(
+    platformDigests !== null &&
+      typeof platformDigests === "object" &&
+      !Array.isArray(platformDigests),
+    "platformInventorySha256 must be an object mapping host platform to SHA-256 digest.",
+  );
+  expectedInventorySha256 = platformDigests[hostPlatform];
+  invariant(
+    typeof expectedInventorySha256 === "string" &&
+      expectedInventorySha256.length === 64,
+    `Host platform ${hostPlatform} has no reviewed dependency license fingerprint (actual: ${summary.inventorySha256}). Review the normalized inventory before updating ${policyPath}.`,
+  );
+}
 invariant(
-  summary.inventorySha256 === policy.inventorySha256,
-  `Dependency license fingerprint changed to ${summary.inventorySha256}. Review the normalized inventory before updating ${policyPath}.`,
+  summary.inventorySha256 === expectedInventorySha256,
+  `Dependency license fingerprint changed on ${hostPlatform} to ${summary.inventorySha256}. Review the normalized inventory before updating ${policyPath}.`,
 );
 
 if (json) {
