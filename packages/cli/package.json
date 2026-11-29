@@ -8,6 +8,7 @@
     "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
   },
   "bin": {
+    "sn": "./dist/bin.js",
     "solid-native": "./dist/bin.js"
   },
   "exports": {

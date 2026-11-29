@@ -134,9 +134,9 @@ import {
   type NativeTestRuntime,
 } from "./index.js";
 
-const HELP = `Solid Native CLI ${SOLID_NATIVE_CLI_VERSION}
+const HELP = `Solid Native CLI ${SOLID_NATIVE_CLI_VERSION} (command: sn | solid-native)
 
-Usage:
+Usage (use \`sn\` or \`solid-native\`):
   solid-native add navigation [--cwd PATH] [--dry-run] [--json]
   solid-native adapter create MODULE --library PACKAGE [--output FILE] [--bindings FILE] [--dry-run]
   solid-native create NAME [--directory PATH] [--package-name ID] [--title TITLE]

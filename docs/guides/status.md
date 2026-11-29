@@ -19,7 +19,7 @@ Solid Native is in **Technical Preview**. The full stack—compiler, transaction
 | **Virtualized list scroll**     | iPhone 17 Pro (`iOS 27.2.1`) | **98.61 fps**, **0** system or application hitches (`47.4 s`)                                               |
 | **Native tabs & sheets**        | iPhone 17 Pro (`iOS 27.2.1`) | **PASSED** (`58.7 s`, `0` failures, full causal ownership)                                                  |
 | **DevTools + visual highlight** | iPhone 17 Pro (`iOS 27.2.1`) | **PASSED** (`69.3 s`, live Fabric bounds overlay + prod bundle strip verified)                              |
-| **Packed external starter**     | iPhone 17 Pro & Pixel 9a     | **PASSED** (`solid-native create` + `add navigation`, Release APK/AAB & signed `.app`)                      |
+| **Packed external starter**     | iPhone 17 Pro & Pixel 9a     | **PASSED** (`sn create` + `add navigation`, Release APK/AAB & signed `.app`)                                |
 
 ## What's ready vs. what's next
 

@@ -1671,6 +1671,7 @@ test("exposes stable help and version entry points", async () => {
     execFileAsync(process.execPath, [bin.pathname, "--help"]),
     execFileAsync(process.execPath, [bin.pathname, "--version"]),
   ]);
+  assert.match(help, /command: sn \| solid-native/u);
   assert.match(help, /solid-native create/u);
   assert.match(help, /solid-native add navigation/u);
   assert.match(help, /solid-native build/u);

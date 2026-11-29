@@ -5,7 +5,7 @@
 ## Add navigation to an app
 
 ```sh
-solid-native add navigation
+sn add navigation
 ```
 
 The CLI installs exact matched `@solid-native/navigation` and `react-native-screens` versions, copies the content-addressed native patch into `patches/`, merges `patchedDependencies` into `pnpm-workspace.yaml`, reinstalls, and verifies the patched native files by SHA-256.

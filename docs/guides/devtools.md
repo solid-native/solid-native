@@ -98,10 +98,10 @@ Inspect live device traces, UI trees, and Hermes stack traces from the CLI:
 
 ```sh
 # Capture a causal trace or UI tree snapshot from a connected device
-solid-native debug capture-ios dev.myapp --device DEVICE_ID
-solid-native debug tree-android dev.myapp --serial DEVICE_SERIAL
+sn debug capture-ios dev.myapp --device DEVICE_ID
+sn debug tree-android dev.myapp --serial DEVICE_SERIAL
 
 # Generate a readable report or symbolicate a Hermes crash stack
-solid-native debug report trace.json --tree tree.json
-solid-native debug symbolicate index.ios.bundle.map --stack crash.txt
+sn debug report trace.json --tree tree.json
+sn debug symbolicate index.ios.bundle.map --stack crash.txt
 ```

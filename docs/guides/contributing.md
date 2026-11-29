@@ -53,7 +53,7 @@ pnpm run starter:verify -- --platform all --native-build
 | `packages/devtools`      | On-device DevTools HUD & UI Tree highlight overlay                  |
 | `packages/observability` | Causal timeline, OpenTelemetry & Sentry exporters                   |
 | `packages/testing`       | In-memory Fabric host (`renderNative`) & OXC Node test loader       |
-| `packages/cli`           | `solid-native` CLI, codegen, doctor, and release verification       |
+| `packages/cli`           | `sn` (`solid-native`) CLI, codegen, doctor, and release checks      |
 | `apps/native-e2e`        | Physical-device iOS & Android integration harness                   |
 
 ## Engineering principles

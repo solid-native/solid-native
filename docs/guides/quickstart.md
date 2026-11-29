@@ -35,7 +35,7 @@ pnpm --filter @solid-native/native-sandbox start
 
 ## 3. Generate and verify a fresh standalone app
 
-To test the exact external user experience (`solid-native create`, `add navigation`, `doctor`, and Metro/OXC bundling) from packed tarballs:
+To test the exact external user experience (`sn create`, `add navigation`, `doctor`, and Metro/OXC bundling) from packed tarballs:
 
 ```sh
 pnpm run starter:verify

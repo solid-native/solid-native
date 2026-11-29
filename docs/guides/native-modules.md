@@ -14,10 +14,10 @@ React Native packages fall into three clear categories in Solid Native:
 
 ## Generating typed Solid bindings
 
-`solid-native generate` scans your app's `specs/` directory and requested third-party libraries for React Native Codegen specs, then emits a typed Solid TypeScript binding file—with zero React imports:
+`sn generate` scans your app's `specs/` directory and requested third-party libraries for React Native Codegen specs, then emits a typed Solid TypeScript binding file—with zero React imports:
 
 ```sh
-solid-native generate \
+sn generate \
   --platform all \
   --solid-library @react-native-async-storage/async-storage
 ```
@@ -25,7 +25,7 @@ solid-native generate \
 To scaffold an owner-safe Solid adapter around a generated TurboModule:
 
 ```sh
-solid-native adapter create RNAsyncStorage \
+sn adapter create RNAsyncStorage \
   --library @react-native-async-storage/async-storage \
   --output adapters/RNAsyncStorage.ts
 ```
@@ -35,14 +35,14 @@ solid-native adapter create RNAsyncStorage \
 Check your project's native dependencies and verify every declared compatibility claim against installed packages and native autolinking:
 
 ```sh
-solid-native compatibility check
-solid-native compatibility check --platform ios --json
+sn compatibility check
+sn compatibility check --platform ios --json
 ```
 
 The compatibility check confirms that:
 
 - Every claimed TurboModule or Fabric component matches an installed native spec.
-- Production bundles stay 100% free of `react` or React-wrapped JS barrels (`solid-native bundle sources`).
+- Production bundles stay 100% free of `react` or React-wrapped JS barrels (`sn bundle sources`).
 - Native build compatibility fingerprints stay deterministic across iOS and Android releases.
 
 ## First-party native packages

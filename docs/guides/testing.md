@@ -27,18 +27,18 @@ test("increments counter on tap", async () => {
 
 ## Running tests
 
-`solid-native test` discovers TSX/TS tests and runs them directly through Node's built-in test runner with the OXC Solid 2 universal TSX loader:
+`sn test` discovers TSX/TS tests and runs them directly through Node's built-in test runner with the OXC Solid 2 universal TSX loader:
 
 ```sh
 # Run all discovered tests
-solid-native test
+sn test
 
 # Watch mode or filtered subset
-solid-native test --watch
-solid-native test --test-name-pattern "counter"
+sn test --watch
+sn test --test-name-pattern "counter"
 
 # Verify behavior against the production Solid runtime build
-solid-native test --production
+sn test --production
 ```
 
 ## What `@solid-native/testing` covers

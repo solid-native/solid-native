@@ -26,5 +26,5 @@ Native Host Backend (@solid-native/fabric-host -> React Native 0.88.1)
 1. **Zero React, zero Fiber:** React is never imported or mounted as a component renderer. Solid 2 owns every component lifecycle, signal, async boundary, and disposal scope.
 2. **Atomic native transactions:** Reactive writes within a flush coalesce into one versioned host transaction, so native UI never observes half-applied intermediate states.
 3. **Host backend is replaceable:** React Native's lower half (Fabric, Yoga, Hermes, JSI, autolinking, TurboModules) is the first backend—kept behind `@solid-native/host-contract` and verified by automated boundary gates.
-4. **Visible, app-owned native projects:** `solid-native create` generates standard `ios/` and `android/` projects you own and can inspect directly in Xcode and Android Studio.
+4. **Visible, app-owned native projects:** `sn create` generates standard `ios/` and `android/` projects you own and can inspect directly in Xcode and Android Studio.
 5. **Deterministic first, hardware verified:** Every runtime contract is proven in-memory first (`@solid-native/testing`) and then qualified in Release mode on physical iOS and Android devices.

@@ -437,16 +437,18 @@ async function verifyConsumerInstallation(destination, packages) {
     cliPackage !== undefined,
     "The packed package set omitted the CLI.",
   );
-  const version = runCommand(
-    "pnpm",
-    ["exec", "solid-native", "--version"],
-    { cwd: consumerDirectory },
-    "Installed CLI version command failed",
-  );
-  invariant(
-    version.stdout.trim() === cliPackage.version,
-    `Installed CLI reported unexpected version ${JSON.stringify(version.stdout.trim())}.`,
-  );
+  for (const binName of ["sn", "solid-native"]) {
+    const version = runCommand(
+      "pnpm",
+      ["exec", binName, "--version"],
+      { cwd: consumerDirectory },
+      `Installed CLI (${binName}) version command failed`,
+    );
+    invariant(
+      version.stdout.trim() === cliPackage.version,
+      `Installed CLI (${binName}) reported unexpected version ${JSON.stringify(version.stdout.trim())}.`,
+    );
+  }
   runCommand(
     process.execPath,
     [
