@@ -73,5 +73,35 @@ native input
   -> next CADisplayLink / Choreographer frame
 ```
 
-> [!TIP]
-> **Deep dive:** For protocol schemas, OpenTelemetry/Sentry exporters, Perfetto/Chrome trace export, and privacy invariants, see [Causal Observability Spec](../observability.md).
+## Exporters & CLI capture
+
+Connect causal telemetry directly to OpenTelemetry or Sentry with bounded active spans and zero sensitive payload capture:
+
+```ts
+import {
+  createCausalTelemetry,
+  createCausalTelemetryFanout,
+  createOpenTelemetryCausalExporter,
+  createSentryCausalExporter,
+} from "@solid-native/observability";
+
+const otel = createOpenTelemetryCausalExporter({ tracer });
+const sentryExporter = createSentryCausalExporter({ sentry });
+const telemetry = createCausalTelemetry({
+  sink: createCausalTelemetryFanout({
+    sinks: [otel.sink, sentryExporter.sink],
+  }),
+});
+```
+
+Inspect live device traces, UI trees, and Hermes stack traces from the CLI:
+
+```sh
+# Capture a causal trace or UI tree snapshot from a connected device
+solid-native debug capture-ios dev.myapp --device DEVICE_ID
+solid-native debug tree-android dev.myapp --serial DEVICE_SERIAL
+
+# Generate a readable report or symbolicate a Hermes crash stack
+solid-native debug report trace.json --tree tree.json
+solid-native debug symbolicate index.ios.bundle.map --stack crash.txt
+```

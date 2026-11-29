@@ -51,6 +51,3 @@ node packages/cli/dist/bin.js doctor --cwd apps/native-e2e
 node packages/cli/dist/bin.js build ios --cwd apps/native-e2e --dry-run
 node packages/cli/dist/bin.js build android --cwd apps/native-e2e --dry-run
 ```
-
-> [!TIP]
-> **Deep dive:** For physical-device runner flags, signing setup, and release gates, see [Getting Started (Full Reference)](../getting-started.md) and [Developer Platform](../developer-platform.md).

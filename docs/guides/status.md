@@ -25,6 +25,3 @@ Solid Native is in **Technical Preview**. The full stack—compiler, transaction
 
 - **Working today:** Core UI primitives, OXC Metro compiler, Fabric JSI host, TanStack native stacks/tabs/sheets, 120 Hz worklets & gestures, 11 platform API packages, on-device DevTools & causal tracing, and CLI (`create`, `add navigation`, `doctor`, `build`, `run`, `bundle verify`).
 - **Before public npm release:** Finalizing license & public package publication policy, expanding Pixel 9a `0.88.1` requalification parity alongside iPhone 17 Pro, and publishing versioned `@solid-native/*` packages.
-
-> [!TIP]
-> **Deep dive:** See the full [Project Status Log](../project-status.md), [Benchmarks](../benchmarks.md), and [Roadmap](../roadmap.md).

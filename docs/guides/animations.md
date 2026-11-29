@@ -70,6 +70,3 @@ Verified in Release mode on physical iPhone 17 Pro (`iOS 27.2.1`, React Native `
 
 - **601** continuous frames (**600 / 600** locked 120 Hz `CADisplayLink` intervals)
 - **0** dropped frames · **`p50` / `p95` / `p99` = `8.335 ms`** · max **`8.367 ms`**
-
-> [!TIP]
-> **Deep dive:** See [Benchmarks](../benchmarks.md) for full iOS and Android frame-interval histograms.

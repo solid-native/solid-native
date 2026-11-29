@@ -64,6 +64,3 @@ export function AppNavigator() {
 - **Sheets & modals (`NativeModalStack`):** detent sheets, interactive dismissal, and composed interruption handling.
 - **Safety & continuity:** navigation blockers, deep-link URL normalization, scroll-offset restoration, and bounded process-restoration snapshots.
 - **Causal ownership:** router transitions preserve causal scopes across `startTransition` and `router.batch`, so every navigated mount traces back to the tap that triggered it.
-
-> [!TIP]
-> **Deep dive:** See [Routing & Navigation Spec](../navigation.md) and [ADR 0002: TanStack Router](../adr/0002-tanstack-router.md).

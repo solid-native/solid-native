@@ -66,6 +66,3 @@ Native device capabilities ship as separate, React-free packages with typed Soli
 | `@solid-native/localization`   | Locale, RTL, and currency/region reactivity              |
 | `@solid-native/accessibility`  | Screen-reader state, reduce-motion, and announcements    |
 | `@solid-native/vibration`      | Haptic feedback and vibration patterns                   |
-
-> [!TIP]
-> **Deep dive:** See [Host Contract](../host-contract.md) for how props, text leaves, and events cross the Fabric boundary.

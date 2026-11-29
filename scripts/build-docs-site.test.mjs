@@ -98,7 +98,7 @@ test("builds the complete static docs site for solidnative.dev with zero broken 
       outDir,
       origin: "https://solidnative.dev",
     });
-    assert.equal(summary.pageCount, 9);
+    assert.equal(summary.pageCount, 12);
 
     const [
       homeHtml,

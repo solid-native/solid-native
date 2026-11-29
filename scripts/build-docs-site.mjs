@@ -61,6 +61,26 @@ export const SIDEBAR_GROUPS = Object.freeze([
         label: "Animations & Worklets",
       },
       {
+        docPath: "docs/guides/native-modules.md",
+        slug: "guides/native-modules",
+        label: "Native Modules",
+      },
+    ]),
+  }),
+  Object.freeze({
+    title: "Tooling & Quality",
+    items: Object.freeze([
+      {
+        docPath: "docs/guides/cli.md",
+        slug: "guides/cli",
+        label: "CLI & Releases",
+      },
+      {
+        docPath: "docs/guides/testing.md",
+        slug: "guides/testing",
+        label: "Testing",
+      },
+      {
         docPath: "docs/guides/devtools.md",
         slug: "guides/devtools",
         label: "DevTools & Observability",
@@ -68,7 +88,7 @@ export const SIDEBAR_GROUPS = Object.freeze([
     ]),
   }),
   Object.freeze({
-    title: "Concepts & Project",
+    title: "Architecture & Project",
     items: Object.freeze([
       {
         docPath: "docs/guides/architecture.md",
@@ -81,7 +101,7 @@ export const SIDEBAR_GROUPS = Object.freeze([
         label: "Status & Benchmarks",
       },
       {
-        docPath: "CONTRIBUTING.md",
+        docPath: "docs/guides/contributing.md",
         slug: "contributing",
         label: "Contributing",
       },
@@ -99,10 +119,24 @@ const LEGACY_REDIRECTS = `/getting-started /guides/quickstart/ 301
 /observability/ /guides/devtools/ 301
 /architecture /guides/architecture/ 301
 /architecture/ /guides/architecture/ 301
+/host-contract /guides/architecture/ 301
+/host-contract/ /guides/architecture/ 301
+/react-native-compatibility /guides/native-modules/ 301
+/react-native-compatibility/ /guides/native-modules/ 301
+/developer-platform /guides/cli/ 301
+/developer-platform/ /guides/cli/ 301
+/release-envelopes /guides/cli/ 301
+/release-envelopes/ /guides/cli/ 301
+/compatibility-fingerprints /guides/cli/ 301
+/compatibility-fingerprints/ /guides/cli/ 301
+/device-proof-receipts /guides/cli/ 301
+/device-proof-receipts/ /guides/cli/ 301
 /project-status /guides/status/ 301
 /project-status/ /guides/status/ 301
 /benchmarks /guides/status/ 301
 /benchmarks/ /guides/status/ 301
+/roadmap /guides/status/ 301
+/roadmap/ /guides/status/ 301
 /overview / 301
 /overview/ / 301
 `;
@@ -1217,7 +1251,7 @@ function renderLayout({
         <a href="/guides/quickstart/">Guides</a>
         <a href="/guides/architecture/">Architecture</a>
         <a href="/guides/status/">Status</a>
-        <a href="${REPOSITORY_URL}/tree/main/docs" target="_blank" rel="noopener noreferrer">Specs &amp; ADRs</a>
+        <a href="/contributing/">Contributing</a>
         <a href="${REPOSITORY_URL}" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </footer>
@@ -1722,6 +1756,9 @@ a:hover { text-decoration: underline; }
   border: 1px solid var(--border);
   border-radius: 5px;
   padding: 1px 5px;
+  white-space: nowrap;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .code-block {
@@ -1760,7 +1797,7 @@ a:hover { text-decoration: underline; }
   font-size: 13px;
   line-height: 1.55;
 }
-.code-block code { background: none; border: 0; padding: 0; font-size: inherit; }
+.code-block code { background: none; border: 0; padding: 0; font-size: inherit; white-space: pre; }
 .tok-kw { color: var(--tok-kw); font-weight: 600; }
 .tok-str { color: var(--tok-str); }
 .tok-com { color: var(--tok-com); font-style: italic; }

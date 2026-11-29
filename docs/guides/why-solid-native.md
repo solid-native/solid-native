@@ -38,6 +38,3 @@ Mobile apps need type-safe route params, loaders, blockers, deep links, and URL 
 | **NativeScript**        | Real iOS & Android views          | NativeScript runtime & plugins     | Separate runtime and plugin ecosystem                         |
 | **Capacitor / WebView** | Embedded browser DOM              | Web framework                      | WebView UI feel instead of native controls & stacks           |
 | **Flutter**             | Custom Skia / Impeller canvas     | Dart                               | Strong cross-platform polish, but leaves TypeScript & Solid   |
-
-> [!TIP]
-> **Deep dive:** Read the full engineering thesis and ADRs on GitHub: [Why Solid Native](../why-solid-native.md), [NativeScript Comparison](../nativescript-comparison.md), and [Architecture Decision Records](../adr/README.md).

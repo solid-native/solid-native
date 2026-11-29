@@ -28,6 +28,3 @@ Native Host Backend (@solid-native/fabric-host -> React Native 0.88.1)
 3. **Host backend is replaceable:** React Native's lower half (Fabric, Yoga, Hermes, JSI, autolinking, TurboModules) is the first backend—kept behind `@solid-native/host-contract` and verified by automated boundary gates.
 4. **Visible, app-owned native projects:** `solid-native create` generates standard `ios/` and `android/` projects you own and can inspect directly in Xcode and Android Studio.
 5. **Deterministic first, hardware verified:** Every runtime contract is proven in-memory first (`@solid-native/testing`) and then qualified in Release mode on physical iOS and Android devices.
-
-> [!TIP]
-> **Deep dive:** Read the full [Architecture Spec](../architecture.md), [Host Contract](../host-contract.md), and [Architecture Decision Records](../adr/README.md).
