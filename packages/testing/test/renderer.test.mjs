@@ -350,6 +350,119 @@ test("rematerializes a previously mounted subtree retained by Solid error recove
   await app.dispose();
 });
 
+test("applies text, prop, and child updates to a retained subtree while hidden behind Errored fallback", async () => {
+  const host = createRendererHost();
+  const [failed, setFailed] = createSignal(false);
+  const [status, setStatus] = createSignal("Initial status");
+  const [label, setLabel] = createSignal("Initial label");
+  const [showBadge, setShowBadge] = createSignal(false);
+  let reset;
+  const content = createMemo(() => {
+    if (failed()) throw new Error("mounted subtree failed");
+    return "Healthy subtree";
+  });
+  const app = mount(
+    () =>
+      createComponent(Errored, {
+        fallback: (error, retry) => {
+          reset = retry;
+          return createComponent(Text, {
+            get children() {
+              return `Error: ${error().message}`;
+            },
+          });
+        },
+        get children() {
+          return createComponent(View, {
+            get accessibilityLabel() {
+              return label();
+            },
+            get children() {
+              return [
+                createComponent(Text, {
+                  get children() {
+                    return status();
+                  },
+                }),
+                createComponent(Text, {
+                  get children() {
+                    return content();
+                  },
+                }),
+                createComponent(Show, {
+                  get when() {
+                    return showBadge();
+                  },
+                  get children() {
+                    return createComponent(Text, {
+                      children: "Recovered badge",
+                    });
+                  },
+                }),
+              ];
+            },
+          });
+        },
+      }),
+    host,
+    {
+      surface: { name: "retained-error-recovery-mutations" },
+      autoCommit: false,
+    },
+  );
+
+  await app.root.flush();
+  assert.deepEqual(
+    host
+      .getSurfaceSnapshot(app.root.surfaceId)
+      .nodes.filter((node) => node.kind === "text")
+      .map((node) => node.text),
+    ["Initial status", "Healthy subtree"],
+  );
+
+  setFailed(true);
+  await app.root.flush();
+  assert.deepEqual(
+    host
+      .getSurfaceSnapshot(app.root.surfaceId)
+      .nodes.filter((node) => node.kind === "text")
+      .map((node) => node.text),
+    ["Error: mounted subtree failed"],
+  );
+
+  // Update text, prop, and conditional child in the retained-detached subtree
+  // during recovery before Errored rematerializes it on the host.
+  setStatus("Render overlay recovered");
+  setLabel("Recovered label");
+  setShowBadge(true);
+  setFailed(false);
+  reset();
+  await app.root.flush();
+
+  const recovered = host.getSurfaceSnapshot(app.root.surfaceId);
+  const byHandle = new Map(recovered.nodes.map((node) => [node.node, node]));
+  const recoveredView = recovered.nodes.find(
+    (node) => node.kind === "element" && node.component === "View",
+  );
+  assert.equal(recoveredView?.props.accessibilityLabel, "Recovered label");
+  const orderedTexts = (recoveredView?.children ?? []).flatMap(
+    (childHandle) => {
+      const child = byHandle.get(childHandle);
+      if (child?.kind !== "element") return [];
+      return child.children
+        .map((grandchildHandle) => byHandle.get(grandchildHandle))
+        .filter((grandchild) => grandchild?.kind === "text")
+        .map((grandchild) => grandchild.text);
+    },
+  );
+  assert.deepEqual(orderedTexts, [
+    "Render overlay recovered",
+    "Healthy subtree",
+    "Recovered badge",
+  ]);
+  await app.dispose();
+});
+
 test("binds native AppState to Solid ownership", async () => {
   let listener;
   let removals = 0;

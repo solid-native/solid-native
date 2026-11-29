@@ -1258,12 +1258,13 @@ export class NativeRoot {
 
   /** @internal */
   replaceText(node: NativeNode, value: string): void {
-    const state = this.#requireNode(node);
+    const state = this.#requireOwnedNode(node);
     if (state.kind !== "text") {
       throw new Error("Only text nodes can receive text updates.");
     }
     if (state.text === value) return;
     state.text = value;
+    if (!this.#nodes.has(node)) return;
     const handle = requireHandle(node);
     const create = this.#pendingTextCreates.get(handle);
     if (create !== undefined) {
@@ -1287,7 +1288,7 @@ export class NativeRoot {
 
   /** @internal */
   setProperty(node: NativeNode, name: string, value: unknown): void {
-    const state = this.#requireNode(node);
+    const state = this.#requireOwnedNode(node);
     if (state.kind !== "element") {
       throw new Error(`Cannot set property ${name} on a ${state.kind} node.`);
     }
@@ -1308,7 +1309,7 @@ export class NativeRoot {
       }
       const observedAfter =
         state.events.has(event.name) || state.captureEvents.has(event.name);
-      if (observedBefore !== observedAfter) {
+      if (observedBefore !== observedAfter && this.#nodes.has(node)) {
         this.#queueEventListeners(requireHandle(node), state);
       }
       return;
@@ -1316,6 +1317,14 @@ export class NativeRoot {
 
     if (name === "children" || name === "ref") return;
     const normalized = normalizeHostProperty(name, value);
+    if (!this.#nodes.has(node)) {
+      if (normalized === undefined) {
+        state.props.delete(name);
+      } else {
+        state.props.set(name, normalized);
+      }
+      return;
+    }
     const handle = requireHandle(node);
     const create = this.#pendingCreates.get(handle);
 
@@ -1343,7 +1352,7 @@ export class NativeRoot {
 
   /** @internal */
   insertNode(parent: NativeNode, node: NativeNode, anchor?: NativeNode): void {
-    const parentState = this.#requireNode(parent);
+    const parentState = this.#requireOwnedNode(parent);
     const detachedState = stateOf(node);
     if (
       detachedState.causalOwner === undefined &&
@@ -1357,7 +1366,6 @@ export class NativeRoot {
     ) {
       detachedState.causalComputation = parentState.causalComputation;
     }
-    const nodeState = this.#materializeNode(node);
     if (parentState.kind !== "element") {
       throw new Error("Native children can only be inserted into elements.");
     }
@@ -1374,6 +1382,42 @@ export class NativeRoot {
         throw new Error("The insertion would create a cycle.");
       ancestor = stateOf(ancestor).parent;
     }
+
+    if (!this.#nodes.has(parent)) {
+      if (detachedState.root !== undefined && detachedState.root !== this) {
+        throw new Error("Node belongs to another native root.");
+      }
+      if (detachedState.root === undefined) {
+        if (detachedState.kind === "element") {
+          throw new Error("Detached element nodes are not supported.");
+        }
+        detachedState.root = this;
+      }
+      if (anchor === node) return;
+      if (detachedState.parent !== undefined) {
+        const previousParent = detachedState.parent;
+        unlinkChild(stateOf(previousParent), node, detachedState);
+        if (
+          this.#nodes.has(node) &&
+          this.#nodes.has(previousParent) &&
+          detachedState.kind !== "sentinel"
+        ) {
+          this.#queueMutation({
+            type: "remove-child",
+            parent: requireHandle(previousParent),
+            child: requireHandle(node),
+          });
+        }
+      }
+      if (this.#nodes.has(node)) {
+        this.#dematerializeSubtree(node, true);
+      }
+      linkChild(parent, parentState, node, detachedState, anchor);
+      this.#pendingDetached.delete(node);
+      return;
+    }
+
+    const nodeState = this.#materializeNode(node);
 
     if (anchor === node) return;
 
@@ -1408,12 +1452,13 @@ export class NativeRoot {
 
   /** @internal */
   removeNode(parent: NativeNode, node: NativeNode): void {
-    const parentState = this.#requireNode(parent);
-    const nodeState = this.#requireNode(node);
+    const parentState = this.#requireOwnedNode(parent);
+    const nodeState = this.#requireOwnedNode(node);
     if (nodeState.parent !== parent) return;
     unlinkChild(parentState, node, nodeState);
+    if (!this.#nodes.has(node)) return;
     this.#pendingDetached.add(node);
-    if (nodeState.kind !== "sentinel") {
+    if (nodeState.kind !== "sentinel" && this.#nodes.has(parent)) {
       this.#queueMutation({
         type: "remove-child",
         parent: requireHandle(parent),
@@ -1424,10 +1469,11 @@ export class NativeRoot {
 
   /** @internal Releases a component-owned tree that is deliberately detached. */
   releaseDetachedNode(node: NativeNode): void {
-    const state = this.#requireNode(node);
+    const state = this.#requireOwnedNode(node);
     if (state.parent !== undefined) {
       throw new Error("Only a detached native node can be released.");
     }
+    if (!this.#nodes.has(node)) return;
     this.#pendingDetached.add(node);
     this.#scheduleCommit();
   }
@@ -1930,49 +1976,67 @@ export class NativeRoot {
     }
   }
 
-  #reclaimDetachedNodes(): void {
-    const reclaim = (node: NativeNode): void => {
-      if (!this.#nodes.has(node)) return;
-      const state = stateOf(node);
-      for (
-        let child = state.firstChild;
-        child !== undefined;
-        child = stateOf(child).nextSibling
-      ) {
-        const childState = stateOf(child);
-        if (childState.kind !== "sentinel") {
-          this.#pending.push({
-            kind: "mutation",
-            mutation: {
-              type: "remove-child",
-              parent: requireHandle(node),
-              child: requireHandle(child),
-            },
-          });
-        }
-        reclaim(child);
-      }
-      if (state.kind !== "sentinel") {
-        const handle = requireHandle(node);
+  #dematerializeSubtree(node: NativeNode, scheduleCommit: boolean): void {
+    if (!this.#nodes.has(node)) return;
+    const state = stateOf(node);
+    for (
+      let child = state.firstChild;
+      child !== undefined;
+      child = stateOf(child).nextSibling
+    ) {
+      const childState = stateOf(child);
+      if (childState.kind !== "sentinel") {
         this.#pending.push({
           kind: "mutation",
-          mutation: { type: "delete-node", node: handle },
+          mutation: {
+            type: "remove-child",
+            parent: requireHandle(node),
+            child: requireHandle(child),
+          },
         });
-        this.#nodesByHandle.delete(handle);
       }
-      this.#nodes.delete(node);
-      this.#pendingDetached.delete(node);
-    };
-
-    for (const node of [...this.#pendingDetached]) {
-      if (stateOf(node).parent === undefined) reclaim(node);
+      this.#dematerializeSubtree(child, false);
+    }
+    if (state.kind !== "sentinel") {
+      const handle = requireHandle(node);
+      this.#pending.push({
+        kind: "mutation",
+        mutation: { type: "delete-node", node: handle },
+      });
+      this.#nodesByHandle.delete(handle);
+      this.#pendingCreates.delete(handle);
+      this.#pendingTextCreates.delete(handle);
+      this.#pendingProps.delete(handle);
+      this.#pendingText.delete(handle);
+      this.#pendingEventListeners.delete(handle);
+    }
+    this.#nodes.delete(node);
+    this.#pendingDetached.delete(node);
+    if (scheduleCommit) {
+      this.#scheduleCommit();
     }
   }
 
-  #requireNode(node: NativeNode): NodeState {
+  #reclaimDetachedNodes(): void {
+    for (const node of [...this.#pendingDetached]) {
+      if (stateOf(node).parent === undefined) {
+        this.#dematerializeSubtree(node, false);
+      }
+    }
+  }
+
+  #requireOwnedNode(node: NativeNode): NodeState {
     this.#assertActive();
     const state = stateOf(node);
-    if (state.root !== this || !this.#nodes.has(node)) {
+    if (state.root !== this) {
+      throw new Error("Node belongs to another native root.");
+    }
+    return state;
+  }
+
+  #requireNode(node: NativeNode): NodeState {
+    const state = this.#requireOwnedNode(node);
+    if (!this.#nodes.has(node)) {
       throw new Error("Node belongs to another native root.");
     }
     return state;
