@@ -11,18 +11,22 @@ Recent milestones (2026-11-29):
 - Added incremental copy-on-write staging (`SolidNativeStagedNodeMap` +
   `SolidNativeDirtyNodes`) to the C++ Fabric transaction coordinator, fixed
   constant-count identity-changing child reorders, switched logical renderer
-  children to O(1) intrusive doubly-linked sibling pointers, and verified both
-  the framework-free Fabric Host and full Solid 2.0.4 E2E Release suites on the
-  physical Pixel 9a.
+  children to O(1) intrusive doubly-linked sibling pointers, and verified the
+  framework-free Fabric Host Release proof on both physical Pixel 9a and
+  physical iPhone 17 Pro (CocoaPods `1.17.0`), plus the full Solid 2.0.4 E2E
+  Release suite on Pixel 9a.
 - Added a bounded, value-free live UI tree snapshot protocol
   (`solid-native.tree-debug-snapshot`, `NativeRoot.snapshotTree()`,
   `tree-snapshot` mailbox operation, `solid-native debug tree-android`,
   `tree-ios`, `tree-inspect`, and bidirectional handle/owner/computation
   cross-linking inside `debug report`, `report-android`, and `report-ios`),
-  physically verified on Pixel 9a (30 Solid reruns, 45 retained causes, 20
+  physically verified on both Pixel 9a (30 Solid reruns, 45 retained causes, 20
   complete native frame chains, and a 5-node live UI tree embedded in the locked
-  HTML report with zero leaked text or labels). iOS hardware reruns remain
-  pending a host CocoaPods/Ruby rebuild.
+  HTML report with zero leaked text or labels) and iPhone 17 Pro (32 Solid
+  reruns, 48 retained causes, 22 complete native frame chains, a 5-node
+  value-free live UI tree snapshot on `committedSequence: 37`, and a locked
+  `report-ios` HTML report retaining 259 operations, 32 reruns, 21 complete
+  frame chains, zero custom attributes, and the embedded 5-node UI tree).
 
 Compatibility follow-up, 2026-09-25: Xcode 27 requires a resource-bundle
 deployment-target correction, and iOS 27 requires UIKit scene adoption. Both
@@ -271,13 +275,15 @@ cleanup, and non-terminating surface teardown.
   Fabric commit → mount → frame chains, a 5-node value-free UI tree snapshot,
   and a locked offline HTML report retaining 224 operations, 30 reruns, 20
   complete frame chains, zero custom attributes, and the embedded 5-node UI tree.
-  The signed iPhone Debug path is now physically qualified with its embedded
-  development runtime. Its latest isolated-bundle run captured 48 named Solid
-  reruns and 72 retained causes, joined the named native output to 29 complete
-  computation → Fabric commit → mount → frame chains with zero causal
-  eviction/discard, and generated a locked offline report retaining 22 complete
-  chains with custom attributes excluded. The watchdog verified terminal
-  process cleanup, and the isolated proof application was removed afterward.
+  On iPhone 17 Pro under Solid `2.0.4` (embedded Debug runtime), the matching
+  `ios-causal-debug-test.sh` proof captured 32 named Solid reruns and 48
+  retained causes with zero diagnostics warnings, joined the named native output
+  to 22 complete computation → Fabric commit → mount → CADisplayLink frame
+  chains, captured a 5-node value-free live UI tree snapshot on
+  `committedSequence: 37`, and generated a locked `report-ios` offline HTML
+  report retaining 259 operations, 32 reruns, 21 complete frame chains, zero
+  custom attributes, and the embedded 5-node UI tree. The watchdog verified
+  terminal process cleanup afterward.
   `debug diagnostics-inspect` turns a bounded file or stdin artifact into
   deterministic code, rerun, cause, and ranked-cost summaries without adding
   runtime values or application content. The self-contained `debug report`
@@ -288,11 +294,12 @@ cleanup, and non-terminating surface teardown.
   debugger without intermediate JSON files, while keeping custom causal
   attributes excluded unless disclosure is explicit. An explicit `--output`
   publishes a private atomic file without replacing existing evidence; stdout
-  remains the composable default. The public Android command most recently
-  passed on the physical Pixel with 189 retained operations, 30 Solid reruns,
-  and 19 complete native frame chains. The signed iPhone command is physically
-  qualified too; its latest locked report retained 389 native operations, 36
-  Solid reruns, 22 complete native frame chains, and zero custom attributes.
+  remains the composable default. Both public commands are physically verified
+  under Solid `2.0.4` with embedded live UI trees: `report-android` on Pixel 9a
+  retained 224 operations, 30 Solid reruns, 20 complete native frame chains, and
+  5 tree nodes; `report-ios` on iPhone 17 Pro retained 259 operations, 32 Solid
+  reruns, 21 complete native frame chains, zero custom attributes, and 5 tree
+  nodes.
   The pure diagnostics/native correlation now belongs to the observability
   protocol package rather than the CLI, so an on-device inspector or managed
   ingestion service can apply the identical validated, non-exact join without
