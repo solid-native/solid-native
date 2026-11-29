@@ -34,18 +34,28 @@ test("canonicalizes Metro imports onto one browser Solid runtime", () => {
 
   resolveRequest(context, "solid-js", "android");
   resolveRequest(context, "@solidjs/signals", "android");
+  resolveRequest(context, "@solidjs/signals/attribution", "android");
+  resolveRequest(context, "@solidjs/universal", "android");
   resolveRequest(context, "@solid-native/renderer", "android");
 
   assert.match(requested[0], /solid-js\/dist\/solid\.js$/);
   assert.match(requested[1], /@solidjs\/signals\/dist\/prod\/index\.js$/);
-  assert.equal(requested[2], "@solid-native/renderer");
+  assert.match(requested[2], /@solidjs\/signals\/dist\/prod\/attribution\.js$/);
+  assert.match(requested[3], /@solidjs\/universal\/dist\/universal\.js$/);
+  assert.equal(requested[4], "@solid-native/renderer");
 
   const developmentContext = { ...context, dev: true };
   resolveRequest(developmentContext, "solid-js", "ios");
+  resolveRequest(developmentContext, "solid-js/attribution", "ios");
   resolveRequest(developmentContext, "@solidjs/signals", "ios");
+  resolveRequest(developmentContext, "@solidjs/signals/attribution", "ios");
+  resolveRequest(developmentContext, "@solidjs/universal", "ios");
 
-  assert.match(requested[3], /solid-js\/dist\/dev\.js$/);
-  assert.match(requested[4], /@solidjs\/signals\/dist\/dev\.js$/);
+  assert.match(requested[5], /solid-js\/dist\/solid\.dev\.js$/);
+  assert.match(requested[6], /solid-js\/dist\/attribution\.js$/);
+  assert.match(requested[7], /@solidjs\/signals\/dist\/dev\.js$/);
+  assert.match(requested[8], /@solidjs\/signals\/dist\/dev\.attribution\.js$/);
+  assert.match(requested[9], /@solidjs\/universal\/dist\/universal\.dev\.js$/);
 });
 
 test("loads the diagnostic root only for development bundles", () => {

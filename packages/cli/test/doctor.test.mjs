@@ -432,7 +432,7 @@ const verifiedApplicationDependencies = {
   "@solid-native/metro": "0.0.0",
   "@solid-native/runtime": "0.0.0",
   "react-native": "0.87.0",
-  "solid-js": "2.0.0-rc.3",
+  "solid-js": "2.0.4",
 };
 
 const verifiedApplicationDevDependencies = {
@@ -626,7 +626,7 @@ test("accepts a fully configured device-verified application", async (t) => {
           "@solid-native/metro": "0.0.0",
           "@solid-native/runtime": "0.0.0",
           "react-native": "0.87.0",
-          "solid-js": "2.0.0-rc.3",
+          "solid-js": "2.0.4",
         },
         devDependencies: {
           "@react-native/codegen": "0.87.0",
@@ -1761,7 +1761,7 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
     manifest.dependencies["react-native-safe-area-context"],
     "5.8.1",
   );
-  assert.equal(manifest.dependencies["solid-js"], "2.0.0-rc.3");
+  assert.equal(manifest.dependencies["solid-js"], "2.0.4");
   assert.equal(
     manifest.devDependencies["@react-native/gradle-plugin"],
     "0.87.0",

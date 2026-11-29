@@ -123,7 +123,7 @@ test("accepts only the complete development-overlay package seam", () => {
     "/workspace/packages/devtools/dist/solid.js",
     "/workspace/packages/devtools/dist/causal-solid.js",
     "/workspace/packages/devtools/dist/solid-diagnostics-development.js",
-    "/workspace/node_modules/solid-js/dist/dev.js",
+    "/workspace/node_modules/solid-js/dist/solid.dev.js",
     "/workspace/node_modules/@solidjs/signals/dist/dev.js",
   ];
   assert.deepEqual(assertDevtoolsBundle({ sources }), sources.slice(0, 7));

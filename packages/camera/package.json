@@ -37,7 +37,7 @@
     "react-native-nitro-image": "0.15.1",
     "react-native-nitro-modules": "0.36.5",
     "react-native-vision-camera": "5.2.2",
-    "solid-js": "2.0.0-rc.3"
+    "solid-js": "2.0.4"
   },
   "peerDependenciesMeta": {
     "react-native-nitro-image": {
@@ -54,6 +54,6 @@
     "react-native-nitro-image": "0.15.1",
     "react-native-nitro-modules": "0.36.5",
     "react-native-vision-camera": "5.2.2",
-    "solid-js": "2.0.0-rc.3"
+    "solid-js": "2.0.4"
   }
 }

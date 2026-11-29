@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "scope": "All installed workspace production and development dependencies",
-  "reviewedPackageVersions": 496,
-  "inventorySha256": "892417d6f75948f52fdb5ea9cf5adc117cef017d5270af4a0f8e6223d6d2f16d",
+  "reviewedPackageVersions": 497,
+  "inventorySha256": "5c36c8c4bf8925111a1c971e851edb7e8baf20589c66303448f1fb587084202c",
   "licenseCounts": {
     "(MIT OR Apache-2.0)": 1,
     "(MIT OR CC0-1.0)": 1,
@@ -12,7 +12,7 @@
     "BSD-3-Clause": 13,
     "CC-BY-4.0": 1,
     "ISC": 27,
-    "MIT": 433,
+    "MIT": 434,
     "Python-2.0": 1,
     "Unlicense": 2
   }

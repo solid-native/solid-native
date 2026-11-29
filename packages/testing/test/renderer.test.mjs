@@ -18086,6 +18086,45 @@ test("maintains intrusive sibling links across keyed reversals, moves, and order
   assert.equal(refs.get("row-0").nextSibling, undefined);
 });
 
+test("reclaims never-mounted native elements when their Solid owner disposes", async () => {
+  const host = createRendererHost();
+  const [phase, setPhase] = createSignal(0);
+  const app = mount(
+    () =>
+      createComponent(Show, {
+        get when() {
+          return phase() >= 0;
+        },
+        get children() {
+          // Each phase change disposes this scope's previous element before
+          // any commit if the signal updates synchronously before flush.
+          const current = phase();
+          return createComponent(Text, {
+            children: `phase-${String(current)}`,
+          });
+        },
+      }),
+    host,
+    { surface: { name: "reclaim-never-mounted" }, autoCommit: false },
+  );
+  setPhase(1);
+  setPhase(2);
+  await app.root.flush();
+
+  const snapshot = host.getSurfaceSnapshot(app.root.surfaceId);
+  const texts = snapshot.nodes
+    .filter((node) => node.kind === "text")
+    .map((node) => node.text);
+  assert.deepEqual(texts, ["phase-2"]);
+  assert.equal(
+    snapshot.nodes.filter(
+      (node) => node.kind === "element" && node.component === "Text",
+    ).length,
+    1,
+  );
+  await app.dispose();
+});
+
 test(
   "preserves the initial render setup error when owner cleanup also throws",
   terminalSolidFailureOnly,

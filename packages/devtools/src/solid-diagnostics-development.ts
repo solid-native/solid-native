@@ -3,7 +3,8 @@ import {
   createSolidDiagnosticsDebugEnvelope,
   type SolidDiagnosticsDebugEnvelope,
 } from "@solid-native/observability";
-import { DEV, flush } from "solid-js";
+import { OBSERVE, flush } from "solid-js";
+import { attribution, costs } from "solid-js/attribution";
 
 import type { DevelopmentSolidDiagnosticsController } from "./solid-diagnostics.js";
 
@@ -18,9 +19,9 @@ interface SolidDevelopmentDiagnosticsSurface {
     ): () => void;
   };
   readonly attribution: {
-    enable(options: Readonly<Record<string, unknown>>): void;
-    disable(): void;
-    history(): readonly unknown[];
+    enable(options: Readonly<Record<string, unknown>>): (() => void) | void;
+    disable?(): void;
+    history(type?: "rerun"): readonly unknown[];
     costs(): unknown;
   };
 }
@@ -37,6 +38,7 @@ interface ActiveSession {
   readonly startedAt: number;
   readonly diagnostics: SolidDiagnosticCaptureEvent[];
   readonly unsubscribe: () => void;
+  releaseAttribution: (() => void) | undefined;
   acceptingDiagnostics: boolean;
   droppedDiagnostics: number;
 }
@@ -45,8 +47,19 @@ function defaultDependencies(): DevelopmentSolidDiagnosticsControllerDependencie
   const runtime = globalThis as typeof globalThis & {
     readonly performance?: { now(): number };
   };
+  const surface: SolidDevelopmentDiagnosticsSurface | undefined =
+    OBSERVE === undefined
+      ? undefined
+      : {
+          diagnostics: OBSERVE.diagnostics,
+          attribution: {
+            enable: (options) => attribution.enable(options),
+            history: (type = "rerun") => attribution.history(type),
+            costs: () => costs(),
+          },
+        };
   return {
-    dev: DEV as SolidDevelopmentDiagnosticsSurface | undefined,
+    dev: surface,
     flush,
     monotonicNow: () => {
       if (runtime.performance === undefined) {
@@ -122,16 +135,23 @@ export function createDevelopmentSolidDiagnosticsControllerWithDependencies(
         startedAt,
         diagnostics,
         unsubscribe,
+        releaseAttribution: undefined,
         acceptingDiagnostics: true,
         droppedDiagnostics: 0,
       };
       session = active;
       try {
-        dev.attribution.enable({
+        const release = dev.attribution.enable({
           historyLimit: SOLID_DIAGNOSTICS_DEBUG_MAX_RECORDS,
           log: false,
           stacks: false,
         });
+        active.releaseAttribution =
+          typeof release === "function"
+            ? release
+            : () => {
+                dev.attribution.disable?.();
+              };
       } catch (error) {
         session = undefined;
         active.acceptingDiagnostics = false;
@@ -168,15 +188,17 @@ export function createDevelopmentSolidDiagnosticsControllerWithDependencies(
           durationMilliseconds: finishedAt - active.startedAt,
           droppedDiagnostics: active.droppedDiagnostics,
           diagnostics: active.diagnostics,
-          reruns: dev.attribution.history(),
+          reruns: dev.attribution.history("rerun"),
           costs: dev.attribution.costs(),
         });
       } finally {
         active.acceptingDiagnostics = false;
         session = undefined;
         ending = false;
+        const release = active.releaseAttribution;
+        active.releaseAttribution = undefined;
         try {
-          dev.attribution.disable();
+          release?.();
         } finally {
           active.unsubscribe();
         }
@@ -188,8 +210,10 @@ export function createDevelopmentSolidDiagnosticsControllerWithDependencies(
       if (active === undefined) return;
       active.acceptingDiagnostics = false;
       session = undefined;
+      const release = active.releaseAttribution;
+      active.releaseAttribution = undefined;
       try {
-        dev.attribution.disable();
+        release?.();
       } finally {
         active.unsubscribe();
       }

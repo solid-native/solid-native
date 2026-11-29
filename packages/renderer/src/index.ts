@@ -1,6 +1,6 @@
-import { createRenderer } from "@solidjs/universal";
+import { createRenderer, type RendererEffectOptions } from "@solidjs/universal";
 import {
-  DEV,
+  OBSERVE,
   createComponent as solidCreateComponent,
   createContext,
   getOwner,
@@ -270,7 +270,15 @@ const universal = createRenderer<NativeNode>({
         causalOwner,
         causalComputation,
       );
-    return runWithCausalAnnotations(causalOwner, causalComputation, create);
+    const element = runWithCausalAnnotations(
+      causalOwner,
+      causalComputation,
+      create,
+    );
+    if (getOwner() !== null) {
+      onCleanup(() => root.reclaimDetachedElementOnOwnerCleanup(element));
+    }
+    return element;
   },
   createTextNode(value) {
     return createDetachedNativeText(String(value));
@@ -314,29 +322,8 @@ const universal = createRenderer<NativeNode>({
   getNextSibling: nativeNodeNextSibling,
 });
 
-interface UniversalEffectOptions {
-  readonly name?: string;
-}
-
-type UniversalEffect = <T>(
-  compute: (previous?: T) => T,
-  apply: (value: T, previous?: T) => void,
-  options?: UniversalEffectOptions,
-) => void;
-
-type UniversalInsert = <T>(
-  parent: NativeNode,
-  accessor: (() => T) | T,
-  marker?: NativeNode | null,
-  initial?: unknown,
-  options?: UniversalEffectOptions,
-) => NativeNode;
-
-const universalEffect = universal.effect as UniversalEffect;
-const universalInsert = universal.insert as UniversalInsert;
-
-function currentCausalEffectOptions(): UniversalEffectOptions | undefined {
-  if (DEV === undefined) return undefined;
+function currentCausalEffectOptions(): RendererEffectOptions | undefined {
+  if (OBSERVE === undefined) return undefined;
   const computation = currentCausalComputation();
   return computation === undefined ? undefined : { name: computation.name };
 }
@@ -349,8 +336,9 @@ function currentCausalEffectOptions(): UniversalEffectOptions | undefined {
 export function effect<T>(
   compute: (previous?: T) => T,
   apply: (value: T, previous?: T) => void,
+  options?: RendererEffectOptions,
 ): void {
-  universalEffect(compute, apply, currentCausalEffectOptions());
+  universal.effect(compute, apply, options ?? currentCausalEffectOptions());
 }
 
 /** Inserts reactive output while carrying an active causal computation name. */
@@ -359,72 +347,33 @@ export function insert<T>(
   accessor: (() => T) | T,
   marker?: NativeNode | null,
   initial?: unknown,
+  options?: RendererEffectOptions,
 ): NativeNode {
-  return universalInsert(
+  return universal.insert(
     parent,
     accessor,
     marker,
     initial,
-    currentCausalEffectOptions(),
+    options ?? currentCausalEffectOptions(),
   );
 }
 
 /**
- * Applies component props through the named effect/insert adapters above.
- * `@solidjs/universal` 2.0.0-rc.3 does not expose effect options on spread, so
- * the development path deliberately mirrors its small public helper until the
- * upstream explicit-options API is published.
+ * Applies component props through `@solidjs/universal`'s native spread helper,
+ * forwarding the active causal computation name for Solid 2 attribution.
  */
 export function spread<T extends object>(
   node: NativeNode,
-  props: T,
+  props:
+    T | (() => T) | (T | (() => T) | null | undefined)[] | null | undefined,
   skipChildren = false,
+  options?: RendererEffectOptions,
 ): void {
-  if (DEV === undefined) {
-    universal.spread(node, props, skipChildren);
-    return;
-  }
-  const source = props as Record<string, unknown>;
-  const previous: Record<string, unknown> = {};
-  if (!skipChildren) insert(node, () => source.children);
-  effect(
-    () => {
-      const resolved = source.ref;
-      if (typeof resolved === "function" || Array.isArray(resolved)) {
-        universal.ref(
-          () =>
-            resolved as
-              | ((element: NativeNode) => void)
-              | ((element: NativeNode) => void)[],
-          node,
-        );
-      }
-    },
-    () => undefined,
-  );
-  effect(
-    () => {
-      const next: Record<string, unknown> = {};
-      for (const property in source) {
-        if (property === "children" || property === "ref") continue;
-        next[property] = source[property];
-      }
-      return next;
-    },
-    (next) => {
-      for (const property in previous) {
-        if (!(property in next)) {
-          universal.setProp(node, property, undefined, previous[property]);
-          delete previous[property];
-        }
-      }
-      for (const property in next) {
-        const value = next[property];
-        if (value === previous[property]) continue;
-        universal.setProp(node, property, value, previous[property]);
-        previous[property] = value;
-      }
-    },
+  universal.spread(
+    node,
+    props,
+    skipChildren,
+    options ?? currentCausalEffectOptions(),
   );
 }
 

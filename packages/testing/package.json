@@ -48,13 +48,13 @@
     "@solid-native/secure-storage": "workspace:*",
     "@solid-native/sharing": "workspace:*",
     "@solid-native/vibration": "workspace:*",
-    "@solidjs/diagnostics": "2.0.0-rc.3"
+    "@solidjs/diagnostics": "2.0.4"
   },
   "peerDependencies": {
-    "solid-js": "2.0.0-rc.3"
+    "solid-js": "2.0.4"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",
-    "solid-js": "2.0.0-rc.3"
+    "solid-js": "2.0.4"
   }
 }

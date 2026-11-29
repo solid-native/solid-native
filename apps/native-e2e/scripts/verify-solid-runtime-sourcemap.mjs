@@ -2,10 +2,12 @@ import fs from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const SOLID_RUNTIME_PATTERN = /\/solid-js\/dist\/(solid|dev|server)\.(js|cjs)$/;
+const SOLID_RUNTIME_PATTERN =
+  /\/solid-js\/dist\/(solid|solid\.dev|solid\.observe|dev|server|server\.dev|server\.observe)\.(js|cjs)$/;
 const SIGNALS_RUNTIME_PATTERN =
   /\/@solidjs\/signals\/dist\/(prod\/index\.js|dev\.js|node\.cjs)$/;
-const SOLID_DIAGNOSTICS_PATTERN = /\/@solidjs\/diagnostics\//;
+const SOLID_DIAGNOSTICS_PATTERN =
+  /\/@solidjs\/diagnostics\/|\/@solidjs\/signals\/dist\/dev\.attribution\.js$/;
 const SOLID_NATIVE_DEVELOPMENT_DIAGNOSTICS_PATTERN =
   /\/packages\/devtools\/(src|dist)\/solid-diagnostics-development\.(ts|js)$/;
 const SAFE_AREA_REACT_WRAPPER_PATTERN =
@@ -61,7 +63,8 @@ export function assertSingleSolidRuntime(map) {
     solidRuntime.endsWith("/solid.js") &&
     signalsRuntime.endsWith("/prod/index.js");
   const isDevelopmentPair =
-    solidRuntime.endsWith("/dev.js") && signalsRuntime.endsWith("/dev.js");
+    solidRuntime.endsWith("/solid.dev.js") &&
+    signalsRuntime.endsWith("/dev.js");
   if (!isProductionPair && !isDevelopmentPair) {
     throw new Error(
       `The bundle contains an incompatible Solid runtime pair: ${JSON.stringify(

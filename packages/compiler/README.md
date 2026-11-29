@@ -1,7 +1,7 @@
 # `@solid-native/compiler`
 
 This package is the single Solid-aware OXC compiler boundary used by Solid
-Native build integrations. It pins `@dom-expressions/compiler`, targets the
+Native build integrations. It pins `@solidjs/compiler`, targets the
 universal renderer module, owns the shared built-in list, requests source maps,
 and fails closed when either compiler cannot transform its input.
 

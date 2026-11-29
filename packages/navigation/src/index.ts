@@ -53,6 +53,7 @@ import {
   mapArray,
   onCleanup,
   onSettled,
+  runWithOwner,
   untrack,
   useContext,
   type Accessor,
@@ -4156,27 +4157,30 @@ export function createNativeScreenFocusEffect(
   isFocused: Accessor<boolean>,
   setup: NativeScreenFocusSetup,
 ): void {
+  const owner = getOwner();
   let disposeFocused: (() => void) | undefined;
   effect(isFocused, (focused) => {
     disposeFocused?.();
     disposeFocused = undefined;
     if (!focused) return;
-    createRoot((dispose) => {
-      disposeFocused = dispose;
-      try {
-        const cleanup = setup();
-        if (cleanup === undefined) return;
-        if (typeof cleanup !== "function") {
-          throw new TypeError(
-            "A native screen focus setup must return a cleanup function or undefined.",
-          );
+    runWithOwner(owner, () => {
+      createRoot((dispose) => {
+        disposeFocused = dispose;
+        try {
+          const cleanup = setup();
+          if (cleanup === undefined) return;
+          if (typeof cleanup !== "function") {
+            throw new TypeError(
+              "A native screen focus setup must return a cleanup function or undefined.",
+            );
+          }
+          onCleanup(cleanup);
+        } catch (error) {
+          disposeFocused = undefined;
+          dispose();
+          throw error;
         }
-        onCleanup(cleanup);
-      } catch (error) {
-        disposeFocused = undefined;
-        dispose();
-        throw error;
-      }
+      });
     });
   });
   onCleanup(() => {
@@ -4776,14 +4780,15 @@ function TanStackNativeFrozenScreen(
   props: TanStackNativeFrozenScreenProps,
 ): NativeNode {
   const requiredState = props.state as Accessor<RouterState>;
+  const routeTreeMounted = createMemo(() => props.isRouteTreeMounted());
   const visibleState = (): RouterState | undefined =>
-    props.isRouteTreeMounted() ? props.state() : undefined;
+    routeTreeMounted() ? props.state() : undefined;
   return createComponent(TanStackNativeScreenShow, {
     get when() {
       return visibleState();
     },
     get fallback() {
-      if (!props.isRouteTreeMounted() && props.renderParked !== undefined) {
+      if (!routeTreeMounted() && props.renderParked !== undefined) {
         return props.renderParked(props.entry, props.index, props.isFocused);
       }
       return props.renderUnresolved(props.entry, props.index, props.isFocused);
@@ -5132,9 +5137,10 @@ export function TanStackNativeStack<TRouter extends AnyRouter = AnyRouter>(
         scrollRestoration,
         isRouteTreeMounted: () => {
           const limit = mountedRouteTreeLimit();
+          if (limit === undefined) return true;
           const liveIndex = tanStackLocationIndex(readLiveState());
           const activeIndex = liveIndex ?? props.history.snapshot.index;
-          return limit === undefined || activeIndex - index() < limit;
+          return activeIndex - index() < limit;
         },
         renderUnresolved: props.renderUnresolved,
         renderParked: props.renderParked,

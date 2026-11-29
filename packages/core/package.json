@@ -33,9 +33,9 @@
     "@solid-native/renderer": "workspace:*"
   },
   "peerDependencies": {
-    "solid-js": "2.0.0-rc.3"
+    "solid-js": "2.0.4"
   },
   "devDependencies": {
-    "solid-js": "2.0.0-rc.3"
+    "solid-js": "2.0.4"
   }
 }

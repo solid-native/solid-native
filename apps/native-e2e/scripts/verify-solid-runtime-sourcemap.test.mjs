@@ -28,13 +28,13 @@ test("accepts indexed development maps and deduplicates repeated sources", () =>
   assert.deepEqual(
     assertSingleSolidRuntime({
       sections: [
-        { map: { sources: [solid("dev.js"), signals("dev.js")] } },
-        { map: { sources: [solid("dev.js")] } },
+        { map: { sources: [solid("solid.dev.js"), signals("dev.js")] } },
+        { map: { sources: [solid("solid.dev.js")] } },
       ],
     }),
     {
       signalsRuntime: signals("dev.js"),
-      solidRuntime: solid("dev.js"),
+      solidRuntime: solid("solid.dev.js"),
     },
   );
 });
@@ -62,7 +62,7 @@ test("rejects duplicate, server, mismatched, and missing Solid runtimes", () => 
   assert.throws(
     () =>
       assertSingleSolidRuntime({
-        sources: [solid("dev.js"), signals("prod/index.js")],
+        sources: [solid("solid.dev.js"), signals("prod/index.js")],
       }),
     /incompatible Solid runtime pair/,
   );
@@ -82,7 +82,7 @@ test("rejects Solid's development-only diagnostics harness", () => {
     () =>
       assertNoSolidDevelopmentDiagnostics({
         sources: [
-          "/workspace/node_modules/.pnpm/@solidjs+diagnostics@2.0.0-rc.3/node_modules/@solidjs/diagnostics/dist/index.js",
+          "/workspace/node_modules/.pnpm/@solidjs+diagnostics@2.0.4/node_modules/@solidjs/diagnostics/dist/index.js",
         ],
       }),
     /development-only Solid diagnostics/u,

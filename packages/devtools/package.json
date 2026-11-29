@@ -51,10 +51,10 @@
     "@solid-native/observability": "workspace:*"
   },
   "peerDependencies": {
-    "solid-js": "2.0.0-rc.3"
+    "solid-js": "2.0.4"
   },
   "devDependencies": {
     "@solid-native/testing": "workspace:*",
-    "solid-js": "2.0.0-rc.3"
+    "solid-js": "2.0.4"
   }
 }

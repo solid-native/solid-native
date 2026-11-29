@@ -1,7 +1,7 @@
 # `@solid-native/metro`
 
 This package uses the shared `@solid-native/compiler` boundary to compile
-application TSX with the AST-native `@dom-expressions/compiler` OXC backend
+application TSX with the AST-native `@solidjs/compiler` OXC backend
 before Metro performs React Native's platform and module lowering. It composes
 the compiler map with Metro's module map without mutating Babel AST locations.
 

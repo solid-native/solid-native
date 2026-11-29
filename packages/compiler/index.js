@@ -3,7 +3,7 @@
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
-const { transform: transformSolid } = require("@dom-expressions/compiler");
+const { transform: transformSolid } = require("@solidjs/compiler");
 const remapping = require("@jridgewell/remapping");
 const { transformSync: transformOxc } = require("oxc-transform");
 
@@ -36,7 +36,7 @@ function dependencyManifest(name) {
 const solidNativeCompilerCacheKey = crypto
   .createHash("sha256")
   .update(fs.readFileSync(__filename))
-  .update(dependencyManifest("@dom-expressions/compiler"))
+  .update(dependencyManifest("@solidjs/compiler"))
   .update(dependencyManifest("oxc-transform"))
   .digest("hex");
 
@@ -86,7 +86,7 @@ function transformSolidNativeJsx(source, filename) {
   });
   return Object.freeze({
     code: result.code,
-    map: parseSourceMap(result.map, "@dom-expressions/compiler"),
+    map: parseSourceMap(result.map, "@solidjs/compiler"),
   });
 }
 

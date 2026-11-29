@@ -5,7 +5,7 @@ path beneath React's renderer. Its application tree is compiled with Solid's
 universal transform and committed through `NativeFabricHost` directly into an
 empty Fabric surface.
 
-Solid TSX uses the pinned `@dom-expressions/compiler` OXC backend exclusively.
+Solid TSX uses the pinned `@solidjs/compiler` OXC backend exclusively.
 `@solid-native/metro` composes that compiler's source map with Metro's map
 before the Release bundle reaches Hermes. React Native's Babel transform still
 handles its platform and module lowering after OXC has removed JSX;

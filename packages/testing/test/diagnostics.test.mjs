@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 import { Pressable, Text } from "@solid-native/core";
+import { ARTIFACT_FORMAT_VERSION } from "@solidjs/diagnostics";
 import { DEV, createComponent, createSignal } from "solid-js";
 
 import {
@@ -54,7 +55,7 @@ test(
     assert.equal(Object.isFrozen(capture), true);
     assert.equal(Object.isFrozen(capture.artifact), true);
     assert.equal(capture.artifact.formatVersion, 0);
-    assert.equal(capture.artifact.solid.formatVersion, 1);
+    assert.equal(capture.artifact.solid.formatVersion, ARTIFACT_FORMAT_VERSION);
     assert.equal(capture.artifact.solid.scenario, "counter press");
     assert.deepEqual(capture.artifact.solid.diagnostics, []);
     assert.deepEqual(

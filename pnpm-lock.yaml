@@ -121,8 +121,8 @@ importers:
         specifier: 5.2.2
         version: 5.2.2(react-native-nitro-image@0.15.1(react-native-nitro-modules@0.36.5(react-native@0.87.0(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.87.0(@babel/core@7.29.7))(@types/react@19.2.14)(react@19.2.3))(react@19.2.3))(react-native@0.87.0(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.87.0(@babel/core@7.29.7))(@types/react@19.2.14)(react@19.2.3))(react@19.2.3))(react-native-nitro-modules@0.36.5(react-native@0.87.0(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.87.0(@babel/core@7.29.7))(@types/react@19.2.14)(react@19.2.3))(react@19.2.3))(react-native@0.87.0(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.87.0(@babel/core@7.29.7))(@types/react@19.2.14)(react@19.2.3))(react@19.2.3)
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
     devDependencies:
       "@babel/core":
         specifier: ^7.28.4
@@ -182,8 +182,8 @@ importers:
         specifier: workspace:^
         version: link:../../packages/testing
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
     devDependencies:
       "@solid-native/compiler":
         specifier: workspace:^
@@ -202,8 +202,8 @@ importers:
         version: link:../react-native-compat
     devDependencies:
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
   packages/animation:
     dependencies:
@@ -215,8 +215,8 @@ importers:
         version: link:../renderer
     devDependencies:
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
   packages/camera:
     dependencies:
@@ -237,8 +237,8 @@ importers:
         specifier: 5.2.2
         version: 5.2.2(react-native-nitro-image@0.15.1(react-native-nitro-modules@0.36.5(react-native@0.87.0(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.87.0(@babel/core@7.29.7))(@types/react@19.2.14)(react@19.2.3))(react@19.2.3))(react-native@0.87.0(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.87.0(@babel/core@7.29.7))(@types/react@19.2.14)(react@19.2.3))(react@19.2.3))(react-native-nitro-modules@0.36.5(react-native@0.87.0(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.87.0(@babel/core@7.29.7))(@types/react@19.2.14)(react@19.2.3))(react@19.2.3))(react-native@0.87.0(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.87.0(@babel/core@7.29.7))(@types/react@19.2.14)(react@19.2.3))(react@19.2.3)
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
   packages/cli:
     dependencies:
@@ -275,8 +275,8 @@ importers:
         version: link:../react-native-compat
     devDependencies:
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
   packages/codegen:
     dependencies:
@@ -293,12 +293,12 @@ importers:
 
   packages/compiler:
     dependencies:
-      "@dom-expressions/compiler":
-        specifier: 0.50.0-next.43
-        version: 0.50.0-next.43
       "@jridgewell/remapping":
         specifier: 2.3.5
         version: 2.3.5
+      "@solidjs/compiler":
+        specifier: 2.0.3
+        version: 2.0.3
       oxc-transform:
         specifier: 0.146.0
         version: 0.146.0
@@ -313,8 +313,8 @@ importers:
         version: link:../renderer
     devDependencies:
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
   packages/devtools:
     dependencies:
@@ -332,8 +332,8 @@ importers:
         specifier: workspace:*
         version: link:../testing
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
   packages/dialogs:
     dependencies:
@@ -345,8 +345,8 @@ importers:
         version: link:../react-native-compat
     devDependencies:
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
   packages/fabric-host:
     dependencies:
@@ -372,8 +372,8 @@ importers:
         version: link:../react-native-compat
     devDependencies:
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
   packages/localization:
     dependencies:
@@ -421,8 +421,8 @@ importers:
         version: 4.27.0(patch_hash=o5s2hsmytcs4bxj7drcqfuavta)(react-native@0.87.0(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.87.0(@babel/core@7.29.7))(@types/react@19.2.14)(react@19.2.3))(react@19.2.3)
     devDependencies:
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
   packages/networking:
     dependencies:
@@ -434,8 +434,8 @@ importers:
         version: link:../react-native-compat
     devDependencies:
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
   packages/notifications:
     dependencies:
@@ -444,8 +444,8 @@ importers:
         version: link:../core
     devDependencies:
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
   packages/observability: {}
 
@@ -460,12 +460,12 @@ importers:
         specifier: workspace:*
         version: link:../observability
       "@solidjs/universal":
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3(solid-js@2.0.0-rc.3)
+        specifier: 2.0.4
+        version: 2.0.4(solid-js@2.0.4)
     devDependencies:
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
   packages/runtime:
     dependencies:
@@ -486,8 +486,8 @@ importers:
         version: link:../renderer
     devDependencies:
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
   packages/secure-storage:
     dependencies:
@@ -499,8 +499,8 @@ importers:
         version: link:../react-native-compat
     devDependencies:
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
   packages/sharing:
     dependencies:
@@ -512,8 +512,8 @@ importers:
         version: link:../react-native-compat
     devDependencies:
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
   packages/storage: {}
 
@@ -571,15 +571,15 @@ importers:
         specifier: workspace:*
         version: link:../vibration
       "@solidjs/diagnostics":
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)
     devDependencies:
       "@types/node":
         specifier: ^26.2.0
         version: 26.2.0
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
   packages/vibration:
     dependencies:
@@ -588,8 +588,8 @@ importers:
         version: link:../react-native-compat
     devDependencies:
       solid-js:
-        specifier: 2.0.0-rc.3
-        version: 2.0.0-rc.3
+        specifier: 2.0.4
+        version: 2.0.4
 
 packages:
   "@babel/code-frame@7.29.7":
@@ -1076,75 +1076,22 @@ packages:
       }
     engines: { node: ">=6.9.0" }
 
-  "@dom-expressions/compiler-darwin-arm64@0.50.0-next.43":
+  "@emnapi/core@1.11.3":
     resolution:
       {
-        integrity: sha512-aVkvvRtEyHPbtZMZe4DHhFzPzQ4qHO9uGXyPDiddBXfjZgkCqejpcJ18t0emJIpIPpproHFdr+9VyLOKs9ENNw==,
-      }
-    cpu: [arm64]
-    os: [darwin]
-
-  "@dom-expressions/compiler-darwin-x64@0.50.0-next.43":
-    resolution:
-      {
-        integrity: sha512-zJXhjsSydgZbu0pCfD5/FH5UYH7t6Vy8dKD9AVTokE3LFQgLIVrssX2WwN60jh5+OW9okbJBGZXiZ4/2sqb9OA==,
-      }
-    cpu: [x64]
-    os: [darwin]
-
-  "@dom-expressions/compiler-linux-arm64-gnu@0.50.0-next.43":
-    resolution:
-      {
-        integrity: sha512-ZEjWL59aAj39C7TANYvtzW5rmeH/kfzZIWoZ3Wf/MSiXm8Ermadx76hX0yMMqLdxy0ec69lRYF4gXC7X2k6LMw==,
-      }
-    cpu: [arm64]
-    os: [linux]
-
-  "@dom-expressions/compiler-linux-x64-gnu@0.50.0-next.43":
-    resolution:
-      {
-        integrity: sha512-ur/VTzMqAkJq45GHSGlk4uq0I/92Zow5mPcovh+Lg2bnyNrPXMNM9kXrIqio2jUgSyRT4y2QbeI9Us30IeZI6g==,
-      }
-    cpu: [x64]
-    os: [linux]
-
-  "@dom-expressions/compiler-wasm32-wasi@0.50.0-next.43":
-    resolution:
-      {
-        integrity: sha512-X+0Rz1fm7Z1S3ONFwg+NJ8edf2MWUrxOrP50hM2x4PkIe2ST0WzqHbkH4yIXjqttF0R1NErh+ac3q4WGF4wWBg==,
-      }
-    engines: { node: ">=14.0.0" }
-
-  "@dom-expressions/compiler-win32-x64-msvc@0.50.0-next.43":
-    resolution:
-      {
-        integrity: sha512-hQlqtiYVst4rNKAWtC9cwfuP95L8Dw+PR5Zwp6AA92vsMgQlJ7+QaJoQAxuKkEUtl212VnW06SJKzx00pSkv8g==,
-      }
-    cpu: [x64]
-    os: [win32]
-
-  "@dom-expressions/compiler@0.50.0-next.43":
-    resolution:
-      {
-        integrity: sha512-ekEuAFLb868iGu6bw8KA2wgD3gYJpYYTjSbOtuXGlCZnWFA6Wx8Qf720ZYNlb40QjGe3/2kUHTtn47JfaCwPcA==,
+        integrity: sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg==,
       }
 
-  "@emnapi/core@1.11.2":
+  "@emnapi/runtime@1.11.3":
     resolution:
       {
-        integrity: sha512-TC8MkTuZUtcTSiFeuC0ksCh9QIJ5+F21MvZ4Wn4ORfYaFJ/0dsiudv5tVkejgwZlwQ39jL9WWDe2lz8x0WglOA==,
+        integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==,
       }
 
-  "@emnapi/runtime@1.11.2":
+  "@emnapi/wasi-threads@1.2.3":
     resolution:
       {
-        integrity: sha512-kyOl3X0DuTiT1h2ft8r2fYO8JYtU9a9Xis/zBSiGArNaagCOWx90N1k2wxp18czFDH+OgcWGb5ZP/XMt3dcyPA==,
-      }
-
-  "@emnapi/wasi-threads@1.2.2":
-    resolution:
-      {
-        integrity: sha512-c95qOXkHdydNKhscBTebqEC1CVAZpyqOfVfBzQ1qgzyl3gfeldUjIggDbIZgDKsHLgnsM+igH7TJ/eAasaVuMA==,
+        integrity: sha512-ELEBe8PsLvvJ6QMr0zLt8ffvOHW/dc1m3CEzNMg7aJUv3bMaoDtw2TXyDAwkYBuroxxuHEwhRTLJSe5sya547g==,
       }
 
   "@hapi/hoek@9.3.0":
@@ -1650,30 +1597,96 @@ packages:
         integrity: sha512-hhyNJ+nbR6ZR7pToHvllEFun9TL0sbL+tk/ON75lo+Xas054uez98qRbsuNt7MBCyZKK4+8Yli/OAGZhmfBZ/g==,
       }
 
-  "@solidjs/diagnostics@2.0.0-rc.3":
+  "@solidjs/compiler-darwin-arm64@2.0.3":
     resolution:
       {
-        integrity: sha512-fPb20MXqN7LpT02+kxfMBhY3reCKeh7vB++g9Su1EJZ6Ie0PeydyU/CnkUNa9gwLCMKoZG1x0pfAMb9yLGowtw==,
+        integrity: sha512-X0HUNmnrQDayNdnJeXpu96qtHqyHMFAFyOkXN9U4DCc0s+Mx6W30RvyPK7TedMao05osAdr/wWg5ycICxFdRww==,
+      }
+    cpu: [arm64]
+    os: [darwin]
+
+  "@solidjs/compiler-darwin-x64@2.0.3":
+    resolution:
+      {
+        integrity: sha512-N0bySpSsxB4xwF66yqJwnPCzCqnxaorkyucJqFtgl6u3Wi8cYcmUFW9+6CyDm5YLVQBBDnl622KS4t51LD8yNw==,
+      }
+    cpu: [x64]
+    os: [darwin]
+
+  "@solidjs/compiler-linux-arm64-gnu@2.0.3":
+    resolution:
+      {
+        integrity: sha512-ZxXB/qtHDYlucbBfLRvjGXFjAv1dLs/3PvA0IgU2IjcF0YmBjzHvYp25o7UFi07HLrAsSRZXasND7R2VKMcBLw==,
+      }
+    cpu: [arm64]
+    os: [linux]
+
+  "@solidjs/compiler-linux-x64-gnu@2.0.3":
+    resolution:
+      {
+        integrity: sha512-xcJp6ApQu30uC+74lj8beulmaZsVo7kXjI+rPgH6SXhRcv74XXa7yvbAyO0v+66+dPXuUT6ztxy5q9zHrfMx+g==,
+      }
+    cpu: [x64]
+    os: [linux]
+
+  "@solidjs/compiler-wasm32-wasi@2.0.3":
+    resolution:
+      {
+        integrity: sha512-DxM+IucpmkzKpS6d9WFMC8HKiw1/OJNx0aapsqMDgh9uPafM7n+lP2+lMI5zzeV7ZokVVGwXxqwhHVNX4hj/Fw==,
+      }
+    engines: { node: ">=14.0.0" }
+
+  "@solidjs/compiler-win32-x64-msvc@2.0.3":
+    resolution:
+      {
+        integrity: sha512-nRY5PkGieRnyUH1HASIq3V0YSzfozLQS5U3rSglSqS1a/MY/gAyvPBN2MOtqXBM+QtcOBwHoTLvI0Tx69uzmCQ==,
+      }
+    cpu: [x64]
+    os: [win32]
+
+  "@solidjs/compiler@2.0.3":
+    resolution:
+      {
+        integrity: sha512-05CTYXgogEf1Ww7AXFRKbIhmev5RrEyEumBjqyubTD0015l26f6DySW8/pbkEcWIaSRzTtbE4usuMIOOugig/Q==,
+      }
+
+  "@solidjs/diagnostics@2.0.4":
+    resolution:
+      {
+        integrity: sha512-nAUCcnIEaWuPwpL0vnA9IUhPRfLWUmkAD4Hh2B7vietzuP87aIxFTud+AFNS5HFJruC1cQMIAjxSwYR5s1AXZQ==,
       }
     peerDependencies:
+      "@solidjs/web": ^2.0.4
+      solid-js: ^2.0.4
       vitest: ">=2.0.0"
     peerDependenciesMeta:
       vitest:
         optional: true
 
-  "@solidjs/signals@2.0.0-rc.3":
+  "@solidjs/signals@2.0.4":
     resolution:
       {
-        integrity: sha512-/yPhTf3xS1FRR4MX8kTYCd4MjsFxzwkO+KyOTfbu35lTEiaJ4Fxy+JL91XonDzt31GV1mYaZ9CGD2TQIzvXuNA==,
+        integrity: sha512-U/Z0DOsoJO18Wsw/5piSrJhtj85nMOOD/ldn8ZP+CCA5RVcu4GDheNTOECOZwxCS+l7BVIzIakToJC91Q6lMXQ==,
       }
+    engines: { node: ">=22.12.0" }
 
-  "@solidjs/universal@2.0.0-rc.3":
+  "@solidjs/universal@2.0.4":
     resolution:
       {
-        integrity: sha512-w3axVumGP0D6bdgZ+G5Jqy/GYgLpO1tAm/ijCKr7luHl2Jo8Br4H18cWg8ne3GYNstsg3eohHvfOAd6CieXbbw==,
+        integrity: sha512-e0XLvi4MBydY7me0Hxo5jNGtWeqZhMvQWW6x31cEBkSw4b7+qEEf8zwcxhkGPjG0MbRV4a3gWGobNZ1JVfYkeQ==,
       }
+    engines: { node: ">=22.12.0" }
     peerDependencies:
-      solid-js: ^2.0.0-rc.3
+      solid-js: ^2.0.4
+
+  "@solidjs/web@2.0.4":
+    resolution:
+      {
+        integrity: sha512-E7bEnI/+z5Lj8fthibMbud8zXbdn5fc0/QJpC4kruxmVIwj/FyrkgiMVqfBmILjaYtKXD3QNEZCKyTV3agbH5A==,
+      }
+    engines: { node: ">=22.12.0" }
+    peerDependencies:
+      solid-js: ^2.0.4
 
   "@tanstack/history@1.162.1":
     resolution:
@@ -3741,15 +3754,6 @@ packages:
       }
     engines: { node: ">=0.10.0" }
 
-  seroval-plugins@1.5.6:
-    resolution:
-      {
-        integrity: sha512-HXuLAX2pu/UByPpaeo/TaMfvMIi+1QqIoPJYCcAtU8QkVNwgR6MPlGuCQTErV1JwraaMbYaWVIBX7mppzGLATQ==,
-      }
-    engines: { node: ">=10" }
-    peerDependencies:
-      seroval: ^1.0
-
   seroval-plugins@1.6.2:
     resolution:
       {
@@ -3759,12 +3763,14 @@ packages:
     peerDependencies:
       seroval: ^1.0
 
-  seroval@1.5.6:
+  seroval-plugins@1.8.0:
     resolution:
       {
-        integrity: sha512-rVQVWjjSvlINzaQPZH5JFqsqEsIWdTxY3iJZCnTL/5gQbXIRooVZKI60tVCkOVfzcRPejboxO2t0P89dg5mQaA==,
+        integrity: sha512-96vBb12rDvPPwdKUgWw1op3fGq8AVBFOr0IllbnM72yR5J9WWXF18cQ4g1XfDO7HCyh2dt70P3XdtyRayP8FWg==,
       }
-    engines: { node: ">=10" }
+    engines: { node: ">=20" }
+    peerDependencies:
+      seroval: ^1.8.0
 
   seroval@1.6.2:
     resolution:
@@ -3772,6 +3778,13 @@ packages:
         integrity: sha512-mPT+SD2TrlB6wvte1KkYOYUkubaTbd6pZ/6Kk3C9nxzrHmCZyhxOO7XGAeL7f+yLKZglzGtM9odUVvg/EhO+vQ==,
       }
     engines: { node: ">=10" }
+
+  seroval@1.8.2:
+    resolution:
+      {
+        integrity: sha512-zmMxi/9MdLK1MKazLmIP6Rk39RuK0Xydd+QHeOYntS37olJeTjB3+nwVj4ce/ZWiZJeRhcO5htfxt0mUzQBscQ==,
+      }
+    engines: { node: ">=20" }
 
   serve-static@1.16.3:
     resolution:
@@ -3866,11 +3879,12 @@ packages:
       }
     engines: { node: ">=6" }
 
-  solid-js@2.0.0-rc.3:
+  solid-js@2.0.4:
     resolution:
       {
-        integrity: sha512-pmW6bRoTvfp/rN4jN7JmLvSaoIpFt7wm0Hi3j508S/smuJqUbRg3dQEjOPTkAwHW+McYnXrMG7cJ4AMNpLevtQ==,
+        integrity: sha512-RaBVDtzYGgQEAcMa9QgyT8UdzOayFgXJ1w1/f8vz7aoeF5tQDZwrHLfM1PDTIuprb8RdMWFGZwwyKCXtXEUX0w==,
       }
+    engines: { node: ">=22.12.0" }
 
   source-map-support@0.5.21:
     resolution:
@@ -4709,49 +4723,18 @@ snapshots:
       "@babel/helper-string-parser": 7.29.7
       "@babel/helper-validator-identifier": 7.29.7
 
-  "@dom-expressions/compiler-darwin-arm64@0.50.0-next.43":
-    optional: true
-
-  "@dom-expressions/compiler-darwin-x64@0.50.0-next.43":
-    optional: true
-
-  "@dom-expressions/compiler-linux-arm64-gnu@0.50.0-next.43":
-    optional: true
-
-  "@dom-expressions/compiler-linux-x64-gnu@0.50.0-next.43":
-    optional: true
-
-  "@dom-expressions/compiler-wasm32-wasi@0.50.0-next.43":
+  "@emnapi/core@1.11.3":
     dependencies:
-      "@emnapi/core": 1.11.2
-      "@emnapi/runtime": 1.11.2
-      "@napi-rs/wasm-runtime": 1.2.3(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.2)
-    optional: true
-
-  "@dom-expressions/compiler-win32-x64-msvc@0.50.0-next.43":
-    optional: true
-
-  "@dom-expressions/compiler@0.50.0-next.43":
-    optionalDependencies:
-      "@dom-expressions/compiler-darwin-arm64": 0.50.0-next.43
-      "@dom-expressions/compiler-darwin-x64": 0.50.0-next.43
-      "@dom-expressions/compiler-linux-arm64-gnu": 0.50.0-next.43
-      "@dom-expressions/compiler-linux-x64-gnu": 0.50.0-next.43
-      "@dom-expressions/compiler-wasm32-wasi": 0.50.0-next.43
-      "@dom-expressions/compiler-win32-x64-msvc": 0.50.0-next.43
-
-  "@emnapi/core@1.11.2":
-    dependencies:
-      "@emnapi/wasi-threads": 1.2.2
+      "@emnapi/wasi-threads": 1.2.3
       tslib: 2.8.1
     optional: true
 
-  "@emnapi/runtime@1.11.2":
+  "@emnapi/runtime@1.11.3":
     dependencies:
       tslib: 2.8.1
     optional: true
 
-  "@emnapi/wasi-threads@1.2.2":
+  "@emnapi/wasi-threads@1.2.3":
     dependencies:
       tslib: 2.8.1
     optional: true
@@ -4801,10 +4784,10 @@ snapshots:
       "@jridgewell/resolve-uri": 3.1.2
       "@jridgewell/sourcemap-codec": 1.5.5
 
-  "@napi-rs/wasm-runtime@1.2.3(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.2)":
+  "@napi-rs/wasm-runtime@1.2.3(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)":
     dependencies:
-      "@emnapi/core": 1.11.2
-      "@emnapi/runtime": 1.11.2
+      "@emnapi/core": 1.11.3
+      "@emnapi/runtime": 1.11.3
       "@tybys/wasm-util": 0.10.3
     optional: true
 
@@ -5163,15 +5146,55 @@ snapshots:
 
   "@sinclair/typebox@0.27.12": {}
 
-  "@solidjs/diagnostics@2.0.0-rc.3":
-    dependencies:
-      "@solidjs/signals": 2.0.0-rc.3
+  "@solidjs/compiler-darwin-arm64@2.0.3":
+    optional: true
 
-  "@solidjs/signals@2.0.0-rc.3": {}
+  "@solidjs/compiler-darwin-x64@2.0.3":
+    optional: true
 
-  "@solidjs/universal@2.0.0-rc.3(solid-js@2.0.0-rc.3)":
+  "@solidjs/compiler-linux-arm64-gnu@2.0.3":
+    optional: true
+
+  "@solidjs/compiler-linux-x64-gnu@2.0.3":
+    optional: true
+
+  "@solidjs/compiler-wasm32-wasi@2.0.3":
     dependencies:
-      solid-js: 2.0.0-rc.3
+      "@emnapi/core": 1.11.3
+      "@emnapi/runtime": 1.11.3
+      "@napi-rs/wasm-runtime": 1.2.3(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)
+    optional: true
+
+  "@solidjs/compiler-win32-x64-msvc@2.0.3":
+    optional: true
+
+  "@solidjs/compiler@2.0.3":
+    optionalDependencies:
+      "@solidjs/compiler-darwin-arm64": 2.0.3
+      "@solidjs/compiler-darwin-x64": 2.0.3
+      "@solidjs/compiler-linux-arm64-gnu": 2.0.3
+      "@solidjs/compiler-linux-x64-gnu": 2.0.3
+      "@solidjs/compiler-wasm32-wasi": 2.0.3
+      "@solidjs/compiler-win32-x64-msvc": 2.0.3
+
+  "@solidjs/diagnostics@2.0.4(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)":
+    dependencies:
+      "@solidjs/signals": 2.0.4
+      "@solidjs/web": 2.0.4(solid-js@2.0.4)
+      solid-js: 2.0.4
+
+  "@solidjs/signals@2.0.4": {}
+
+  "@solidjs/universal@2.0.4(solid-js@2.0.4)":
+    dependencies:
+      solid-js: 2.0.4
+
+  "@solidjs/web@2.0.4(solid-js@2.0.4)":
+    dependencies:
+      csstype: 3.2.3
+      seroval: 1.8.2
+      seroval-plugins: 1.8.0(seroval@1.8.2)
+      solid-js: 2.0.4
 
   "@tanstack/history@1.162.1": {}
 
@@ -6460,17 +6483,17 @@ snapshots:
 
   serialize-error@2.1.0: {}
 
-  seroval-plugins@1.5.6(seroval@1.5.6):
-    dependencies:
-      seroval: 1.5.6
-
   seroval-plugins@1.6.2(seroval@1.6.2):
     dependencies:
       seroval: 1.6.2
 
-  seroval@1.5.6: {}
+  seroval-plugins@1.8.0(seroval@1.8.2):
+    dependencies:
+      seroval: 1.8.2
 
   seroval@1.6.2: {}
+
+  seroval@1.8.2: {}
 
   serve-static@1.16.3:
     dependencies:
@@ -6538,12 +6561,11 @@ snapshots:
       astral-regex: 1.0.0
       is-fullwidth-code-point: 2.0.0
 
-  solid-js@2.0.0-rc.3:
+  solid-js@2.0.4:
     dependencies:
-      "@solidjs/signals": 2.0.0-rc.3
-      csstype: 3.2.3
-      seroval: 1.5.6
-      seroval-plugins: 1.5.6(seroval@1.5.6)
+      "@solidjs/signals": 2.0.4
+      seroval: 1.8.2
+      seroval-plugins: 1.8.0(seroval@1.8.2)
 
   source-map-support@0.5.21:
     dependencies:

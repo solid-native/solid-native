@@ -21,8 +21,8 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@dom-expressions/compiler": "0.50.0-next.43",
     "@jridgewell/remapping": "2.3.5",
+    "@solidjs/compiler": "2.0.3",
     "oxc-transform": "0.146.0"
   }
 }

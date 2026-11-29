@@ -34,13 +34,13 @@
     "test": "pnpm build && node --conditions=browser --test test/*.test.mjs"
   },
   "peerDependencies": {
-    "solid-js": "2.0.0-rc.3"
+    "solid-js": "2.0.4"
   },
   "dependencies": {
     "@solid-native/fabric-host": "workspace:*",
     "@solid-native/renderer": "workspace:*"
   },
   "devDependencies": {
-    "solid-js": "2.0.0-rc.3"
+    "solid-js": "2.0.4"
   }
 }

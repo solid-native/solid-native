@@ -1234,6 +1234,20 @@ export class NativeRoot {
     this.#scheduleCommit();
   }
 
+  /** @internal Reclaims an element whose owning Solid scope disposed while detached. */
+  reclaimDetachedElementOnOwnerCleanup(node: NativeNode): void {
+    if (
+      this.#disposed ||
+      this.#commitError !== undefined ||
+      !this.#nodes.has(node)
+    ) {
+      return;
+    }
+    if (stateOf(node).parent !== undefined) return;
+    this.#pendingDetached.add(node);
+    this.#scheduleCommit();
+  }
+
   async flush(): Promise<HostCommitResult | undefined> {
     let result = await this.#flushPending(true);
     while (true) {

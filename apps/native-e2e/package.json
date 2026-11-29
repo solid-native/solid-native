@@ -169,7 +169,7 @@
     "react-native-safe-area-context": "5.8.1",
     "react-native-screens": "4.27.0",
     "react-native-vision-camera": "5.2.2",
-    "solid-js": "2.0.0-rc.3"
+    "solid-js": "2.0.4"
   },
   "devDependencies": {
     "@babel/core": "^7.28.4",

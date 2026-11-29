@@ -37,7 +37,7 @@ async function writeFixture(project) {
             "@solid-native/metro": "0.0.0",
             "@solid-native/runtime": "0.0.0",
             "react-native": "0.87.0",
-            "solid-js": "2.0.0-rc.3",
+            "solid-js": "2.0.4",
           },
           devDependencies: {
             "@react-native/codegen": "0.87.0",

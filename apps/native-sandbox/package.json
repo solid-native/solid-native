@@ -18,7 +18,7 @@
     "@solid-native/navigation": "workspace:^",
     "@solid-native/renderer": "workspace:^",
     "@solid-native/testing": "workspace:^",
-    "solid-js": "2.0.0-rc.3"
+    "solid-js": "2.0.4"
   },
   "devDependencies": {
     "@solid-native/compiler": "workspace:^",

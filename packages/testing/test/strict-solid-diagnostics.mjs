@@ -1,13 +1,13 @@
-import { DEV } from "solid-js";
+import { OBSERVE } from "solid-js";
 
-if (DEV?.diagnostics === undefined) {
+if (OBSERVE?.diagnostics === undefined) {
   throw new Error(
     "The strict Solid diagnostics preload requires the development runtime.",
   );
 }
 
 const failures = [];
-const unsubscribe = DEV.diagnostics.subscribe((diagnostic) => {
+const unsubscribe = OBSERVE.diagnostics.subscribe((diagnostic) => {
   if (diagnostic.severity === "warn" || diagnostic.severity === "error") {
     failures.push(diagnostic);
   }

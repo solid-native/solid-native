@@ -10,7 +10,8 @@ import {
 } from "@solid-native/core";
 import { createCausalTelemetry } from "@solid-native/observability";
 import { createComponent } from "@solid-native/renderer";
-import { createMemo, createSignal, DEV } from "solid-js";
+import { createMemo, createSignal, OBSERVE } from "solid-js";
+import { attribution, costs, why } from "solid-js/attribution";
 
 import {
   InMemoryHost,
@@ -24,9 +25,9 @@ import {
 
 test(
   "attributes a named Solid write through the native renderer commit",
-  { skip: DEV?.attribution === undefined },
+  { skip: OBSERVE === undefined },
   async () => {
-    DEV.attribution.enable({
+    const release = attribution.enable({
       log: false,
       hotRuns: false,
       wideDeps: false,
@@ -79,7 +80,7 @@ test(
         },
       ]);
 
-      const reruns = DEV.attribution.why(label);
+      const reruns = why(label);
       assert.equal(reruns.length, 1);
       assert.equal(reruns[0].nodeKind, "memo");
       assert.equal(reruns[0].nodeName, "native-label");
@@ -99,8 +100,8 @@ test(
           },
         ],
       );
-      const nativeOutputRun = DEV.attribution
-        .history()
+      const nativeOutputRun = attribution
+        .history("rerun")
         .find(
           (event) =>
             event.nodeKind === "effect" &&
@@ -127,13 +128,11 @@ test(
       );
       assert.ok(computation);
       assert.ok(
-        (DEV.attribution
-          .costs()
-          .writes.find((write) => write.name === "native-count")?.runs ?? 0) >=
-          2,
+        (costs().writes.find((write) => write.name === "native-count")?.runs ??
+          0) >= 2,
       );
     } finally {
-      DEV.attribution.disable();
+      release();
       await screen?.cleanup();
     }
   },

@@ -305,6 +305,41 @@ function runCommand(command, arguments_, options, failureMessage) {
   };
 }
 
+async function readUniqueLockedOverrides() {
+  const lockfile = await readFile(
+    join(workspaceRoot, "pnpm-lock.yaml"),
+    "utf8",
+  );
+  const packagesStart = lockfile.indexOf("\npackages:\n");
+  if (packagesStart === -1) return {};
+  const snapshotsStart = lockfile.indexOf("\nsnapshots:\n", packagesStart);
+  const section =
+    snapshotsStart === -1
+      ? lockfile.slice(packagesStart)
+      : lockfile.slice(packagesStart, snapshotsStart);
+  const versionsByName = new Map();
+  for (const line of section.split("\n")) {
+    const match = /^  ['"]?(@?[^:@\s'"]+[^@\s'"]*)@([^:'"\s]+)['"]?:$/u.exec(
+      line,
+    );
+    if (match === null) continue;
+    const [, name, version] = match;
+    let versions = versionsByName.get(name);
+    if (versions === undefined) {
+      versions = new Set();
+      versionsByName.set(name, versions);
+    }
+    versions.add(version);
+  }
+  const overrides = {};
+  for (const [name, versions] of versionsByName) {
+    if (versions.size === 1) {
+      overrides[name] = [...versions][0];
+    }
+  }
+  return overrides;
+}
+
 async function verifyConsumerInstallation(destination, packages) {
   const consumerDirectory = join(destination, "consumer");
   const consumerPatchDirectory = join(consumerDirectory, "patches");
@@ -319,6 +354,10 @@ async function verifyConsumerInstallation(destination, packages) {
   const localPackages = Object.fromEntries(
     packages.map(({ archivePath, name }) => [name, `file:${archivePath}`]),
   );
+  const consumerOverrides = {
+    ...(await readUniqueLockedOverrides()),
+    ...localPackages,
+  };
   await writeFile(
     join(consumerDirectory, "package.json"),
     `${JSON.stringify(
@@ -333,11 +372,11 @@ async function verifyConsumerInstallation(destination, packages) {
           react: "19.2.3",
           "react-native": "0.87.0",
           "react-native-screens": "4.27.0",
-          "solid-js": "2.0.0-rc.3",
+          "solid-js": "2.0.4",
           typescript: "5.9.3",
         },
         pnpm: {
-          overrides: localPackages,
+          overrides: consumerOverrides,
           patchedDependencies: {
             "react-native-screens@4.27.0": `patches/${screensPatchName}`,
           },
@@ -349,10 +388,10 @@ async function verifyConsumerInstallation(destination, packages) {
   );
   await writeFile(
     join(consumerDirectory, "pnpm-workspace.yaml"),
-    `packages:\n  - "."\noverrides:\n${Object.entries(localPackages)
+    `packages:\n  - "."\noverrides:\n${Object.entries(consumerOverrides)
       .map(
-        ([name, archivePath]) =>
-          `  ${JSON.stringify(name)}: ${JSON.stringify(archivePath)}`,
+        ([name, version]) =>
+          `  ${JSON.stringify(name)}: ${JSON.stringify(version)}`,
       )
       .join("\n")}\n`,
   );
@@ -661,7 +700,7 @@ async function verifyPackage(packageDirectory, destination) {
   const typeEntrypoints = packageTypeEntrypoints(sourceManifest);
   if (solidPeerPackages.has(sourceManifest.name)) {
     invariant(
-      sourceManifest.peerDependencies?.["solid-js"] === "2.0.0-rc.3",
+      sourceManifest.peerDependencies?.["solid-js"] === "2.0.4",
       `${sourceManifest.name} must require the device-verified Solid runtime as a peer.`,
     );
     invariant(
@@ -762,7 +801,7 @@ async function verifyPackage(packageDirectory, destination) {
   );
   if (solidPeerPackages.has(sourceManifest.name)) {
     invariant(
-      packedManifest.peerDependencies?.["solid-js"] === "2.0.0-rc.3",
+      packedManifest.peerDependencies?.["solid-js"] === "2.0.4",
       `${sourceManifest.name} packed without its Solid runtime peer.`,
     );
     invariant(

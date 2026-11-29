@@ -1,5 +1,6 @@
 "use strict";
 
+const fs = require("node:fs");
 const path = require("node:path");
 
 const solidNativeTransformWorkerPath = require.resolve("./transform-worker");
@@ -60,6 +61,24 @@ function resolvePackageRoot(packageName, projectRoot) {
   );
 }
 
+function tryResolvePackageRoot(packageName, searchPaths) {
+  try {
+    let directory = path.dirname(
+      require.resolve(packageName, { paths: searchPaths }),
+    );
+    for (;;) {
+      if (fs.existsSync(path.join(directory, "package.json"))) {
+        return directory;
+      }
+      const parent = path.dirname(directory);
+      if (parent === directory) return undefined;
+      directory = parent;
+    }
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Pins every Metro import/require edge to one browser Solid runtime. Without
  * this resolver, Metro can honor both halves of Solid's conditional exports
@@ -68,19 +87,45 @@ function resolvePackageRoot(packageName, projectRoot) {
 function createSolidNativeMetroResolver(projectRoot) {
   const solidRoot = resolvePackageRoot("solid-js", projectRoot);
   const signalsRoot = resolvePackageRoot("@solidjs/signals", solidRoot);
+  const rendererRoot = tryResolvePackageRoot("@solid-native/renderer", [
+    projectRoot,
+  ]);
+  const universalRoot = tryResolvePackageRoot(
+    "@solidjs/universal",
+    rendererRoot === undefined ? [projectRoot] : [projectRoot, rendererRoot],
+  );
   return (context, moduleName, platform) => {
     let canonicalModule = moduleName;
     if (moduleName === "solid-js") {
       canonicalModule = path.join(
         solidRoot,
         "dist",
-        context.dev ? "dev.js" : "solid.js",
+        context.dev ? "solid.dev.js" : "solid.js",
       );
+    } else if (moduleName === "solid-js/attribution") {
+      canonicalModule = path.join(solidRoot, "dist", "attribution.js");
     } else if (moduleName === "@solidjs/signals") {
       canonicalModule = path.join(
         signalsRoot,
         "dist",
         context.dev ? "dev.js" : path.join("prod", "index.js"),
+      );
+    } else if (moduleName === "@solidjs/signals/attribution") {
+      canonicalModule = path.join(
+        signalsRoot,
+        "dist",
+        context.dev
+          ? "dev.attribution.js"
+          : path.join("prod", "attribution.js"),
+      );
+    } else if (
+      moduleName === "@solidjs/universal" &&
+      universalRoot !== undefined
+    ) {
+      canonicalModule = path.join(
+        universalRoot,
+        "dist",
+        context.dev ? "universal.dev.js" : "universal.js",
       );
     }
     const resolution = context.resolveRequest(
