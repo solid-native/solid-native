@@ -28,47 +28,57 @@ const REPOSITORY_BLOB_BASE = `${REPOSITORY_URL}/blob/main`;
 
 export const SIDEBAR_GROUPS = Object.freeze([
   Object.freeze({
-    title: "Overview",
-    defaultOpen: true,
+    title: "Get Started",
     items: Object.freeze([
-      { docPath: "README.md", slug: "overview", label: "Overview" },
-      { docPath: "docs/vision.md", slug: "vision", label: "Vision" },
       {
-        docPath: "docs/why-solid-native.md",
-        slug: "why-solid-native",
+        docPath: "docs/guides/quickstart.md",
+        slug: "guides/quickstart",
+        label: "Quickstart",
+      },
+      {
+        docPath: "docs/guides/why-solid-native.md",
+        slug: "guides/why-solid-native",
         label: "Why Solid Native",
       },
-      {
-        docPath: "docs/project-status.md",
-        slug: "project-status",
-        label: "Project Status",
-      },
-      { docPath: "docs/roadmap.md", slug: "roadmap", label: "Roadmap" },
     ]),
   }),
   Object.freeze({
-    title: "Guides & Platform",
-    defaultOpen: true,
+    title: "Core Guides",
     items: Object.freeze([
       {
-        docPath: "docs/getting-started.md",
-        slug: "getting-started",
-        label: "Getting Started",
+        docPath: "docs/guides/components.md",
+        slug: "guides/components",
+        label: "UI & Components",
       },
       {
-        docPath: "docs/developer-platform.md",
-        slug: "developer-platform",
-        label: "Developer Platform",
+        docPath: "docs/guides/navigation.md",
+        slug: "guides/navigation",
+        label: "Navigation",
       },
       {
-        docPath: "docs/navigation.md",
-        slug: "navigation",
-        label: "Routing & Navigation",
+        docPath: "docs/guides/animations.md",
+        slug: "guides/animations",
+        label: "Animations & Worklets",
       },
       {
-        docPath: "docs/observability.md",
-        slug: "observability",
-        label: "Causal Observability",
+        docPath: "docs/guides/devtools.md",
+        slug: "guides/devtools",
+        label: "DevTools & Observability",
+      },
+    ]),
+  }),
+  Object.freeze({
+    title: "Concepts & Project",
+    items: Object.freeze([
+      {
+        docPath: "docs/guides/architecture.md",
+        slug: "guides/architecture",
+        label: "Architecture",
+      },
+      {
+        docPath: "docs/guides/status.md",
+        slug: "guides/status",
+        label: "Status & Benchmarks",
       },
       {
         docPath: "CONTRIBUTING.md",
@@ -77,116 +87,25 @@ export const SIDEBAR_GROUPS = Object.freeze([
       },
     ]),
   }),
-  Object.freeze({
-    title: "Architecture",
-    defaultOpen: true,
-    items: Object.freeze([
-      {
-        docPath: "docs/architecture.md",
-        slug: "architecture",
-        label: "Architecture",
-      },
-      {
-        docPath: "docs/host-contract.md",
-        slug: "host-contract",
-        label: "Host Contract",
-      },
-      {
-        docPath: "docs/adr/README.md",
-        slug: "adr",
-        label: "ADR Index",
-      },
-      {
-        docPath: "docs/adr/0001-first-host-backend.md",
-        slug: "adr/0001-first-host-backend",
-        label: "ADR 0001: First Host Backend",
-      },
-      {
-        docPath: "docs/adr/0002-tanstack-router.md",
-        slug: "adr/0002-tanstack-router",
-        label: "ADR 0002: TanStack Router",
-      },
-      {
-        docPath: "docs/adr/0003-transactional-commits.md",
-        slug: "adr/0003-transactional-commits",
-        label: "ADR 0003: Transactional Commits",
-      },
-      {
-        docPath: "docs/adr/0004-solid-server-native-client.md",
-        slug: "adr/0004-solid-server-native-client",
-        label: "ADR 0004: Server & Continuation Model",
-      },
-    ]),
-  }),
-  Object.freeze({
-    title: "Compatibility & Releases",
-    defaultOpen: false,
-    items: Object.freeze([
-      {
-        docPath: "docs/react-native-compatibility.md",
-        slug: "react-native-compatibility",
-        label: "React Native Compatibility",
-      },
-      {
-        docPath: "docs/react-native-0.88-upgrade-rehearsal.md",
-        slug: "react-native-0.88-upgrade-rehearsal",
-        label: "RN 0.88 Upgrade Rehearsal",
-      },
-      {
-        docPath: "docs/compatibility-fingerprints.md",
-        slug: "compatibility-fingerprints",
-        label: "Compatibility Fingerprints",
-      },
-      {
-        docPath: "docs/release-envelopes.md",
-        slug: "release-envelopes",
-        label: "Release Envelopes",
-      },
-      {
-        docPath: "docs/device-proof-receipts.md",
-        slug: "device-proof-receipts",
-        label: "Device Proof Receipts",
-      },
-      {
-        docPath: "docs/package-publication.md",
-        slug: "package-publication",
-        label: "Package Publication",
-      },
-      {
-        docPath: "docs/dependency-licenses.md",
-        slug: "dependency-licenses",
-        label: "Dependency Licenses",
-      },
-    ]),
-  }),
-  Object.freeze({
-    title: "Research & Decisions",
-    defaultOpen: false,
-    items: Object.freeze([
-      {
-        docPath: "docs/benchmarks.md",
-        slug: "benchmarks",
-        label: "Benchmarks",
-      },
-      {
-        docPath: "docs/nativescript-comparison.md",
-        slug: "nativescript-comparison",
-        label: "NativeScript Comparison",
-      },
-      {
-        docPath: "docs/fabric-spike-react-native-0.87.md",
-        slug: "fabric-spike-react-native-0.87",
-        label: "Fabric Spike (RN 0.87)",
-      },
-      { docPath: "docs/naming.md", slug: "naming", label: "Naming" },
-      {
-        docPath: "docs/risks-and-open-questions.md",
-        slug: "risks-and-open-questions",
-        label: "Risks & Open Questions",
-      },
-    ]),
-  }),
 ]);
+
+const LEGACY_REDIRECTS = `/getting-started /guides/quickstart/ 301
+/getting-started/ /guides/quickstart/ 301
+/why-solid-native /guides/why-solid-native/ 301
+/why-solid-native/ /guides/why-solid-native/ 301
+/navigation /guides/navigation/ 301
+/navigation/ /guides/navigation/ 301
+/observability /guides/devtools/ 301
+/observability/ /guides/devtools/ 301
+/architecture /guides/architecture/ 301
+/architecture/ /guides/architecture/ 301
+/project-status /guides/status/ 301
+/project-status/ /guides/status/ 301
+/benchmarks /guides/status/ 301
+/benchmarks/ /guides/status/ 301
+/overview / 301
+/overview/ / 301
+`;
 
 export function escapeHtml(value) {
   return String(value)
@@ -412,6 +331,167 @@ function parseTableAlignments(separatorLine) {
   return alignments;
 }
 
+const JS_KEYWORDS = new Set([
+  "as",
+  "async",
+  "await",
+  "break",
+  "case",
+  "catch",
+  "class",
+  "const",
+  "continue",
+  "default",
+  "else",
+  "export",
+  "extends",
+  "false",
+  "finally",
+  "for",
+  "from",
+  "function",
+  "if",
+  "import",
+  "in",
+  "interface",
+  "let",
+  "new",
+  "null",
+  "of",
+  "readonly",
+  "return",
+  "switch",
+  "throw",
+  "true",
+  "try",
+  "type",
+  "typeof",
+  "undefined",
+  "var",
+  "void",
+  "while",
+]);
+
+const SHELL_COMMANDS = new Set([
+  "cd",
+  "corepack",
+  "git",
+  "node",
+  "npx",
+  "pnpm",
+  "solid-native",
+]);
+
+function highlightCode(code, rawLang) {
+  const lang = String(rawLang || "").toLowerCase();
+  if (
+    lang === "ts" ||
+    lang === "tsx" ||
+    lang === "js" ||
+    lang === "jsx" ||
+    lang === "javascript" ||
+    lang === "typescript"
+  ) {
+    const pattern =
+      /(\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|<\/?[A-Z][A-Za-z0-9_.]*|\b\d+(?:_\d+)*(?:\.\d+)?\b|\b[A-Za-z_$][A-Za-z0-9_$]*\b)/gu;
+    let out = "";
+    let last = 0;
+    for (const match of code.matchAll(pattern)) {
+      const idx = match.index ?? 0;
+      if (idx > last) out += escapeHtml(code.slice(last, idx));
+      const tok = match[0];
+      let cls = "";
+      if (tok.startsWith("//") || tok.startsWith("/*")) {
+        cls = "tok-com";
+      } else if (
+        tok.startsWith('"') ||
+        tok.startsWith("'") ||
+        tok.startsWith("`")
+      ) {
+        cls = "tok-str";
+      } else if (tok.startsWith("<")) {
+        cls = "tok-tag";
+      } else if (/^\d/u.test(tok)) {
+        cls = "tok-num";
+      } else if (JS_KEYWORDS.has(tok)) {
+        cls = "tok-kw";
+      } else if (/^[A-Z][A-Za-z0-9_]*$/u.test(tok)) {
+        cls = "tok-type";
+      }
+      out += cls
+        ? `<span class="${cls}">${escapeHtml(tok)}</span>`
+        : escapeHtml(tok);
+      last = idx + tok.length;
+    }
+    if (last < code.length) out += escapeHtml(code.slice(last));
+    return out;
+  }
+
+  if (lang === "sh" || lang === "bash" || lang === "shell" || lang === "zsh") {
+    return code
+      .split("\n")
+      .map((line) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith("#")) {
+          return `<span class="tok-com">${escapeHtml(line)}</span>`;
+        }
+        const tokenPattern =
+          /(#[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|--?[A-Za-z0-9_-]+|\b[A-Za-z][A-Za-z0-9_-]*\b)/gu;
+        let out = "";
+        let last = 0;
+        let firstWord = true;
+        for (const match of line.matchAll(tokenPattern)) {
+          const idx = match.index ?? 0;
+          if (idx > last) out += escapeHtml(line.slice(last, idx));
+          const tok = match[0];
+          let cls = "";
+          if (tok.startsWith("#")) {
+            cls = "tok-com";
+          } else if (tok.startsWith('"') || tok.startsWith("'")) {
+            cls = "tok-str";
+          } else if (tok.startsWith("-")) {
+            cls = "tok-num";
+          } else if (firstWord && SHELL_COMMANDS.has(tok)) {
+            cls = "tok-kw";
+          }
+          firstWord = false;
+          out += cls
+            ? `<span class="${cls}">${escapeHtml(tok)}</span>`
+            : escapeHtml(tok);
+          last = idx + tok.length;
+        }
+        if (last < line.length) out += escapeHtml(line.slice(last));
+        return out;
+      })
+      .join("\n");
+  }
+
+  if (lang === "json") {
+    const pattern =
+      /("(?:\\.|[^"\\\n])*"(?=\s*:)|"(?:\\.|[^"\\\n])*"|\b(?:true|false|null)\b|-?\b\d+(?:\.\d+)?\b)/gu;
+    let out = "";
+    let last = 0;
+    for (const match of code.matchAll(pattern)) {
+      const idx = match.index ?? 0;
+      if (idx > last) out += escapeHtml(code.slice(last, idx));
+      const tok = match[0];
+      const nextSlice = code.slice(idx + tok.length);
+      let cls = "tok-num";
+      if (tok.startsWith('"')) {
+        cls = /^\s*:/u.test(nextSlice) ? "tok-tag" : "tok-str";
+      } else if (tok === "true" || tok === "false" || tok === "null") {
+        cls = "tok-kw";
+      }
+      out += `<span class="${cls}">${escapeHtml(tok)}</span>`;
+      last = idx + tok.length;
+    }
+    if (last < code.length) out += escapeHtml(code.slice(last));
+    return out;
+  }
+
+  return escapeHtml(code);
+}
+
 const ALERT_TITLES = Object.freeze({
   NOTE: "Note",
   TIP: "Tip",
@@ -549,7 +629,7 @@ export function renderMarkdown(markdown, options) {
       }
       const codeText = codeLines.join("\n");
       htmlParts.push(
-        `<div class="code-block"><div class="code-header"><span class="code-lang">${escapeHtml(lang)}</span><button class="copy-btn" type="button" data-copy>Copy</button></div><pre><code class="language-${escapeHtml(lang)}">${escapeHtml(codeText)}</code></pre></div>`,
+        `<div class="code-block"><div class="code-header"><span class="code-lang">${escapeHtml(lang)}</span><button class="copy-btn" type="button" data-copy>Copy</button></div><pre><code class="language-${escapeHtml(lang)}">${highlightCode(codeText, lang)}</code></pre></div>`,
       );
       continue;
     }
@@ -731,23 +811,21 @@ function extractDescription(markdown) {
 }
 
 async function discoverMarkdownDocs(repoRoot) {
-  const found = new Set(["README.md"]);
-  for (const entry of await readdir(repoRoot, { withFileTypes: true })) {
-    if (entry.isFile() && entry.name.endsWith(".md")) {
-      found.add(entry.name);
+  const found = new Set();
+  for (const group of SIDEBAR_GROUPS) {
+    for (const item of group.items) {
+      found.add(item.docPath);
     }
   }
-  const docsDir = path.join(repoRoot, "docs");
-  for (const entry of await readdir(docsDir, { withFileTypes: true })) {
-    if (entry.isFile() && entry.name.endsWith(".md")) {
-      found.add(`docs/${entry.name}`);
+  const guidesDir = path.join(repoRoot, "docs", "guides");
+  try {
+    for (const entry of await readdir(guidesDir, { withFileTypes: true })) {
+      if (entry.isFile() && entry.name.endsWith(".md")) {
+        found.add(`docs/guides/${entry.name}`);
+      }
     }
-  }
-  const adrDir = path.join(docsDir, "adr");
-  for (const entry of await readdir(adrDir, { withFileTypes: true })) {
-    if (entry.isFile() && entry.name.endsWith(".md")) {
-      found.add(`docs/adr/${entry.name}`);
-    }
+  } catch {
+    // Allow synthetic test repos without docs/guides/.
   }
   return found;
 }
@@ -906,7 +984,6 @@ const lift = createUIWorkletGraph(
   { progress: 0 },
   ({ progress }, { interpolate }) => ({
     translateY: interpolate(progress, [0, 1], [0, -14]),
-    scaleX: interpolate(progress, [0, 1], [1, 1.04]),
     scaleY: interpolate(progress, [0, 1], [1, 1.04]),
   }),
 );
@@ -917,9 +994,10 @@ export function Counter() {
   const tap = () => {
     const next = count() + 1;
     setCount(next);
-    anim.animate({ progress: next % 2 }, { durationMilliseconds: 220 });
+    anim.animate({ progress: next % 2 }, {
+      durationMilliseconds: 220, easing: "ease-out",
+    });
   };
-
   return (
     <View ref={anim.ref}>
       <Text>Taps: {count()}</Text>
@@ -927,6 +1005,12 @@ export function Counter() {
     </View>
   );
 }`;
+
+const ICON_MENU = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`;
+const ICON_CLOSE = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>`;
+const ICON_SEARCH = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>`;
+const ICON_GITHUB = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3z"/></svg>`;
+const ICON_THEME = `<svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
 
 function renderLandingPage() {
   return `
@@ -939,8 +1023,8 @@ function renderLandingPage() {
       zero Fiber, 120&nbsp;Hz UI-thread animations.
     </p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="/getting-started/">Get Started</a>
-      <a class="btn btn-secondary" href="/architecture/">Architecture</a>
+      <a class="btn btn-primary" href="/guides/quickstart/">Get Started</a>
+      <a class="btn btn-secondary" href="/guides/why-solid-native/">Why Solid Native</a>
       <a class="btn btn-ghost" href="${REPOSITORY_URL}" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
   </div>
@@ -952,10 +1036,10 @@ function renderLandingPage() {
 <section class="home-showcase" aria-label="Example and highlights">
   <div class="code-block home-code">
     <div class="code-header">
-      <span class="code-lang">App.tsx</span>
+      <span class="code-lang">Counter.tsx</span>
       <button class="copy-btn" type="button" data-copy>Copy</button>
     </div>
-    <pre><code class="language-tsx">${escapeHtml(HOME_SNIPPET_TSX)}</code></pre>
+    <pre><code class="language-tsx">${highlightCode(HOME_SNIPPET_TSX, "tsx")}</code></pre>
   </div>
   <div class="home-pillars">
     <article class="pillar">
@@ -978,21 +1062,21 @@ function renderLandingPage() {
 </section>
 
 <section class="home-links" aria-label="Explore documentation">
-  <a class="home-link-card" href="/getting-started/">
-    <strong>Getting Started</strong>
-    <span>Build and run from source</span>
+  <a class="home-link-card" href="/guides/quickstart/">
+    <strong>Quickstart</strong>
+    <span>Install &amp; run from source</span>
   </a>
-  <a class="home-link-card" href="/architecture/">
-    <strong>Architecture</strong>
-    <span>Host contract &amp; Fabric commits</span>
+  <a class="home-link-card" href="/guides/navigation/">
+    <strong>Navigation</strong>
+    <span>TanStack Router + native stacks</span>
   </a>
-  <a class="home-link-card" href="/project-status/">
-    <strong>Project Status</strong>
-    <span>Device proofs &amp; benchmarks</span>
+  <a class="home-link-card" href="/guides/devtools/">
+    <strong>DevTools</strong>
+    <span>UI Tree highlight &amp; causal traces</span>
   </a>
-  <a class="home-link-card" href="/overview/">
-    <strong>Repository Overview</strong>
-    <span>Full README &amp; package map</span>
+  <a class="home-link-card" href="/guides/status/">
+    <strong>Status &amp; Benchmarks</strong>
+    <span>120&nbsp;Hz device proofs &amp; roadmap</span>
   </a>
 </section>`;
 }
@@ -1096,38 +1180,44 @@ function renderLayout({
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-left">
-        ${isHome ? "" : '<button class="icon-btn mobile-menu-btn" type="button" data-menu-toggle aria-label="Toggle navigation" aria-expanded="false">☰</button>'}
+        <button class="icon-btn mobile-menu-btn" type="button" data-menu-toggle aria-label="Toggle navigation" aria-expanded="false">${ICON_MENU}</button>
         <a class="brand" href="/">
           ${renderBrandMarkSvg({ idPrefix: "nav-sn", className: "brand-logo", width: 30, height: 30 })}
           <span class="brand-name">Solid Native</span>
         </a>
         <nav class="topbar-nav" aria-label="Primary">
-          <a class="topbar-link" href="/getting-started/">Docs</a>
-          <a class="topbar-link" href="/architecture/">Architecture</a>
-          <a class="topbar-link" href="/project-status/">Status</a>
+          <a class="topbar-link${slug.startsWith("guides/") && slug !== "guides/architecture" && slug !== "guides/status" ? " active" : ""}" href="/guides/quickstart/">Guides</a>
+          <a class="topbar-link${slug === "guides/architecture" ? " active" : ""}" href="/guides/architecture/">Architecture</a>
+          <a class="topbar-link${slug === "guides/status" ? " active" : ""}" href="/guides/status/">Status</a>
         </nav>
       </div>
       <div class="topbar-right">
         <button class="search-trigger" type="button" data-search-open aria-label="Search documentation">
+          ${ICON_SEARCH}
           <span>Search docs…</span>
           <kbd>⌘K</kbd>
         </button>
-        <a class="topbar-link" href="${REPOSITORY_URL}" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle color theme">◐</button>
+        <a class="icon-btn" href="${REPOSITORY_URL}" target="_blank" rel="noopener noreferrer" aria-label="Solid Native on GitHub">${ICON_GITHUB}</a>
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="Toggle color theme">${ICON_THEME}</button>
       </div>
     </div>
   </header>
 
   ${
     isHome
-      ? `<main class="home-shell">
+      ? `<nav class="sidebar home-mobile-drawer" data-sidebar aria-label="Mobile navigation">
+    ${renderSidebarHtml(groups, slug)}
+  </nav>
+  <div class="sidebar-backdrop" data-sidebar-backdrop hidden></div>
+  <main class="home-shell">
     ${renderLandingPage()}
     <footer class="home-footer">
       <span>Solid Native · Technical Preview (Solid 2.0.4 · RN 0.88.1 Fabric)</span>
       <nav aria-label="Footer">
-        <a href="/getting-started/">Docs</a>
-        <a href="/benchmarks/">Benchmarks</a>
-        <a href="/contributing/">Contributing</a>
+        <a href="/guides/quickstart/">Guides</a>
+        <a href="/guides/architecture/">Architecture</a>
+        <a href="/guides/status/">Status</a>
+        <a href="${REPOSITORY_URL}/tree/main/docs" target="_blank" rel="noopener noreferrer">Specs &amp; ADRs</a>
         <a href="${REPOSITORY_URL}" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </footer>
@@ -1153,8 +1243,9 @@ function renderLayout({
   <div class="search-modal" data-search-modal hidden role="dialog" aria-modal="true" aria-label="Search documentation">
     <div class="search-panel">
       <div class="search-input-row">
-        <input type="search" data-search-input placeholder="Search Solid Native docs (architecture, navigation, Fabric, worklets, devtools)…" autocomplete="off" />
-        <button class="icon-btn" type="button" data-search-close aria-label="Close search">✕</button>
+        ${ICON_SEARCH}
+        <input type="search" data-search-input placeholder="Search Solid Native guides (quickstart, navigation, worklets, devtools)…" autocomplete="off" />
+        <button class="icon-btn" type="button" data-search-close aria-label="Close search">${ICON_CLOSE}</button>
       </div>
       <div class="search-results" data-search-results></div>
     </div>
@@ -1199,6 +1290,12 @@ const STYLES_CSS = `:root {
   --logo-rim-opacity: 0.65;
   --logo-pill: #2b5a94;
   --logo-face: #ffffff;
+  --tok-kw: #7dd3fc;
+  --tok-str: #7ee7c7;
+  --tok-com: #6c8bb0;
+  --tok-num: #ffd400;
+  --tok-tag: #65c5ff;
+  --tok-type: #a5d8ff;
 }
 
 @media (prefers-color-scheme: light) {
@@ -1231,6 +1328,12 @@ const STYLES_CSS = `:root {
     --logo-rim-opacity: 0.45;
     --logo-pill: #b4cbe4;
     --logo-face: #0a4593;
+    --tok-kw: #0a4593;
+    --tok-str: #046c4e;
+    --tok-com: #6b7f99;
+    --tok-num: #b45309;
+    --tok-tag: #0265b2;
+    --tok-type: #0070c0;
   }
 }
 
@@ -1263,6 +1366,12 @@ const STYLES_CSS = `:root {
   --logo-rim-opacity: 0.45;
   --logo-pill: #b4cbe4;
   --logo-face: #0a4593;
+  --tok-kw: #0a4593;
+  --tok-str: #046c4e;
+  --tok-com: #6b7f99;
+  --tok-num: #b45309;
+  --tok-tag: #0265b2;
+  --tok-type: #0070c0;
 }
 
 * { box-sizing: border-box; }
@@ -1311,8 +1420,9 @@ a:hover { text-decoration: underline; }
 }
 .brand:hover { text-decoration: none; }
 .brand-logo { display: block; flex: 0 0 auto; }
-.topbar-link { color: var(--text-muted); font-size: 14px; font-weight: 600; }
-.topbar-link:hover { color: var(--text); text-decoration: none; }
+.topbar-link { color: var(--text-muted); font-size: 14px; font-weight: 600; transition: color 0.12s ease; }
+.topbar-link:hover, .topbar-link.active { color: var(--text); text-decoration: none; }
+.topbar-link.active { color: var(--accent-strong); }
 
 .icon-btn {
   appearance: none;
@@ -1327,9 +1437,18 @@ a:hover { text-decoration: underline; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: border-color 0.12s ease, color 0.12s ease;
 }
-.icon-btn:hover { border-color: var(--accent); }
+.icon-btn:hover { border-color: var(--accent); text-decoration: none; }
 .mobile-menu-btn { display: none; }
+.home-mobile-drawer { display: none; }
+.theme-btn .icon-moon { display: none; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .theme-btn .icon-sun { display: none; }
+  :root:not([data-theme="dark"]) .theme-btn .icon-moon { display: block; }
+}
+:root[data-theme="light"] .theme-btn .icon-sun { display: none; }
+:root[data-theme="light"] .theme-btn .icon-moon { display: block; }
 
 .search-trigger {
   appearance: none;
@@ -1337,12 +1456,13 @@ a:hover { text-decoration: underline; }
   background: var(--bg-elevated);
   color: var(--text-muted);
   border-radius: 9px;
-  padding: 6px 12px;
+  padding: 6px 10px 6px 12px;
   font-size: 13px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 18px;
+  gap: 8px;
+  transition: border-color 0.12s ease, color 0.12s ease;
 }
 .search-trigger:hover { border-color: var(--accent); color: var(--text); }
 .search-trigger kbd {
@@ -1498,20 +1618,28 @@ a:hover { text-decoration: underline; }
 
 .home-showcase {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
   margin-bottom: 24px;
 }
-.home-code { margin: 0; }
-.home-code pre { font-size: 12.5px; line-height: 1.5; }
+.home-code {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.code-block.home-code pre { flex: 1; padding: 14px 16px; font-size: 12.2px; line-height: 1.44; }
 .home-pillars {
   display: grid;
   grid-template-columns: 1fr;
+  grid-template-rows: repeat(4, 1fr);
   gap: 12px;
 }
 .pillar {
-  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px 20px;
   border-radius: 12px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
@@ -1633,6 +1761,12 @@ a:hover { text-decoration: underline; }
   line-height: 1.55;
 }
 .code-block code { background: none; border: 0; padding: 0; font-size: inherit; }
+.tok-kw { color: var(--tok-kw); font-weight: 600; }
+.tok-str { color: var(--tok-str); }
+.tok-com { color: var(--tok-com); font-style: italic; }
+.tok-num { color: var(--tok-num); }
+.tok-tag { color: var(--tok-tag); }
+.tok-type { color: var(--tok-type); }
 
 .table-wrap { overflow-x: auto; margin: 18px 0; }
 .prose table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -1690,8 +1824,9 @@ a:hover { text-decoration: underline; }
 .toc ul { list-style: none; margin: 0; padding: 0; }
 .toc li { margin: 5px 0; }
 .toc-l3 { padding-left: 12px; }
-.toc a { color: var(--text-muted); }
-.toc a:hover { color: var(--text); text-decoration: none; }
+.toc a { color: var(--text-muted); transition: color 0.12s ease; }
+.toc a:hover, .toc a.active { color: var(--accent-strong); text-decoration: none; }
+.toc a.active { font-weight: 650; }
 
 .pager {
   margin-top: 44px;
@@ -1783,6 +1918,7 @@ a:hover { text-decoration: underline; }
   .layout { grid-template-columns: minmax(0, 1fr); }
   .mobile-menu-btn { display: inline-flex; }
   .sidebar {
+    display: block;
     position: fixed;
     top: 60px;
     left: 0;
@@ -1922,6 +2058,26 @@ function renderSiteJs(faviconDarkHref, faviconLightHref) {
       setMenuOpen(false);
     }
   });
+  const tocLinks = Array.from(document.querySelectorAll(".toc a[href^='#']"));
+  if (tocLinks.length > 0 && "IntersectionObserver" in window) {
+    const byId = new Map(tocLinks.map((link) => [link.getAttribute("href").slice(1), link]));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const active = byId.get(entry.target.id);
+          if (!active) continue;
+          for (const link of tocLinks) link.classList.remove("active");
+          active.classList.add("active");
+        }
+      },
+      { rootMargin: "-72px 0px -70% 0px", threshold: 0 },
+    );
+    for (const id of byId.keys()) {
+      const heading = document.getElementById(id);
+      if (heading) observer.observe(heading);
+    }
+  }
 })();
 `;
 }
@@ -1981,6 +2137,7 @@ export async function buildDocsSite(options = {}) {
       "utf8",
     ),
     writeFile(path.join(outDir, "_headers"), CLOUDFLARE_HEADERS, "utf8"),
+    writeFile(path.join(outDir, "_redirects"), LEGACY_REDIRECTS, "utf8"),
   ]);
 
   const searchIndex = [];

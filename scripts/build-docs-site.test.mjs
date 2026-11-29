@@ -87,7 +87,7 @@ test("renders GFM alerts, tables, fenced code blocks, and escaped HTML safely", 
     rendered.html,
     /<table>[\s\S]*<code>code<\/code>[\s\S]*<strong>bold<\/strong>/u,
   );
-  assert.match(rendered.html, /language-ts[\s\S]*const x = 1 &lt; 2;/u);
+  assert.match(rendered.html, /language-ts[\s\S]*tok-kw[\s\S]*&lt;/u);
 });
 
 test("builds the complete static docs site for solidnative.dev with zero broken links", async () => {
@@ -98,31 +98,30 @@ test("builds the complete static docs site for solidnative.dev with zero broken 
       outDir,
       origin: "https://solidnative.dev",
     });
-    assert.ok(summary.pageCount >= 28);
+    assert.equal(summary.pageCount, 9);
 
     const [
       homeHtml,
-      archHtml,
-      adrHtml,
+      quickstartHtml,
+      devtoolsHtml,
       searchJson,
       sitemapXml,
       robotsTxt,
       headers,
+      redirects,
       notFoundHtml,
       stylesCss,
       faviconDark,
       faviconLight,
     ] = await Promise.all([
       readFile(path.join(outDir, "index.html"), "utf8"),
-      readFile(path.join(outDir, "architecture", "index.html"), "utf8"),
-      readFile(
-        path.join(outDir, "adr", "0001-first-host-backend", "index.html"),
-        "utf8",
-      ),
+      readFile(path.join(outDir, "guides", "quickstart", "index.html"), "utf8"),
+      readFile(path.join(outDir, "guides", "devtools", "index.html"), "utf8"),
       readFile(path.join(outDir, "search-index.json"), "utf8").then(JSON.parse),
       readFile(path.join(outDir, "sitemap.xml"), "utf8"),
       readFile(path.join(outDir, "robots.txt"), "utf8"),
       readFile(path.join(outDir, "_headers"), "utf8"),
+      readFile(path.join(outDir, "_redirects"), "utf8"),
       readFile(path.join(outDir, "404.html"), "utf8"),
       readFile(path.join(outDir, "assets", summary.assets.stylesName), "utf8"),
       readFile(
@@ -144,29 +143,34 @@ test("builds the complete static docs site for solidnative.dev with zero broken 
       /<link rel="canonical" href="https:\/\/solidnative\.dev\/" \/>/u,
     );
     assert.match(homeHtml, /Solid 2, native to the metal\./u);
-    assert.doesNotMatch(homeHtml, /class="sidebar"/u);
     assert.match(homeHtml, /class="brand-logo"/u);
     assert.match(homeHtml, /class="hero-logo"/u);
+    assert.match(homeHtml, /class="tok-kw"/u);
     assert.match(stylesCss, /--bg:\s*#03152c;/u);
     assert.match(stylesCss, /--accent:\s*#0aa0ef;/u);
     assert.match(faviconDark, /#65C5FF/u);
     assert.match(faviconLight, /#0A4593/u);
     assert.match(
-      archHtml,
-      /<link rel="canonical" href="https:\/\/solidnative\.dev\/architecture\/" \/>/u,
+      quickstartHtml,
+      /<link rel="canonical" href="https:\/\/solidnative\.dev\/guides\/quickstart\/" \/>/u,
     );
-    assert.match(archHtml, /class="sidebar"/u);
+    assert.match(quickstartHtml, /class="sidebar"/u);
+    assert.doesNotMatch(quickstartHtml, /ADR 0001/u);
     assert.match(
-      adrHtml,
-      /<link rel="canonical" href="https:\/\/solidnative\.dev\/adr\/0001-first-host-backend\/" \/>/u,
+      devtoolsHtml,
+      /<link rel="canonical" href="https:\/\/solidnative\.dev\/guides\/devtools\/" \/>/u,
     );
     assert.equal(searchJson.length, summary.pageCount);
-    assert.match(sitemapXml, /https:\/\/solidnative\.dev\/getting-started\//u);
+    assert.match(
+      sitemapXml,
+      /https:\/\/solidnative\.dev\/guides\/quickstart\//u,
+    );
     assert.match(
       robotsTxt,
       /Sitemap: https:\/\/solidnative\.dev\/sitemap\.xml/u,
     );
     assert.match(headers, /X-Content-Type-Options: nosniff/u);
+    assert.match(redirects, /\/observability\/ \/guides\/devtools\/ 301/u);
     assert.match(notFoundHtml, /Page not found/u);
   } finally {
     await rm(tempRoot, { recursive: true, force: true });
