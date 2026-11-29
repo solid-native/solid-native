@@ -49,7 +49,7 @@ Solid 2 and Solid Native now expose complementary halves of the explanation:
 | Solid development attribution | Which named signal, memo, async landing, or refresh caused a computation to rerun; dependency-set changes; and aggregate rerun/waste cost                                      |
 | Solid Native causal telemetry | Which native or platform event entered the application, which named output and task affected a transaction, and which host commit reached a Fabric mount and frame opportunity |
 
-The workspace is pinned to `solid-js` and `@solidjs/universal` `2.0.0-rc.3`.
+The workspace is pinned to `solid-js` and `@solidjs/universal` `2.0.4`.
 Under Solid's development condition, an executable renderer test now proves
 that the named `native-count` write is the root cause of the `native-label`
 memo rerun, that the derived value reaches a universal renderer effect named
@@ -60,16 +60,13 @@ name to the Solid development effect and to the value-free
 condition runs use Universal's unmodified helpers and skip attribution because
 Solid correctly removes the `DEV` surface.
 
-`@solidjs/universal` `2.0.0-rc.3` accepts an effect name internally for
-`effect` and `insert`, but does not expose that option in its public types or
-through `spread`. Solid Native therefore carries a narrowly tested,
-development-only compatibility adapter. An upstream-ready `next` change adds
-explicit renderer effect options to `effect`, `insert`, and `spread`; once that
-API is published, the local `spread` mirror can be removed without changing
-the Solid Native component API.
+`@solidjs/universal` `2.0.4` natively accepts `RendererEffectOptions` on
+`effect`, `insert`, and `spread`, so Solid Native forwards the active
+`CausalComputation` name directly through Universal's public helpers without a
+local `spread` workaround.
 
-`@solid-native/testing/diagnostics` now wraps the published
-`@solidjs/diagnostics` RC3 harness in-process. One successful scenario captures
+`@solid-native/testing/diagnostics` wraps the published `@solidjs/diagnostics`
+`2.0.4` harness in-process. One successful scenario captures
 the official diagnostics, rerun attribution, and cost tables alongside every
 render's exact value-free native commit summary; official no-diagnostic,
 rerun, and waste assertions compose with Solid Native commit/mutation budgets.
@@ -94,12 +91,12 @@ over-budget structure before the CLI exposes an artifact.
 
 Metro resolves the controller implementation only in development bundles; the
 same import is an inert shim in production and the production source-map gate
-rejects the development implementation. RC3 attribution has process-global
-enable/disable ownership, so capture is deliberately exclusive. The native
-mailbox carries separate begin/end operations and the Android CLI opens one
-timed window, cleans each nonce response, and makes a bounded best-effort end
-request if capture fails. This is a local development artifact, not implicit
-hosted telemetry or an exact rerun-to-Fabric join.
+rejects the development implementation. Solid `2.0.4` exposes composable
+`solid-js/attribution` enable/release handles; the native mailbox carries
+separate begin/end operations and the Android/iOS CLI opens one timed window,
+cleans each nonce response, and makes a bounded best-effort end request if
+capture fails. This is a local development artifact, not implicit hosted
+telemetry or an exact rerun-to-Fabric join.
 
 These two channels cannot yet be represented as one exact per-rerun causal
 graph. Current attribution records have monotonic Solid run/change sequences
@@ -381,12 +378,14 @@ solid-native debug capture-android dev.example.app --serial DEVICE_SERIAL | soli
 solid-native debug capture-ios dev.example.app --device CORE_DEVICE_ID | solid-native debug inspect -
 solid-native debug diagnostics-android dev.example.app --serial DEVICE_SERIAL --duration 1000 > solid-diagnostics.json
 solid-native debug diagnostics-ios dev.example.app --device CORE_DEVICE_ID --duration 1000 > solid-diagnostics.json
+solid-native debug tree-android dev.example.app --serial DEVICE_SERIAL | solid-native debug tree-inspect -
+solid-native debug tree-ios dev.example.app --device CORE_DEVICE_ID | solid-native debug tree-inspect -
 solid-native debug report-android dev.example.app --serial DEVICE_SERIAL --duration 1000 --output causal-report.html
 solid-native debug report-ios dev.example.app --device CORE_DEVICE_ID --duration 1000 --output causal-report.html
 solid-native debug diagnostics-inspect solid-diagnostics.json
 solid-native debug correlate solid-diagnostics.json causal-timeline.json
 solid-native debug compare baseline.json candidate.json --max-p95-regression 20
-solid-native debug report causal-timeline.json --diagnostics solid-diagnostics.json --operation commit-42 --output causal-report.html
+solid-native debug report causal-timeline.json --diagnostics solid-diagnostics.json --tree ui-tree.json --operation commit-42 --output causal-report.html
 solid-native debug capture-ios dev.example.app --device CORE_DEVICE_ID | solid-native debug report - --output causal-report.html
 solid-native debug trace causal-timeline.json > causal-trace.json
 solid-native debug capture-android dev.example.app --serial DEVICE_SERIAL | solid-native debug trace - > causal-trace.json
@@ -455,7 +454,11 @@ With `--diagnostics`, that same offline file adds named Solid rerun/native-frame
 cards, aggregate chain counts, and direct links to the retained frame
 operations. The option is the explicit privacy boundary for including bounded
 static diagnostics names; it does not include reactive values or imply an
-exact per-rerun join.
+exact per-rerun join. With `--tree` (or automatically in `report-android` and
+`report-ios` when the app exposes `snapshotTree`), the report also embeds a
+searchable, value-free UI tree snapshot (`solid-native.tree-debug-snapshot`)
+and bidirectionally links tree node handles and static owner/computation names
+to retained causal operations without exposing rendered text or prop values.
 `debug trace` turns the same validated snapshot into a deterministic Chrome
 JSON trace that Perfetto can open directly:
 completed operations become duration slices, active operations extend to the

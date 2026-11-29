@@ -15,11 +15,12 @@ It can still benefit from receiving authoritative initial data, resuming async
 work, invoking typed server mutations, and applying streamed changes to its
 local Solid graph.
 
-The `solid-js` `2.0.0-rc.3` types expose `ssrSource` policies and document a
-container continuation materializer, but hydration coordination and the
-materializer are internal and described as consumers of the web serialization
-layer. Coupling a native platform directly to those details would create an
-unreviewed dependency on browser globals and prerelease internals.
+The `solid-js` `2.0.4` types (originally evaluated at `2.0.0-rc.3`) expose
+`ssrSource` policies and document a container continuation materializer, but
+hydration coordination and the materializer are internal and described as
+consumers of the web serialization layer. Coupling a native platform directly to
+those details would create an unreviewed dependency on browser globals and
+private web internals.
 
 The upstream `next` branches also contain shipped-prerelease server-function
 mechanics with transport, result, response, and single-flight extension hooks.

@@ -155,7 +155,7 @@ Solid 2 already defines per-computation server/client policies such as
 `ssrSource: "server" | "hybrid" | "client"`. Its upstream `next` branch also
 has extensible server-function transport, result, response, and single-flight
 hooks. The missing proof is a supported native packaging/runtime path.
-Continuation materialization in `2.0.0-rc.3` remains internal to the web
+Continuation materialization in `2.0.4` remains internal to the web
 serialization layer, and the experimental server-component frame materializer
 is intentionally DOM/HTML-specific. Solid Native must not depend directly on
 `sharedConfig`, browser callback globals, or undocumented serializer details.

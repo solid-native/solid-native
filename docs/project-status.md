@@ -1,6 +1,28 @@
 # Project status
 
-Snapshot: 2026-08-27
+Snapshot: 2026-11-29
+
+Recent milestones (2026-11-29):
+
+- Upgraded the workspace to Solid `2.0.4` stable (`solid-js`,
+  `@solidjs/universal`, `@solidjs/diagnostics`) and Solid's official OXC JSX
+  compiler `@solidjs/compiler@2.0.3`, removing the temporary RC3 development
+  `spread` workaround.
+- Added incremental copy-on-write staging (`SolidNativeStagedNodeMap` +
+  `SolidNativeDirtyNodes`) to the C++ Fabric transaction coordinator, fixed
+  constant-count identity-changing child reorders, switched logical renderer
+  children to O(1) intrusive doubly-linked sibling pointers, and verified both
+  the framework-free Fabric Host and full Solid 2.0.4 E2E Release suites on the
+  physical Pixel 9a.
+- Added a bounded, value-free live UI tree snapshot protocol
+  (`solid-native.tree-debug-snapshot`, `NativeRoot.snapshotTree()`,
+  `tree-snapshot` mailbox operation, `solid-native debug tree-android`,
+  `tree-ios`, `tree-inspect`, and bidirectional handle/owner/computation
+  cross-linking inside `debug report`, `report-android`, and `report-ios`),
+  physically verified on Pixel 9a (30 Solid reruns, 45 retained causes, 20
+  complete native frame chains, and a 5-node live UI tree embedded in the locked
+  HTML report with zero leaked text or labels). iOS hardware reruns remain
+  pending a host CocoaPods/Ruby rebuild.
 
 Compatibility follow-up, 2026-09-25: Xcode 27 requires a resource-bundle
 deployment-target correction, and iOS 27 requires UIKit scene adoption. Both
@@ -32,7 +54,7 @@ license or name.
 - Solid 2 components establish the application graph. Signal updates change
   only the dependent native props or structures; application components are
   not rendered through React or Fiber.
-- `@dom-expressions/compiler`'s OXC backend performs the universal Solid JSX
+- `@solidjs/compiler`'s OXC backend (`2.0.3`) performs the universal Solid JSX
   transform. `@solid-native/compiler` owns the shared transform contract, and
   `@solid-native/metro` composes its source maps with Metro's output.
 - A transactional universal renderer batches mutations behind an explicit,
@@ -210,41 +232,45 @@ cleanup, and non-terminating surface teardown.
   callbacks and Fabric handlers. Android BackHandler preserves its synchronous
   boolean across blocker settlement, while iOS native-stack dismissal retains
   the truthful `Screen.dismiss` event through its deferred history commit.
-- The workspace now runs on Solid `2.0.0-rc.3`. In strict development mode,
-  Solid's new attribution engine traces a named signal write through a named
-  memo into a universal renderer effect. An opt-in `CausalComputation` now
-  gives that Solid effect and the native causal operation the same stable name,
-  while the testing host independently proves the resulting native commit.
-  `@solid-native/testing/diagnostics` now captures the official published RC3
-  diagnostics/rerun/cost artifact and exact value-free native commit summaries
-  through one bounded scenario, automatically including reverse-order owner
-  cleanup. One bounded checked-in policy now applies Solid's official
-  diagnostic/rerun/waste fields and an explicit native commit/mutation
-  namespace together; its strict parser rejects malformed policy, and a
-  scenario missing from the reviewed file fails closed. This is deterministic
-  cross-channel correlation, not yet an exact per-rerun join; that still needs
-  an upstream correlation token or event seam. A tested Solid `next` commit is prepared locally to
-  expose Universal's renderer effect options so the temporary development-only
-  `spread` adapter can disappear after publication.
-- A separate schema-zero native diagnostics envelope now turns that same Solid
+- The workspace now runs on Solid `2.0.4` stable. In strict development mode,
+  Solid's attribution engine (`OBSERVE` + `solid-js/attribution`) traces a named
+  signal write through a named memo into a universal renderer effect. An opt-in
+  `CausalComputation` gives that Solid effect and the native causal operation
+  the same stable name, forwarded directly through `@solidjs/universal@2.0.4`'s
+  native `RendererEffectOptions` on `effect`, `insert`, and `spread`, while the
+  testing host independently proves the resulting native commit.
+  `@solid-native/testing/diagnostics` captures the official `@solidjs/diagnostics`
+  `2.0.4` artifact and exact value-free native commit summaries through one
+  bounded scenario, automatically including reverse-order owner cleanup. One
+  bounded checked-in policy applies Solid's official diagnostic/rerun/waste
+  fields and an explicit native commit/mutation namespace together; its strict
+  parser rejects malformed policy, and a scenario missing from the reviewed file
+  fails closed. This is deterministic cross-channel correlation, not yet an
+  exact per-rerun join; that still needs an upstream correlation token or event
+  seam.
+- A separate schema-zero native diagnostics envelope turns that same Solid
   development surface into a bounded device artifact without forwarding
   diagnostic messages/data, reactive values/previews, stacks, owner IDs, raw
   nodes, props, text, or rendered content. It retains only codes, bounded static
   names, rerun/dependency/cost fields, and a value-free cause graph. Creation,
   serialization, and detached parsing are strict and capped at 1 MiB.
-  Development Metro resolution loads the exclusive RC3 controller; optimized
-  bundles receive an inert shim and a source-map gate rejects accidental
-  retention. The app-private native mailbox now carries versioned causal,
-  diagnostics-begin, and diagnostics-end operations on both platform shells.
-  `debug diagnostics-android` and `debug diagnostics-ios` provide timed desktop
-  capture clients with nonce binding, strict parsing, response deletion or
-  acknowledgement, and best-effort session cleanup. `debug correlate` turns a
-  diagnostics artifact plus a later causal snapshot into a versioned,
-  machine-readable static-name/capture-window join that explicitly denies exact
-  per-rerun correlation. A dedicated Pixel Debug workload now physically proves
-  a named Solid write across 28 reruns, 42 retained causes, and balanced
-  28-scope/28-write cost summaries, joined to 19 complete native computation →
-  Fabric commit → mount → frame chains without evictions or discarded records.
+  Development Metro resolution loads the Solid `2.0.4` diagnostics controller;
+  optimized bundles receive an inert shim and a source-map gate rejects
+  accidental retention. The app-private native mailbox carries versioned
+  `causal-snapshot`, `solid-diagnostics-begin`, `solid-diagnostics-end`, and
+  `tree-snapshot` operations on both platform shells. `debug diagnostics-android`
+  and `debug diagnostics-ios` provide timed desktop capture clients with nonce
+  binding, strict parsing, response deletion or acknowledgement, and best-effort
+  session cleanup; `debug tree-android`, `debug tree-ios`, and
+  `debug tree-inspect` expose bounded, value-free live UI tree snapshots over
+  the same private mailbox. `debug correlate` turns a diagnostics artifact plus
+  a later causal snapshot into a versioned, machine-readable
+  static-name/capture-window join that explicitly denies exact per-rerun
+  correlation. On Pixel 9a under Solid `2.0.4`, the live causal-debug proof
+  captured 30 Solid reruns, 45 retained causes, 20 complete native computation →
+  Fabric commit → mount → frame chains, a 5-node value-free UI tree snapshot,
+  and a locked offline HTML report retaining 224 operations, 30 reruns, 20
+  complete frame chains, zero custom attributes, and the embedded 5-node UI tree.
   The signed iPhone Debug path is now physically qualified with its embedded
   development runtime. Its latest isolated-bundle run captured 48 named Solid
   reruns and 72 retained causes, joined the named native output to 29 complete

@@ -30,16 +30,15 @@ Platforms
 
 The compiler should generate Solid universal renderer operations. The renderer maintains a lightweight JavaScript node graph required by `@solidjs/universal` for parent, child, and sibling queries.
 
-The implemented frontend uses the AST-native `@dom-expressions/compiler` OXC
-backend with `generate: "universal"` and `@solid-native/renderer` as its module
-target. `@solid-native/compiler` owns that configuration, the built-in list,
-source-map validation, standalone TypeScript erasure, and its cache identity so
-Metro and non-Metro builds cannot drift independently. The upstream compiler
-version is pinned exactly while that package is published on an experimental
-prerelease line. `@solid-native/metro` runs the shared JSX pass before Metro,
-then composes the compiler source map with Metro's output map. It does not
-rewrite Babel AST locations: that experiment changed Metro release output
-semantics around a Solid 2 `Loading` boundary on Hermes.
+The implemented frontend uses Solid's official AST-native `@solidjs/compiler`
+OXC backend (`2.0.3`) with `generate: "universal"` and `@solid-native/renderer`
+as its module target. `@solid-native/compiler` owns that configuration, the
+built-in list, source-map validation, standalone TypeScript erasure, and its
+cache identity so Metro and non-Metro builds cannot drift independently.
+`@solid-native/metro` runs the shared JSX pass before Metro, then composes the
+compiler source map with Metro's output map. It does not rewrite Babel AST
+locations: that experiment changed Metro release output semantics around a
+Solid 2 `Loading` boundary on Hermes.
 Its resolver also canonicalizes ESM and CommonJS dependency edges onto one
 browser Solid runtime. This is an application-correctness boundary: bundling
 `solid.js` and `solid.cjs` together creates independent signal graphs, so a
@@ -172,7 +171,7 @@ the local graph; and a native event can run an optimistic action across the
 server boundary. Owner disposal cancels route- or subtree-scoped continuation
 work and prevents late results from allocating native nodes.
 
-This path is proposed, not implemented. Solid `2.0.0-rc.3` exposes the desired
+This path is proposed, not implemented. Solid `2.0.4` exposes the desired
 async, optimistic, and `ssrSource` semantics, and the upstream `next` branch
 has extensible server-function transport and single-flight hooks. Their native
 runtime path remains unproven; continuation materialization is internal to the

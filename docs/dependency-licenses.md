@@ -30,7 +30,7 @@ ships the corresponding Joel Arvidsson copyright and permission notice. Its
 addition is included in the current count, license totals, and fingerprint;
 binary-distribution notice generation must retain that notice.
 
-The development-only `@solidjs/diagnostics@2.0.0-rc.3` dependency also declares
+The development-only `@solidjs/diagnostics@2.0.4` dependency also declares
 MIT. It is included because deterministic native tests now consume its official
 Solid attribution artifacts; it is not part of production application bundles.
 
