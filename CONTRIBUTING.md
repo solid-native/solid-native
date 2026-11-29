@@ -42,14 +42,15 @@ repository permissions and immutable action revisions. Signed iOS and connected
 Android Release tests remain separate physical-device gates; do not infer native
 compatibility from the hosted JavaScript job.
 
-`packages:verify` creates real private tarballs in an isolated temporary
-directory, checks every export and executable against the packlist, requires
-the runtime's native backend sources, confirms pnpm rewrote workspace dependency
-protocols, enforces the supported Node toolchain range, and prevents packages
-that execute Solid code from installing a second reactive runtime. It then
-installs all tarballs into an isolated offline consumer and imports every public
-entry point before removing the artifacts. Packages remain private until the
-repository's naming and licensing gates are resolved.
+`packages:verify` creates real tarballs in an isolated temporary directory,
+checks every export and executable against the packlist, requires the runtime's
+native backend sources, confirms pnpm rewrote workspace dependency protocols,
+enforces the supported Node toolchain range, and prevents packages that execute
+Solid code from installing a second reactive runtime. It then installs all
+tarballs into an isolated offline consumer and imports every public entry point
+before removing the artifacts. Package releases ship from GitHub Actions via
+tokenless npm Trusted Publishing (see
+[docs/package-publication.md](docs/package-publication.md)).
 
 Before a release candidate, exercise the complete generated-project boundary
 outside the workspace:

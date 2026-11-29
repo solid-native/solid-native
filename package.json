@@ -21,6 +21,7 @@
     "packages:verify": "node scripts/verify-package-artifacts.mjs",
     "packages:release-plan": "node scripts/package-release-plan.mjs",
     "packages:publish": "node scripts/publish-packages.mjs",
+    "packages:trust": "node scripts/setup-trusted-publishing.mjs",
     "starter:verify": "node scripts/verify-external-starter.mjs",
     "docs:build": "node scripts/build-docs-site.mjs"
   },
