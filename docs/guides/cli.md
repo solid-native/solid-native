@@ -1,6 +1,6 @@
 # CLI, Bundling & Releases
 
-`@solid-native/cli` provides the **`sn`** CLI (also available as `solid-native`) for project scaffolding, Babel-free Metro bundling, native iOS/Android builds, testing, diagnostics, and verifiable releases.
+`@solidnative-dev/cli` provides the **`sn`** CLI (also available as `solid-native`) for project scaffolding, Babel-free Metro bundling, native iOS/Android builds, testing, diagnostics, and verifiable releases.
 
 ## Command reference
 
@@ -33,7 +33,7 @@ const {
   createSolidNativeFullReloadPattern,
   createSolidNativeMetroResolver,
   solidNativeTransformWorkerPath,
-} = require("@solid-native/metro");
+} = require("@solidnative-dev/metro");
 
 module.exports = mergeConfig(getDefaultConfig(__dirname), {
   transformerPath: solidNativeTransformWorkerPath,
@@ -58,7 +58,7 @@ sn bundle ios --output build/ios
 sn bundle verify build/ios/solid-native-bundle.json
 sn bundle sources build/ios/index.ios.bundle.map \
   --forbid-containing "node_modules/react/" \
-  --forbid-containing "@solid-native/devtools"
+  --forbid-containing "@solidnative-dev/devtools"
 
 # 3. Compute native compatibility fingerprint
 sn fingerprint --platform all

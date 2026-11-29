@@ -1,4 +1,4 @@
-# `@solid-native/devtools`
+# `@solidnative-dev/devtools`
 
 This package provides Solid Native's local, development-only error channel and
 native recovery overlay. It imports no React component and performs no network
@@ -8,9 +8,9 @@ or file I/O.
 import {
   createDevelopmentErrorController,
   createDevelopmentErrorHandler,
-} from "@solid-native/devtools";
-import { installReactNativeDevelopmentErrorBridge } from "@solid-native/devtools/react-native";
-import { DevelopmentErrorOverlay } from "@solid-native/devtools/solid";
+} from "@solidnative-dev/devtools";
+import { installReactNativeDevelopmentErrorBridge } from "@solidnative-dev/devtools/react-native";
+import { DevelopmentErrorOverlay } from "@solidnative-dev/devtools/solid";
 
 const errors = createDevelopmentErrorController();
 const reportNativeError = createDevelopmentErrorHandler(errors, "native");
@@ -81,7 +81,7 @@ privacy-safe telemetry payload.
 Generated applications can instead use the build-aware root:
 
 ```tsx
-import { DevelopmentRoot } from "@solid-native/devtools/root";
+import { DevelopmentRoot } from "@solidnative-dev/devtools/root";
 
 startNativeApplication(
   () => (
@@ -102,8 +102,8 @@ The optional network inspector instruments Solid Native's explicit transport
 instead of patching `fetch` or `XMLHttpRequest`:
 
 ```ts
-import { createDevelopmentNetworkInspector } from "@solid-native/devtools/network";
-import { createReactNativeNetworkService } from "@solid-native/networking/react-native";
+import { createDevelopmentNetworkInspector } from "@solidnative-dev/devtools/network";
+import { createReactNativeNetworkService } from "@solidnative-dev/networking/react-native";
 
 const requests = createDevelopmentNetworkInspector({
   captureRequestTargets: true,
@@ -119,7 +119,7 @@ retained. When every history slot contains an active request, inspection drops
 new records without blocking application traffic and exposes the count through
 `droppedCount()`.
 
-`DevelopmentNetworkPanel` from `@solid-native/devtools/solid` adds an opt-in
+`DevelopmentNetworkPanel` from `@solidnative-dev/devtools/solid` adds an opt-in
 on-device viewer over that history. Its compact badge shows retained and active
 counts; opening it lists the newest bounded request metadata and clearing it
 does not cancel application requests. The wrapped application subtree keeps its
@@ -148,8 +148,8 @@ The same development root can host a bounded causal timeline:
 import {
   createCausalTelemetry,
   createCausalTimeline,
-} from "@solid-native/observability";
-import { createDevelopmentSolidDiagnosticsController } from "@solid-native/devtools/solid-diagnostics";
+} from "@solidnative-dev/observability";
+import { createDevelopmentSolidDiagnosticsController } from "@solidnative-dev/devtools/solid-diagnostics";
 
 const causalTimeline = createCausalTimeline({ capacity: 2_000 });
 const telemetry = createCausalTelemetry({ sink: causalTimeline.sink });
@@ -163,7 +163,7 @@ const solidDiagnostics = createDevelopmentSolidDiagnosticsController();
 </DevelopmentRoot>;
 ```
 
-`DevelopmentCausalPanel` from `@solid-native/devtools/solid` adds a resident
+`DevelopmentCausalPanel` from `@solidnative-dev/devtools/solid` adds a resident
 native trace viewer. It lists a bounded newest-first operation snapshot and can
 drill into the selected operation's retained transitive causes, effects, and
 evicted cause count. Retained cause/effect rows are selectable, so the developer
@@ -181,7 +181,7 @@ operation ID for local navigation, not a distributed trace ID, and shared
 unresolved cause IDs keep related retained branches together without rendering
 attribute values.
 
-`@solid-native/devtools/solid-diagnostics` is a separate one-shot capture
+`@solidnative-dev/devtools/solid-diagnostics` is a separate one-shot capture
 controller shared by desktop tooling and the on-device causal inspector. Metro
 substitutes its Solid development implementation only in development bundles;
 the exported production shim is inert. A session owns RC3 attribution
@@ -223,7 +223,7 @@ timeline is attached):
 ```
 
 The UI tree inspector validates every snapshot through
-`@solid-native/observability`'s `parseTreeDebugSnapshot` and remains strictly
+`@solidnative-dev/observability`'s `parseTreeDebugSnapshot` and remains strictly
 value-free: it renders component names, node handles, closed-enum accessibility
 roles, prop/event key names, text character lengths (with content omitted), and
 static `CausalOwner`/`CausalComputation` annotations, while never reading or
@@ -249,8 +249,8 @@ timeline.
 For one source path in both build modes, use the second Metro-selected helper:
 
 ```tsx
-import { createInspectableNetworkService } from "@solid-native/devtools/network-service";
-import { createReactNativeNetworkService } from "@solid-native/networking/react-native";
+import { createInspectableNetworkService } from "@solidnative-dev/devtools/network-service";
+import { createReactNativeNetworkService } from "@solidnative-dev/networking/react-native";
 
 const network = createInspectableNetworkService(
   createReactNativeNetworkService(),

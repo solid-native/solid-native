@@ -29,7 +29,7 @@ import {
   serializeSolidDiagnosticsDebugEnvelope,
   serializeTreeDebugSnapshot,
   telemetryErrorAttributes,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 function fakeSentry() {
   const spans = [];

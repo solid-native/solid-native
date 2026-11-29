@@ -1,16 +1,16 @@
 # Testing
 
-Solid Native tests run in milliseconds in Node against a deterministic in-memory Fabric host (`@solid-native/testing`)—no simulator boot required for component, navigation, or state logic.
+Solid Native tests run in milliseconds in Node against a deterministic in-memory Fabric host (`@solidnative-dev/testing`)—no simulator boot required for component, navigation, or state logic.
 
 ## Writing a component test
 
 Use `renderNative` to mount Solid Native TSX components, query by accessibility role or text, fire native events, and assert rendered output:
 
 ```tsx
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { renderNative } from "@solid-native/testing";
+import { renderNative } from "@solidnative-dev/testing";
 import { Counter } from "./Counter";
 
 test("increments counter on tap", async () => {
@@ -41,7 +41,7 @@ sn test --test-name-pattern "counter"
 sn test --production
 ```
 
-## What `@solid-native/testing` covers
+## What `@solidnative-dev/testing` covers
 
 - **Accessibility & text queries:** `getByRole`, `getByText`, `getByTestId`, `queryBy*`, `findBy*`, and `waitFor`.
 - **Native event injection:** `press`, `longPress`, `changeText`, `scroll`, and custom native host events routed through the same dispatch path as Fabric.

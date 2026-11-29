@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -8,23 +8,23 @@ import {
   StatusBar,
   Text,
   View,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   createCausalTelemetry,
   type CausalTelemetryRecord,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 import {
   Show,
   createSignal,
   type NativeApplication,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
-import { getReactNativePlatformServices } from "@solid-native/runtime/react-native";
+} from "@solidnative-dev/runtime";
+import { getReactNativePlatformServices } from "@solidnative-dev/runtime/react-native";
 
 const READY_TEXT = "Solid Native status bar ready";
 const MOUNT_OVERLAY_LABEL = "Mount light status bar owner";

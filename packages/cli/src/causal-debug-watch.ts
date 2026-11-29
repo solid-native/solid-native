@@ -1,7 +1,7 @@
 import {
   parseCausalDebugSnapshot,
   type CausalDebugSnapshot,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 export const NATIVE_CAUSAL_DEBUG_WATCH_DEFAULT_INTERVAL_MS = 1_000;
 export const NATIVE_CAUSAL_DEBUG_WATCH_MIN_INTERVAL_MS = 100;

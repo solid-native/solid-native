@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -6,14 +6,17 @@ import {
   Pressable,
   Text,
   View,
-} from "@solid-native/core";
-import { createSignal, type NativeApplication } from "@solid-native/renderer";
+} from "@solidnative-dev/core";
+import {
+  createSignal,
+  type NativeApplication,
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   type NativeFabricBinding,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 import {
   SolidNativeGeneratedViewNativeComponent as GeneratedView,
   SolidNativeGeneratedViewNativeDescriptor as GENERATED_VIEW_DESCRIPTOR,

@@ -21,13 +21,13 @@ import {
   type NativeHost,
   type SurfaceId,
   type SurfaceOptions,
-} from "@solid-native/host-contract";
-import { CORE_COMPONENT_DESCRIPTORS } from "@solid-native/core";
+} from "@solidnative-dev/host-contract";
+import { CORE_COMPONENT_DESCRIPTORS } from "@solidnative-dev/core";
 import {
   mount,
   type NativeApplication,
   type NativeRootOptions,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 
 export interface InMemoryHostOptions {
   readonly platform?: string;

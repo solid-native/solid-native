@@ -1,4 +1,4 @@
-# `@solid-native/compiler`
+# `@solidnative-dev/compiler`
 
 This package is the single Solid-aware OXC compiler boundary used by Solid
 Native build integrations. It pins `@solidjs/compiler`, targets the
@@ -11,7 +11,7 @@ uses `oxc-transform` to erase TypeScript and composes both source maps for a
 standalone Babel-free build.
 
 ```js
-import { compileSolidNativeModule } from "@solid-native/compiler";
+import { compileSolidNativeModule } from "@solidnative-dev/compiler";
 
 const result = compileSolidNativeModule(source, "/app/Counter.tsx");
 ```

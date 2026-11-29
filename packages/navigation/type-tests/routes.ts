@@ -23,8 +23,8 @@ import {
   useTanStackNativeNavigate,
   useTanStackNativeScreen,
 } from "../src/index.js";
-import { ScreenHeader, ScreenHeaderSubview } from "@solid-native/core";
-import type { NativeNode } from "@solid-native/renderer";
+import { ScreenHeader, ScreenHeaderSubview } from "@solidnative-dev/core";
+import type { NativeNode } from "@solidnative-dev/renderer";
 
 declare const nativeNode: NativeNode;
 

@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -6,14 +6,14 @@ import {
   Pressable,
   Text,
   View,
-} from "@solid-native/core";
-import { getReactNativeLocalizationSnapshot } from "@solid-native/localization/react-native";
+} from "@solidnative-dev/core";
+import { getReactNativeLocalizationSnapshot } from "@solidnative-dev/localization/react-native";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 
 const READY_TEXT = "Solid Native localization ready";
 const LEADING_MARKER_LABEL = "Localization leading marker";

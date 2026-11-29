@@ -12,7 +12,7 @@ Framework-neutral JavaScript packages should generally work if their runtime ass
 
 Native modules are the highest-value compatibility target. If the Solid Native runtime preserves the relevant JSI/TurboModule and codegen contracts, many modules may be reusable with a Solid-facing TypeScript wrapper.
 
-The first such boundary is `@solid-native/runtime/react-native`. It contains the
+The first such boundary is `@solidnative-dev/runtime/react-native`. It contains the
 pinned React Native 0.87 implementation imports for PlatformConstants, Linking,
 AppState, Appearance, Dimensions, and BackHandler; validates their version and
 untrusted payloads; and exposes framework-owned subscriptions with idempotent cleanup. It is evidence
@@ -74,11 +74,11 @@ also removes both APKs. The source-map gate requires the reviewed TurboModule
 registry/emitter seam while rejecting `Linking.js` and the higher-level
 navigation package on both platforms.
 
-`@solid-native/dialogs/react-native` similarly addresses the pinned React
+`@solidnative-dev/dialogs/react-native` similarly addresses the pinned React
 Native 0.87 `DialogManagerAndroid` and `AlertManager` TurboModules directly. It
 does not evaluate `Alert.js`. The framework-neutral package validates bounded
 titles, messages, button identities, platform button limits, cancellation, and
-untrusted native results. `@solid-native/dialogs/solid` rejects pending results
+untrusted native results. `@solidnative-dev/dialogs/solid` rejects pending results
 when their owner is disposed and turns button/dismissal delivery into discrete,
 privacy-safe causal inputs; dialog content and button identities are not
 telemetry attributes. React Native 0.87's Objective-C implementation returns
@@ -91,7 +91,7 @@ dismissal. iOS proves destructive and cancel-styled UIKit button identities.
 Both require the privacy-safe platform event and named Solid computation in the
 user-blocking Fabric commit before non-terminating owner teardown.
 
-`@solid-native/sharing/react-native` calls React Native 0.87's Android
+`@solidnative-dev/sharing/react-native` calls React Native 0.87's Android
 `ShareModule` and iOS `ActionSheetManager` TurboModules directly without
 evaluating `Share.js`, `NativeShareModule.js`, `ActionSheetIOS.js`, or
 `NativeActionSheetManager.js`. The framework-neutral service bounds text and
@@ -100,7 +100,7 @@ presentations, and validates untrusted results. It also fixes the Android
 facade's URL loss by appending URL content to the native text payload. Results
 retain the real platform semantics: Android reports chooser `presented`, while
 iOS reports `completed` with an optional activity type or `dismissed`.
-`@solid-native/sharing/solid` owns pending settlements and gives those three
+`@solidnative-dev/sharing/solid` owns pending settlements and gives those three
 results distinct discrete causal names without recording the message, URL,
 subject, or activity type. Exact Release gates on a Pixel and signed iPhone pass
 their facade-rejecting source-map policies and exercise the real platform UI.
@@ -110,7 +110,7 @@ activity for `completed`, dismisses a second popover for `dismissed`, and proves
 both results flow through their platform event, named Solid computation, and
 user-blocking Fabric commit before non-terminating owner teardown.
 
-`@solid-native/vibration/react-native` calls the pinned cross-platform
+`@solidnative-dev/vibration/react-native` calls the pinned cross-platform
 `Vibration` TurboModule without evaluating React Native's `Vibration.js` or
 `NativeVibration.js`. The portable contract uses explicit silence/duration
 segments and bounds individual durations, segment count, and total cycle time.
@@ -123,7 +123,7 @@ passes a facade-rejecting source-map gate and declares the required VIBRATE
 permission; a code-signing-free generic iOS Release app compiles the same
 owner-cleanup path. Physical vibration timing remains a separate device gate.
 
-`@solid-native/clipboard/react-native` calls the pinned cross-platform
+`@solidnative-dev/clipboard/react-native` calls the pinned cross-platform
 `Clipboard` TurboModule without evaluating React Native's deprecated
 `Clipboard.js`, its `NativeClipboard.js` re-export, or the underlying generated
 JavaScript spec. Application writes and untrusted native read settlements are
@@ -139,7 +139,7 @@ observing private canaries through Apple's real cross-application paste UI.
 Both platforms require the read commit's exact platform-event, named-owner,
 and named-computation causes while keeping clipboard content out of telemetry.
 
-`@solid-native/secure-storage/react-native` resolves the exact
+`@solidnative-dev/secure-storage/react-native` resolves the exact
 `RNKeychainManager` native module shipped by `react-native-keychain` 10.0.0
 without evaluating that package's `src/index.ts`, runtime enums, or built
 JavaScript facades. This dependency is an explicit legacy-native exception: it
@@ -162,7 +162,7 @@ checks its non-exportable Keystore key and encrypted DataStore bytes; iOS
 terminates and recreates Hermes, Solid, and `RCTHost` before restoring the exact
 Keychain value. Both bundle gates reject every React-facing keychain facade.
 
-`@solid-native/localization/react-native` reads the pinned cross-platform
+`@solidnative-dev/localization/react-native` reads the pinned cross-platform
 `I18nManager` TurboModule directly without evaluating `I18nManager.js`, its
 native re-export, or the generated JavaScript spec. It validates and freezes
 the effective native RTL direction and left/right style-swap policy. Android's
@@ -183,7 +183,7 @@ bundle localizations, applies the same locales only to two disposable cold
 starts, and requires Hermes Intl, the native snapshot, and mirrored Fabric
 geometry to agree before non-terminating teardown and signed-app removal.
 
-`@solid-native/accessibility/react-native` addresses the pinned Android
+`@solidnative-dev/accessibility/react-native` addresses the pinned Android
 `AccessibilityInfo` and iOS `AccessibilityManager` TurboModules plus the
 low-level device event emitter without evaluating React Native's
 `AccessibilityInfo.js`. Its framework-neutral service validates complete
@@ -220,7 +220,7 @@ autolinking discovers it, Android consumes its packaged Maven artifacts, and
 iOS CocoaPods generates and links `AsyncStorageSpec`. The native E2E app checks
 in a React-free raw binding generated from the dependency's own spec, validates
 the real callable surface through its injected registry resolver, and hands
-only the three reviewed methods to `@solid-native/storage/async-storage-3`.
+only the three reviewed methods to `@solidnative-dev/storage/async-storage-3`.
 The portable package has no AsyncStorage JavaScript dependency. Both resolution
 and adapter construction remain
 behind the explicit resource gate, so ordinary launches only load the pure
@@ -260,11 +260,11 @@ runtime permission, native foreground events, and iOS notification code. The
 CLI now audits its actual `NotifeeSpec` and emits the 48-method
 `NotifeeApiModule` ABI into the application's checked-in React-free binding.
 The app resolves that generated module and injects React Native's low-level
-`NativeEventEmitter` into `@solid-native/notifications/notify-kit-10`. That
+`NativeEventEmitter` into `@solidnative-dev/notifications/notify-kit-10`. That
 versioned product adapter exposes only the seven reviewed native operations and
 translates them into bounded permission, channel, notification, event, and
 cancellation values without evaluating Notify Kit's JavaScript facade;
-`@solid-native/notifications/solid` exposes the latest foreground event as a
+`@solidnative-dev/notifications/solid` exposes the latest foreground event as a
 fine-grained accessor disposed with its owner, including when the adapter is
 loaded lazily. Delivered, pressed, action-pressed, dismissed, and unknown inputs
 have stable causal event names; user actions are discrete while delivery and
@@ -300,13 +300,13 @@ archived upstream Notifee repository itself recommends the
 The third external result exercises Nitro HybridObjects instead of a Codegen
 TurboModule. `react-native-vision-camera` 5.2.2 exposes an imperative camera
 factory, outputs, controllers, and sessions beneath its React conveniences.
-`@solid-native/camera/react-native` drives that API directly, maps permissions
+`@solidnative-dev/camera/react-native` drives that API directly, maps permissions
 and device metadata into bounded portable values, configures preview plus a
 small JPEG photo output so CameraX has a real readiness path before the preview
 surface mounts, captures through that same session, and waits for native
 session readiness rather than treating lifecycle activation as hardware
 readiness.
-`@solid-native/camera/solid` binds asynchronous opening, session events,
+`@solidnative-dev/camera/solid` binds asynchronous opening, session events,
 idempotent stop, and cleanup to the current Solid owner. It invokes no
 VisionCamera hook and renders no React component tree.
 The adapter now installs the pinned NitroModules TurboModule through the direct
@@ -358,7 +358,7 @@ Other packages may assume initialization that the shell does not provide.
 ### Fabric Native Components
 
 Native component implementations and generated descriptors may be reusable.
-Their JavaScript React wrappers are not. `@solid-native/codegen` now validates
+Their JavaScript React wrappers are not. `@solidnative-dev/codegen` now validates
 the pinned React Native schema and deterministically emits typed Solid component
 factories, prop contracts, native command shims, and deeply frozen renderer host
 descriptors. React Native Codegen still owns the generated
@@ -413,7 +413,7 @@ optional/enforcing registry resolvers, and deeply frozen surface descriptors.
 Resolvers validate that required callable members exist before returning a
 binding. Schema members containing `mixed`, `any`, or untyped `Object` are
 rendered as `unknown` and recorded in descriptor audit metadata. This does not
-replace packages such as `@solid-native/storage`: an explicit adapter must
+replace packages such as `@solidnative-dev/storage`: an explicit adapter must
 still validate native data and convert the raw ABI into a bounded portable
 Solid-owned service. Generated event emitters can be passed directly to
 `createNativeEventAccessor`; a required decoder validates each event before it
@@ -457,7 +457,7 @@ prints the native-build, physical-device, behavioral, performance, and memory
 gates that remain.
 
 The supported release identity lives in the dependency-free
-`@solid-native/react-native-compat` package. It deliberately records the exact
+`@solidnative-dev/react-native-compat` package. It deliberately records the exact
 npm package release, normalized native runtime version, Hermes compiler, and
 HBC format as separate fields. The CLI, Fabric host, runtime platform services,
 and direct TurboModule adapters consume that contract. Android and Apple JSI
@@ -726,7 +726,7 @@ independent current-evidence runners are promoted again. No promotion transfers
 automatically to a future screens pin.
 
 The AsyncStorage claim now includes an application-owned adapter generated from
-the exact ABI and narrowed onto `@solid-native/storage/async-storage-3`. The
+the exact ABI and narrowed onto `@solidnative-dev/storage/async-storage-3`. The
 three E2E entrypoints resolve `RNAsyncStorage` through the generated registry
 binding instead of the dependency's React-oriented `createAsyncStorage`
 entrypoint. The Android Release bundle now proves that exact source graph and
@@ -772,7 +772,7 @@ native ABI rather than a stable JavaScript facade. Android `ImageLoader.getSize`
 returns an object and `prefetchImage` requires a client-generated signed 32-bit
 request identifier that can be passed to `abortRequest`; iOS returns a
 width/height tuple, accepts no prefetch identifier, and exposes no cancellation
-method. `@solid-native/images` normalizes those differences behind one bounded
+method. `@solidnative-dev/images` normalizes those differences behind one bounded
 service, validates all native settlements, and loads the TurboModule registry
 directly. Its Release source policy rejects `Image.android.js`, `Image.ios.js`,
 both NativeImageLoader re-exports, and both deprecated generated JavaScript
@@ -792,7 +792,7 @@ Incremental text networking is a separate pinned native ABI. Android
 `Networking.sendRequest` requires a framework-generated signed 32-bit request
 identifier, tuple headers, and positional arguments; iOS accepts an object and
 returns its native request identifier through a callback that may arrive after
-application cancellation. `@solid-native/networking` normalizes both forms,
+application cancellation. `@solidnative-dev/networking` normalizes both forms,
 subscribes directly to native response, incremental-data, and completion events,
 and aborts active work on explicit cancellation or Solid owner disposal. It
 validates HTTP(S) URLs, methods, credentials, headers, request and response

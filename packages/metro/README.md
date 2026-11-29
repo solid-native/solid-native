@@ -1,6 +1,6 @@
-# `@solid-native/metro`
+# `@solidnative-dev/metro`
 
-This package uses the shared `@solid-native/compiler` boundary to compile
+This package uses the shared `@solidnative-dev/compiler` boundary to compile
 application TSX with the AST-native `@solidjs/compiler` OXC backend
 before Metro performs React Native's platform and module lowering. It composes
 the compiler map with Metro's module map without mutating Babel AST locations.
@@ -17,7 +17,7 @@ const {
   createSolidNativeFullReloadPattern,
   createSolidNativeMetroResolver,
   solidNativeTransformWorkerPath,
-} = require("@solid-native/metro");
+} = require("@solidnative-dev/metro");
 const { getDefaultConfig, mergeConfig } = require("@react-native/metro-config");
 
 module.exports = mergeConfig(getDefaultConfig(__dirname), {

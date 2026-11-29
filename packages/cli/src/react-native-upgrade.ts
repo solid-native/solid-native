@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 
-import { REACT_NATIVE_0_88_RELEASE } from "@solid-native/react-native-compat";
+import { REACT_NATIVE_0_88_RELEASE } from "@solidnative-dev/react-native-compat";
 
 export type NativeReactNativeUpgradeCheckStatus = "pass" | "warn" | "fail";
 
@@ -164,8 +164,8 @@ const QUALIFICATION_GATES = Object.freeze([
     description:
       "Compile and link a clean Android Release, then inspect the packaged Hermes bundle before launch.",
     commands: [
-      "pnpm --filter @solid-native/native-e2e android:assemble",
-      "pnpm --filter @solid-native/native-e2e bundle:verify:android",
+      "pnpm --filter @solidnative-dev/native-e2e android:assemble",
+      "pnpm --filter @solidnative-dev/native-e2e bundle:verify:android",
     ],
   },
   {
@@ -174,8 +174,8 @@ const QUALIFICATION_GATES = Object.freeze([
     description:
       "Regenerate CocoaPods and complete a signed, non-simulator iOS Release build.",
     commands: [
-      "pnpm --filter @solid-native/native-e2e ios:pods",
-      "pnpm --filter @solid-native/native-e2e ios:release",
+      "pnpm --filter @solidnative-dev/native-e2e ios:pods",
+      "pnpm --filter @solidnative-dev/native-e2e ios:release",
     ],
   },
   {
@@ -184,8 +184,8 @@ const QUALIFICATION_GATES = Object.freeze([
     description:
       "Cold-launch ordinary Release applications on physical Android and iOS devices and prove mount, measure, event delivery, quiescence, and teardown.",
     commands: [
-      "pnpm --filter @solid-native/native-e2e android:launch:test",
-      "pnpm --filter @solid-native/native-e2e ios:test",
+      "pnpm --filter @solidnative-dev/native-e2e android:launch:test",
+      "pnpm --filter @solidnative-dev/native-e2e ios:test",
     ],
   },
   {
@@ -194,13 +194,13 @@ const QUALIFICATION_GATES = Object.freeze([
     description:
       "Rerun native stack, modal/sheet, tab, cold-link, and process-restoration proofs on both platforms.",
     commands: [
-      "pnpm --filter @solid-native/native-e2e android:navigation:restoration:test",
-      "pnpm --filter @solid-native/native-e2e android:navigation:modal-stack:test",
-      "pnpm --filter @solid-native/native-e2e android:tabs:test",
-      "pnpm --filter @solid-native/native-e2e ios:navigation:restoration:test",
-      "pnpm --filter @solid-native/native-e2e ios:navigation:modal:test",
-      "pnpm --filter @solid-native/native-e2e ios:navigation:sheet:test",
-      "pnpm --filter @solid-native/native-e2e ios:tabs:test",
+      "pnpm --filter @solidnative-dev/native-e2e android:navigation:restoration:test",
+      "pnpm --filter @solidnative-dev/native-e2e android:navigation:modal-stack:test",
+      "pnpm --filter @solidnative-dev/native-e2e android:tabs:test",
+      "pnpm --filter @solidnative-dev/native-e2e ios:navigation:restoration:test",
+      "pnpm --filter @solidnative-dev/native-e2e ios:navigation:modal:test",
+      "pnpm --filter @solidnative-dev/native-e2e ios:navigation:sheet:test",
+      "pnpm --filter @solidnative-dev/native-e2e ios:tabs:test",
     ],
   },
   {
@@ -840,16 +840,16 @@ async function readBoundary(
 ): Promise<{ readonly path: string; readonly manifest: BoundaryManifest }> {
   const fabricHost = await findInstalledManifest(
     project.root,
-    "@solid-native/fabric-host",
+    "@solidnative-dev/fabric-host",
     deps,
   );
   if (fabricHost === undefined) {
-    throw new TypeError("@solid-native/fabric-host is not installed.");
+    throw new TypeError("@solidnative-dev/fabric-host is not installed.");
   }
   const target = fabricHost.manifest.exports?.["./react-native-boundary"];
   if (typeof target !== "string" || !target.startsWith("./")) {
     throw new TypeError(
-      "@solid-native/fabric-host does not expose ./react-native-boundary.",
+      "@solidnative-dev/fabric-host does not expose ./react-native-boundary.",
     );
   }
   const manifestPath = path.resolve(fabricHost.packageRoot, target);

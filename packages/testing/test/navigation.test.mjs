@@ -31,7 +31,7 @@ import {
   serializeNativeTabsStateSnapshot,
   TanStackRootRoute,
   TanStackRoute,
-} from "@solid-native/navigation";
+} from "@solidnative-dev/navigation";
 
 function deferred() {
   let resolve;

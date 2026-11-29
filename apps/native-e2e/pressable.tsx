@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -7,14 +7,17 @@ import {
   ScrollView,
   Text,
   View,
-} from "@solid-native/core";
-import { createSignal, type NativeApplication } from "@solid-native/renderer";
+} from "@solidnative-dev/core";
+import {
+  createSignal,
+  type NativeApplication,
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 
 const READY_TEXT = "Solid Native Pressable ready";
 const RETENTION_LABEL = "Diagonal retained-region Pressable";

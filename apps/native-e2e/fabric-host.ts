@@ -5,7 +5,7 @@ import {
   getNativeHostBinding,
   readNativeSurfaceInfo,
   waitForNativeSurface,
-} from "@solid-native/fabric-host";
+} from "@solidnative-dev/fabric-host";
 import type {
   HostCommitResult,
   HostLifecycleEvent,
@@ -13,7 +13,7 @@ import type {
   NativeComponentDescriptor,
   NativeEvent,
   NodeHandle,
-} from "@solid-native/host-contract";
+} from "@solidnative-dev/host-contract";
 
 const PROOF_TIMEOUT_MS = 5_000;
 const ROOT_TITLE = "Framework-free Fabric Host";

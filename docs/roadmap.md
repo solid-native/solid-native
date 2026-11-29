@@ -49,7 +49,7 @@ Current executable status:
 - Complete: empty-tree ownership transfer plus the single-surface
   framework-neutral `NativeHost` adapter for JavaScript node allocation, commits, events,
   measurement, live-node teardown validation, and guarded native surface stop.
-- Complete: `@solid-native/fabric-host` is a separately built, dependency-gated
+- Complete: `@solidnative-dev/fabric-host` is a separately built, dependency-gated
   package with no Solid imports. A framework-free Android Release bundle uses
   raw host transactions to mount 12 nodes, receives a physical touchscreen
   event, commits a native update, observes exact mount and next-frame lifecycle
@@ -355,7 +355,7 @@ Current executable status:
   teardown assertions on connected hardware.
 - Complete: the Android JSI installer, Kotlin `BindingsInstaller`, CMake source
   integration, portable Fabric coordinator, and UI-worklet evaluator are owned
-  by the packed `@solid-native/fabric-host/native/android` seam rather than the test
+  by the packed `@solidnative-dev/fabric-host/native/android` seam rather than the test
   application. The checked-in Pixel shell consumes that seam through AGP 9's
   built-in Kotlin source-set API, while the generated upstream-style shell uses
   React Native 0.87's external Kotlin plugin. The runtime's exported Gradle
@@ -382,7 +382,7 @@ Current executable status:
 - Complete: the React-free bundle verifies synchronous `PlatformConstants`,
   asynchronous Linking, and event-emitting AppState TurboModule paths on both
   physical platforms.
-- Complete: a pinned `@solid-native/runtime/react-native` platform service now
+- Complete: a pinned `@solidnative-dev/runtime/react-native` platform service now
   contains React Native implementation imports, validates its 0.87.0
   native-module fingerprint, rejects malformed initial URLs and lifecycle/link
   payloads, and normalizes idempotent AppState, Linking, and hardware-Back
@@ -486,7 +486,7 @@ Current executable status:
   action promise links both commits to the initiating native event.
 - Complete: a reproducible in-memory harness measures causal telemetry overhead
   with instrumentation disabled, a no-op sink, and the bounded local timeline.
-- Complete for the first Android and iOS native executors: `@solid-native/animation`
+- Complete for the first Android and iOS native executors: `@solidnative-dev/animation`
   validates and deeply freezes bounded numeric worklet graphs, defines atomic
   timestamped host updates and owner-bound graph sessions, and evaluates
   reference semantics in memory. Both React Native bindings independently
@@ -1121,7 +1121,7 @@ Current executable status:
   configured dependency fragments, bounds policy and map resources, and emits
   stable text/JSON results. The physical Android restoration runner dogfoods it
   before APK installation instead of maintaining an adapter-specific parser.
-- Complete: `@solid-native/storage/async-storage-3` is the first reusable
+- Complete: `@solidnative-dev/storage/async-storage-3` is the first reusable
   wrapper-free generated-ABI product adapter. It injects the exact native
   module, exposes only three reviewed methods, validates its observable result,
   and is dogfooded by every E2E storage/restoration entrypoint with its registry
@@ -1129,7 +1129,7 @@ Current executable status:
   its wrapper-free Release bundle, process restoration, 30-cycle native churn,
   and cold-link precedence passed on a tethered Pixel 9a; iOS remains
   `binding-generated` until a fresh unlocked-device run promotes it.
-- Complete on Android and iOS: `@solid-native/notifications/notify-kit-10` is the
+- Complete on Android and iOS: `@solidnative-dev/notifications/notify-kit-10` is the
   second wrapper-free generated-ABI product adapter. It injects the generated
   module and low-level event source, narrows 48 native methods to seven reviewed
   operations, reproduces the version-pinned native payload contract, and maps
@@ -1145,7 +1145,7 @@ Current executable status:
   Kit's app-state routing from classifying a delivery during the permission
   sheet's `Inactive` to `Active` transition as background. The replacement iOS
   seam is therefore also `device-verified`.
-- Complete: `@solid-native/codegen` validates the pinned React Native component
+- Complete: `@solidnative-dev/codegen` validates the pinned React Native component
   schema and projects it into deterministic, deeply immutable Solid Native host
   descriptors. The projection preserves semantic direct/bubbling events,
   command argument order, and platform exclusions; treats raw text as explicit
@@ -1205,14 +1205,14 @@ Current executable status:
   `debug correlate` now turns it into a schema-zero static-name/capture-window
   artifact while explicitly denying an exact per-rerun join, which remains
   dependent on a future Solid correlation seam.
-- Complete: `@solid-native/testing/diagnostics` applies one checked-in scenario
+- Complete: `@solidnative-dev/testing/diagnostics` applies one checked-in scenario
   policy to Solid's official diagnostic/rerun/waste budget and to native
   total/per-render commit and mutation limits. The format preserves upstream
   fields under version 1 and adds only an explicit `native` namespace. Its
   bounded parser rejects oversized input, unknown fields, invalid regular
   expressions, duplicate diagnostic allowances, malformed names, and invalid
   numeric caps; an unbudgeted captured scenario fails closed.
-- Complete: `@solid-native/testing` exposes render-owned commit checkpoints and
+- Complete: `@solidnative-dev/testing` exposes render-owned commit checkpoints and
   typed singular/plural commit and mutation queries. Structural matchers cover
   priorities, causal IDs, exact ordered mutation kinds, native identities,
   component/command names, placement, and prop/event-name sets; ambiguity and
@@ -1438,7 +1438,7 @@ Current executable status:
   doctor without hiding environment mutation.
 - Complete: application diagnostics now fail closed on a drifted Solid runtime
   singleton, incomplete direct React Native Codegen/Gradle/Hermes pins, a
-  missing or stale installed `@solid-native/metro`, absent OXC worker/resolver
+  missing or stale installed `@solidnative-dev/metro`, absent OXC worker/resolver
   wiring, a JavaScript entrypoint that does not start the Solid-owned runtime,
   or a missing pnpm lockfile. Both the checked-in hardware target and the
   registry-shaped generated application pass all 29 checks.
@@ -1579,7 +1579,7 @@ sign` validates a strict clean physical receipt before reading a
   signed envelope carries that internal identity and verification repeats the
   proof. Bounded single-disk ZIP64 archives are supported without extraction;
   multi-disk archives remain explicitly unsupported.
-- Complete: `@solid-native/compiler` centralizes the pinned Solid-aware OXC
+- Complete: `@solidnative-dev/compiler` centralizes the pinned Solid-aware OXC
   universal transform, built-ins, validation, source maps, and cache identity.
   Metro and the Babel-free standalone sandbox consume the same package, and
   the refactored Metro path passes the full physical Pixel Release proof.
@@ -1607,7 +1607,7 @@ sign` validates a strict clean physical receipt before reading a
   bounded Solid Native API. Its actual 48-method Codegen ABI is checked in;
   the application injects the generated native module and React Native's
   low-level event source into a seven-operation, versioned
-  `@solid-native/notifications/notify-kit-10` adapter without evaluating the
+  `@solidnative-dev/notifications/notify-kit-10` adapter without evaluating the
   vendor JavaScript facade. The Release source policy requires those Solid-owned
   seams exactly once and forbids every Notify Kit wrapper source. Pixel
   instrumentation grants the actual Android runtime permission,
@@ -1619,7 +1619,7 @@ sign` validates a strict clean physical receipt before reading a
   foreground delivery and displayed-ID query, private causal Solid/Fabric
   update, cancellation, and non-terminating teardown. Independent OS-level
   content inspection and notification-body interaction remain Android-only.
-- Complete on Android and iOS: `@solid-native/dialogs` provides a bounded,
+- Complete on Android and iOS: `@solidnative-dev/dialogs` provides a bounded,
   framework-neutral alert contract, a React-free RN 0.87 TurboModule
   adapter, and a Solid-owned promise controller. Button and dismissal
   settlements become discrete causal events while dialog content and stable
@@ -1635,7 +1635,7 @@ sign` validates a strict clean physical receipt before reading a
   non-terminating owner teardown. It also caught the pinned native module's
   string button-key ABI despite React Native's numeric JavaScript declaration;
   the adapter now accepts only bounded canonical string or numeric indices.
-- Complete on Android and iOS: `@solid-native/sharing` provides a bounded,
+- Complete on Android and iOS: `@solidnative-dev/sharing` provides a bounded,
   framework-neutral text/URL/subject contract over Android's pinned
   `ShareModule` and iOS's pinned `ActionSheetManager`, without loading React
   Native's sharing facades. Android URL-only and message-plus-URL requests are
@@ -1656,7 +1656,7 @@ sign` validates a strict clean physical receipt before reading a
   `dismissed`, verifies both privacy-safe causal Fabric commits, and confirms
   explicit owner teardown without terminating the app. Both physical gates
   reject React Native's sharing facades in their Release source maps.
-- Complete on Android and Release-compiled for iOS: `@solid-native/vibration`
+- Complete on Android and Release-compiled for iOS: `@solidnative-dev/vibration`
   provides bounded pulse/pattern input, direct pinned Android/iOS TurboModule
   adapters, and process-wide revocable leases. Android receives one native
   waveform; iOS's fixed system pulses use a package-owned scheduler rather than
@@ -1670,7 +1670,7 @@ sign` validates a strict clean physical receipt before reading a
   cleanup. The app declares VIBRATE permission and passes a facade-rejecting
   source-map gate. A code-signing-free generic iOS Release app compiles the same
   path; physical iOS pulse scheduling and cancellation timing remain open.
-- Complete on Pixel and iPhone: `@solid-native/clipboard` provides
+- Complete on Pixel and iPhone: `@solidnative-dev/clipboard` provides
   a bounded portable text contract, direct pinned Android/iOS Clipboard
   TurboModule adapter, and Solid-owned asynchronous reads. It rejects
   application writes and untrusted native results larger than 1 Mi UTF-16 code
@@ -1693,7 +1693,7 @@ sign` validates a strict clean physical receipt before reading a
   normal-priority commit, keep private content out of telemetry, dispose the
   surface without terminating the host, and verify complete cleanup.
 - Complete on Pixel and iPhone:
-  `@solid-native/secure-storage` provides ordered bounded string credentials,
+  `@solidnative-dev/secure-storage` provides ordered bounded string credentials,
   an explicit `react-native-keychain` 10 ABI adapter, and Solid-owned read,
   write, and delete settlements. It never evaluates the dependency's
   React-facing wrapper or dynamic enums. iOS defaults to device-only access
@@ -1717,7 +1717,7 @@ sign` validates a strict clean physical receipt before reading a
   logout removes then proves absence before exact teardown. The matching
   Keychain-backed product composition is implemented and remains a pending
   physical iPhone promotion gate.
-- Complete on Pixel and iPhone: `@solid-native/localization`
+- Complete on Pixel and iPhone: `@solidnative-dev/localization`
   validates and freezes the startup locale, effective layout direction, and
   left/right style-swap policy from the pinned cross-platform `I18nManager`
   TurboModule without evaluating React Native's facade or generated JavaScript
@@ -1737,7 +1737,7 @@ sign` validates a strict clean physical receipt before reading a
   native snapshot, style swapping, and mirrored physical Fabric geometry to
   agree. Both iOS owners stop without terminating their process, and the runner
   removes the signed app without changing the device language.
-- Complete on Android and Release-compiled for iOS: `@solid-native/images`
+- Complete on Android and Release-compiled for iOS: `@solidnative-dev/images`
   provides bounded image metadata, prefetch, and ordered cache inspection over
   React Native 0.87's cross-platform `ImageLoader` TurboModule. Its adapter
   normalizes Android's object dimensions and signed request IDs against iOS's
@@ -1756,7 +1756,7 @@ sign` validates a strict clean physical receipt before reading a
   the process, APKs, and reverse tunnel. A code-signing-free generic iOS Release
   app compiles the same entrypoint; physical iOS metadata and cache behavior
   remain open.
-- Implemented and physically verified on Android: `@solid-native/networking`
+- Implemented and physically verified on Android: `@solidnative-dev/networking`
   provides bounded incremental HTTP(S) text transport over React Native 0.87's
   native `Networking` module. It maps Android's client-owned signed request IDs,
   tuple headers, and positional call against iOS's object call and callback-owned
@@ -1824,7 +1824,7 @@ sign` validates a strict clean physical receipt before reading a
   server-component framing remain intentionally deferred to their evolving
   protocol layers.
 - Complete on Android and Release-compiled for iOS:
-  `@solid-native/accessibility` provides validated Android/iOS preference
+  `@solidnative-dev/accessibility` provides validated Android/iOS preference
   snapshots and changes, bounded announcements, recommended timeouts, and an
   owner-bound Solid 2 controller with fine-grained accessors. It calls the
   pinned native modules and low-level event emitter directly without evaluating
@@ -1846,7 +1846,7 @@ sign` validates a strict clean physical receipt before reading a
   physical iOS preference, announcement, and teardown coverage remains open.
 - Runtime-complete for the main Android and iOS scenarios: the third external
   proof pins VisionCamera 5.2.2, NitroModules 0.36.5, and NitroImage 0.15.1 behind a
-  bounded `@solid-native/camera` API. The adapter drives the imperative Nitro
+  bounded `@solidnative-dev/camera` API. The adapter drives the imperative Nitro
   permission, device-factory, preview/photo-output, and session APIs without
   invoking VisionCamera's React hooks or rendering a React tree. A bounded
   owner-scoped resource registry preserves the preview output's exact JSI

@@ -4,7 +4,7 @@ import {
   SOLID_DIAGNOSTICS_DEBUG_MAX_SERIALIZED_BYTES,
   parseSolidDiagnosticsDebugEnvelope,
   type SolidDiagnosticsDebugEnvelope,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 export const NATIVE_SOLID_DIAGNOSTICS_CONTROL_KIND =
   "solid-native.solid-diagnostics-debug-control" as const;

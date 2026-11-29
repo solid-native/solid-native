@@ -10,7 +10,7 @@ import {
 function fixture(overrides = {}) {
   return {
     schemaVersion: 0,
-    projectName: "@solid-native/native-e2e",
+    projectName: "@solidnative-dev/native-e2e",
     targets: [
       {
         platform: "android",
@@ -109,7 +109,7 @@ test("turns CLI failures into an actionable benchmark error", () => {
         "android",
         spawn,
       ),
-    /missing CLI output.*Build @solid-native\/cli/u,
+    /missing CLI output.*Build @solidnative-dev\/cli/u,
   );
 });
 

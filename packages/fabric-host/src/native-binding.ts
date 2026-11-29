@@ -9,7 +9,7 @@ import {
   type NativeMeasurement,
   type NativeEventListener,
   type NodeHandle,
-} from "@solid-native/host-contract";
+} from "@solidnative-dev/host-contract";
 
 import {
   createNativeHostTransaction,

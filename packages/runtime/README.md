@@ -1,8 +1,8 @@
-# `@solid-native/runtime`
+# `@solidnative-dev/runtime`
 
 The TypeScript runtime applies the framework-neutral host contract's capability
 and component validation before mounting an application. Its React Native 0.88
-integration composes `@solid-native/fabric-host` with the Solid renderer. Fabric
+integration composes `@solidnative-dev/fabric-host` with the Solid renderer. Fabric
 Host implements the same `NativeHost` contract as the in-memory backend; this
 package retains the compatible Solid owner and application-bootstrap facade.
 
@@ -55,7 +55,7 @@ complete. On Pixel, core's platform-event wrapper retains that TurboModule
 delivery as the input cause of the exact Solid/Fabric lifecycle commit, mount,
 and next frame without recording the lifecycle payload. Those paths now enter
 through the validated
-`@solid-native/runtime/react-native` platform service rather than application
+`@solidnative-dev/runtime/react-native` platform service rather than application
 imports of React Native internals. That service also reads current keyboard
 metrics, validates native show/hide geometry, combines both platform listeners
 behind one idempotent subscription, and exposes dismissal without leaking React
@@ -184,8 +184,8 @@ import {
   createMemoryWarningCount,
   StatusBar,
   createWindowDimensions,
-} from "@solid-native/core";
-import { getReactNativePlatformServices } from "@solid-native/runtime/react-native";
+} from "@solidnative-dev/core";
+import { getReactNativePlatformServices } from "@solidnative-dev/runtime/react-native";
 
 const platform = getReactNativePlatformServices();
 const initialURL = await platform.getInitialURL();
@@ -215,7 +215,7 @@ observes the owned subscription's initial native output:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<CoreDevice-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team> \
-pnpm --filter @solid-native/native-e2e ios:memory-warning:test
+pnpm --filter @solidnative-dev/native-e2e ios:memory-warning:test
 ```
 
 It requires the complete UIKit notification → `RCTAppState` → Hermes → Solid
@@ -228,7 +228,7 @@ then requires `SolidNativePlatformAndroid` → Hermes → Solid computation → 
 commit → mount → frame → teardown on a physical Pixel:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:memory-warning:test
+pnpm --filter @solidnative-dev/native-e2e android:memory-warning:test
 ```
 
 It injects `RUNNING_CRITICAL` deterministically on the device main thread; it
@@ -317,9 +317,9 @@ host package list. On iOS, the app Codegen provider maps `SolidNativeDebug` to
 import {
   createCausalTelemetry,
   createCausalTimeline,
-} from "@solid-native/observability";
-import { createReactNativeCausalDebugTransport } from "@solid-native/runtime/react-native-causal-debug";
-import { createDevelopmentSolidDiagnosticsController } from "@solid-native/devtools/solid-diagnostics";
+} from "@solidnative-dev/observability";
+import { createReactNativeCausalDebugTransport } from "@solidnative-dev/runtime/react-native-causal-debug";
+import { createDevelopmentSolidDiagnosticsController } from "@solidnative-dev/devtools/solid-diagnostics";
 
 const timeline = createCausalTimeline({ capacity: 2_000 });
 const telemetry = createCausalTelemetry({ sink: timeline.sink });

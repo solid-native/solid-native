@@ -66,7 +66,7 @@ test("keeps the exhaustive hardware proof idle until an explicit press", async (
   );
   assert.doesNotMatch(
     application,
-    /@solid-native\/notifications\/react-native/u,
+    /@solidnative-dev\/notifications\/react-native/u,
   );
   assert.match(
     application,
@@ -89,11 +89,11 @@ test("keeps the exhaustive hardware proof idle until an explicit press", async (
   );
   assert.doesNotMatch(
     application,
-    /^import .* from "@solid-native\/camera\/react-native";/mu,
+    /^import .* from "@solidnative-dev\/camera\/react-native";/mu,
   );
   assert.match(
     application,
-    /import\(\s*"@solid-native\/camera\/react-native"\s*\)/u,
+    /import\(\s*"@solidnative-dev\/camera\/react-native"\s*\)/u,
   );
   assert.match(
     application,
@@ -115,7 +115,7 @@ test("keeps the exhaustive hardware proof idle until an explicit press", async (
     application,
     /const coldRootLifecycleStart = screenLifecycleEvents\.length;[\s\S]*waitForScreenLifecycle\([\s\S]*coldRootLifecycleStart,[\s\S]*"\/",[\s\S]*"focus"[\s\S]*coldRootFocusUpdate[\s\S]*proofCommitOffset\+\+/u,
   );
-  assert.doesNotMatch(application, /@solid-native\/storage\/react-native/u);
+  assert.doesNotMatch(application, /@solidnative-dev\/storage\/react-native/u);
   assert.match(application, /import\(\s*"\.\/adapters\/RNAsyncStorage"\s*\)/u);
   assert.match(storageAdapter, /from "\.\.\/generated\/SolidNativeBindings";/u);
   assert.match(

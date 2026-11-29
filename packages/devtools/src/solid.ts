@@ -4,7 +4,7 @@ import {
   Text,
   View,
   type NativeStyle,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   Errored,
   createComponent,

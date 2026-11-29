@@ -1,4 +1,4 @@
-# `@solid-native/storage`
+# `@solidnative-dev/storage`
 
 This package exposes a small validated asynchronous string store. Portable
 application and navigation code depend on `KeyValueStorage`; versioned native
@@ -8,7 +8,7 @@ The preferred AsyncStorage 3.x boundary accepts an injected, generated native
 binding and never evaluates the dependency's React-facing JavaScript wrapper:
 
 ```ts
-import { createAsyncStorage3KeyValueStorage } from "@solid-native/storage/async-storage-3";
+import { createAsyncStorage3KeyValueStorage } from "@solidnative-dev/storage/async-storage-3";
 import { requireRNAsyncStorageNativeModule } from "./generated/SolidNativeBindings";
 import * as TurboModuleRegistry from "react-native/Libraries/TurboModule/TurboModuleRegistry";
 
@@ -38,7 +38,7 @@ construct this adapter on demand. Applications that require process
 restoration before first mount necessarily accept that startup cost or should
 select and validate a different native backend.
 
-The portable result also satisfies `@solid-native/navigation`'s explicit
+The portable result also satisfies `@solidnative-dev/navigation`'s explicit
 storage contract:
 
 ```ts

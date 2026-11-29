@@ -32,12 +32,12 @@ test("physical framework-free Fabric Host proof keeps its layers aligned", async
     );
   }
 
-  assert.match(application, /from "@solid-native\/fabric-host"/u);
+  assert.match(application, /from "@solidnative-dev\/fabric-host"/u);
   assert.match(application, /await waitForNativeSurface\(/u);
   assert.doesNotMatch(application, /async function waitForSurface/u);
   assert.doesNotMatch(
     application,
-    /(?:solid-js|@solid-native\/(?:core|navigation|renderer|runtime))/u,
+    /(?:solid-js|@solidnative-dev\/(?:core|navigation|renderer|runtime))/u,
   );
   assert.match(application, /type: "update-text"/u);
   assert.match(application, /host\.subscribe\(/u);

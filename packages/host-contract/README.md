@@ -1,4 +1,4 @@
-# `@solid-native/host-contract`
+# `@solidnative-dev/host-contract`
 
 This package contains the backend-neutral `NativeHost` type model between any
 framework renderer and a native host. It is intentionally private and
@@ -21,7 +21,10 @@ framework runtime. Adapters can reject an incompatible backend before creating
 a native surface:
 
 ```ts
-import { assertCompatibleHost, inspectHost } from "@solid-native/host-contract";
+import {
+  assertCompatibleHost,
+  inspectHost,
+} from "@solidnative-dev/host-contract";
 
 const report = inspectHost(host, {
   components: ["RootView", "Text"],

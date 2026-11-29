@@ -19,7 +19,7 @@ if(CCACHE_FOUND)
 endif()
 
 if(NOT DEFINED SOLID_NATIVE_FABRIC_HOST_DIR OR SOLID_NATIVE_FABRIC_HOST_DIR STREQUAL "")
-    message(FATAL_ERROR "SOLID_NATIVE_FABRIC_HOST_DIR must point to the installed @solid-native/fabric-host package")
+    message(FATAL_ERROR "SOLID_NATIVE_FABRIC_HOST_DIR must point to the installed @solidnative-dev/fabric-host package")
 endif()
 get_filename_component(SOLID_NATIVE_FABRIC_HOST_DIR "${SOLID_NATIVE_FABRIC_HOST_DIR}" ABSOLUTE)
 set(

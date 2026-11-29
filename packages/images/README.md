@@ -1,4 +1,4 @@
-# `@solid-native/images`
+# `@solidnative-dev/images`
 
 Validated image metadata, prefetch, and cache inspection for Solid Native. The
 React Native adapter resolves the pinned 0.87 `ImageLoader` TurboModule directly
@@ -6,8 +6,8 @@ without evaluating React Native's platform Image facade or generated JavaScript
 specs.
 
 ```ts
-import { createReactNativeImageService } from "@solid-native/images/react-native";
-import { createImageController } from "@solid-native/images/solid";
+import { createReactNativeImageService } from "@solidnative-dev/images/react-native";
+import { createImageController } from "@solidnative-dev/images/solid";
 
 const images = createImageController(createReactNativeImageService());
 const dimensions = await images.getDimensions({
@@ -35,7 +35,7 @@ settlements without recording URIs or request headers.
 Run the physical Android Release gate on one attached, unlocked device with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:images:test
+pnpm --filter @solidnative-dev/native-e2e android:images:test
 ```
 
 The gate proves an authenticated dimension request at its local HTTP server,

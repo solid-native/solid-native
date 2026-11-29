@@ -1,4 +1,4 @@
-import type { HostValue } from "@solid-native/host-contract";
+import type { HostValue } from "@solidnative-dev/host-contract";
 import {
   Modal,
   Screen,
@@ -36,13 +36,13 @@ import {
   type TabsScreenProps,
   type TabsScreenScrollEdgeAppearance,
   type TabsScreenTitlePositionAdjustment,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   createComponent,
   effect,
   type NativeNode,
   type NativeSyntheticEvent,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 import {
   Show,
   createContext,
@@ -94,7 +94,7 @@ export type {
   TabsScreenItemStateAppearanceIOS,
   TabsScreenScrollEdgeAppearance,
   TabsScreenTitlePositionAdjustment,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 export {
   createTanStackNativeRouter,
   getSolidNativeRouterStoreConfig,

@@ -5,7 +5,7 @@ import {
   REACT_NATIVE_0_88_RELEASE,
   VERIFIED_REACT_NATIVE_RELEASE,
   assertVerifiedReactNativePlatform,
-} from "@solid-native/react-native-compat";
+} from "@solidnative-dev/react-native-compat";
 
 test("keeps package, runtime, and Hermes release identities explicit", () => {
   assert.equal(VERIFIED_REACT_NATIVE_RELEASE, REACT_NATIVE_0_88_RELEASE);

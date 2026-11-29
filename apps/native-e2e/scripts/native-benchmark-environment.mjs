@@ -76,7 +76,7 @@ export function readNativeCompatibilityIdentity(
     throw new Error(
       `Could not compute the ${platform} native compatibility fingerprint${
         detail ? `: ${detail}` : "."
-      } Build @solid-native/cli before running physical benchmarks.`,
+      } Build @solidnative-dev/cli before running physical benchmarks.`,
     );
   }
   return parseNativeCompatibilityIdentity(result.stdout, platform);

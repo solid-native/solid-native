@@ -1,4 +1,4 @@
-import { createCausalPlatformEventHandler } from "@solid-native/core";
+import { createCausalPlatformEventHandler } from "@solidnative-dev/core";
 import { createEffect, createSignal, onCleanup, type Accessor } from "solid-js";
 
 import {

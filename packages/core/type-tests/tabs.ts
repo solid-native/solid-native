@@ -5,8 +5,8 @@ import {
   type TabsScreenIcon,
   type TabsScreenIOSIcon,
   type TabsScreenScrollEdgeAppearance,
-} from "@solid-native/core";
-import type { NativeNode } from "@solid-native/renderer";
+} from "@solidnative-dev/core";
+import type { NativeNode } from "@solidnative-dev/renderer";
 
 const appearance: TabsScreenAppearance = {
   android: {

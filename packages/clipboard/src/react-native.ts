@@ -2,7 +2,7 @@ import {
   get,
   getEnforcing,
 } from "react-native/Libraries/TurboModule/TurboModuleRegistry";
-import { assertVerifiedReactNativePlatform } from "@solid-native/react-native-compat";
+import { assertVerifiedReactNativePlatform } from "@solidnative-dev/react-native-compat";
 
 import type { ClipboardService } from "./index.js";
 import {

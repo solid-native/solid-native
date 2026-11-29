@@ -1,6 +1,6 @@
 import type { Element as SolidElement } from "solid-js";
 
-import type { NativeNode } from "@solid-native/renderer";
+import type { NativeNode } from "@solidnative-dev/renderer";
 import type {
   ActivityIndicatorProps,
   ImageProps,

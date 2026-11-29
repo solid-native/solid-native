@@ -1,34 +1,37 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
   UI_WORKLET_PROTOCOL_VERSION,
   createUIWorkletGraph,
   type UIWorkletSession,
-} from "@solid-native/animation";
+} from "@solidnative-dev/animation";
 import {
   createNativeViewUIWorkletHost,
   type NativeViewUIWorkletHost,
   type NativeViewUIWorkletSnapshot,
-} from "@solid-native/animation/react-native";
+} from "@solidnative-dev/animation/react-native";
 import {
   createNativeViewAnimation,
   type NativeViewAnimation,
-} from "@solid-native/animation/native";
-import { createOwnedUIWorkletSession } from "@solid-native/animation/solid";
+} from "@solidnative-dev/animation/native";
+import { createOwnedUIWorkletSession } from "@solidnative-dev/animation/solid";
 import {
   CORE_COMPONENT_DESCRIPTORS,
   Pressable,
   Text,
   View,
   type NativeNode,
-} from "@solid-native/core";
-import { createSignal, type NativeApplication } from "@solid-native/renderer";
+} from "@solidnative-dev/core";
+import {
+  createSignal,
+  type NativeApplication,
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 import { getOwner, runWithOwner, type Owner } from "solid-js";
 
 const READY_TEXT = "Native UI worklet ready for installation";

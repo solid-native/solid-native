@@ -31,11 +31,11 @@ Platforms
 The compiler should generate Solid universal renderer operations. The renderer maintains a lightweight JavaScript node graph required by `@solidjs/universal` for parent, child, and sibling queries.
 
 The implemented frontend uses Solid's official AST-native `@solidjs/compiler`
-OXC backend (`2.0.3`) with `generate: "universal"` and `@solid-native/renderer`
-as its module target. `@solid-native/compiler` owns that configuration, the
+OXC backend (`2.0.3`) with `generate: "universal"` and `@solidnative-dev/renderer`
+as its module target. `@solidnative-dev/compiler` owns that configuration, the
 built-in list, source-map validation, standalone TypeScript erasure, and its
 cache identity so Metro and non-Metro builds cannot drift independently.
-`@solid-native/metro` runs the shared JSX pass before Metro, then composes the
+`@solidnative-dev/metro` runs the shared JSX pass before Metro, then composes the
 compiler source map with Metro's output map. It does not rewrite Babel AST
 locations: that experiment changed Metro release output semantics around a
 Solid 2 `Loading` boundary on Hermes.
@@ -238,7 +238,7 @@ Repository CI enforces that direction. The public name is a separate decision; r
 source-host, and trademark collision checks remain required before a rename.
 
 Fabric Host also publishes its version-specific upstream dependency inventory
-as `@solid-native/fabric-host/react-native-boundary`. The checked manifest is
+as `@solidnative-dev/fabric-host/react-native-boundary`. The checked manifest is
 reconstructed from native includes, Android imports, pod dependencies, and
 CMake inputs. This does not pretend React Native's Fabric implementation is a
 stable public ABI; it turns that deliberate use of internals into a bounded,

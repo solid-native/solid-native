@@ -2,7 +2,7 @@ import {
   createCausalPlatformEventHandler,
   retainCausalPlatformEvent,
   type NativeCausalEventRetention,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import { getOwner, onCleanup } from "solid-js";
 
 import type { SecureStorage } from "./index.js";

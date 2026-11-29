@@ -13,10 +13,10 @@ test("compiles imported Solid TSX through the Node test runner", async () => {
     const testFile = path.join(fixture, "Counter.test.tsx");
     await writeFile(
       testFile,
-      `/** @jsxImportSource @solid-native/core */
+      `/** @jsxImportSource @solidnative-dev/core */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Pressable, Text, View } from "@solid-native/core";
+import { Pressable, Text, View } from "@solidnative-dev/core";
 import { createSignal } from "solid-js";
 import { renderNative } from "../dist/index.js";
 

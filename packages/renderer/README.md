@@ -1,4 +1,4 @@
-# `@solid-native/renderer`
+# `@solidnative-dev/renderer`
 
 This package implements the Solid 2 `@solidjs/universal` integration and the
 transactional logical node graph. A `NativeRoot` owns one host surface, hides

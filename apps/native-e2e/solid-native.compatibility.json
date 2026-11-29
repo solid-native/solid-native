@@ -15,7 +15,7 @@
           "evidence": [
             {
               "path": "adapters/RNAsyncStorage.ts",
-              "sha256": "306e8176fa74f60ac4d267dcd7a10770c9fb75ab91d33ca4418f76e94eb1718b"
+              "sha256": "a11133d979ba341202ce747dc4a358fb79711ecf818528a54bd6ecaf15a92240"
             },
             {
               "path": "scripts/android-navigation-restoration-test.sh",
@@ -31,7 +31,7 @@
           "evidence": [
             {
               "path": "generated/SolidNativeBindings.ts",
-              "sha256": "9af8c28dbf5f6aa63bd9e833873ae6e42868d72d29088f9f2d975347f5036071"
+              "sha256": "753209d982fb02ab305e0092df554a2b35933b63df56782a102a559a650b6135"
             }
           ]
         }
@@ -51,11 +51,11 @@
           "evidence": [
             {
               "path": "adapters/NotifeeApiModule.ts",
-              "sha256": "046c51436c7f1b1d67d8e04766078f42f652e16d38b115663f639ac317e8c0f6"
+              "sha256": "e8d95fbbd1f178bd314750e89e3022931fd1283f55ad96bb6dc6c8fa31fb7416"
             },
             {
               "path": "generated/SolidNativeBindings.ts",
-              "sha256": "9af8c28dbf5f6aa63bd9e833873ae6e42868d72d29088f9f2d975347f5036071"
+              "sha256": "753209d982fb02ab305e0092df554a2b35933b63df56782a102a559a650b6135"
             },
             {
               "path": "scripts/android-test.sh",
@@ -75,15 +75,15 @@
           "evidence": [
             {
               "path": "adapters/NotifeeApiModule.ts",
-              "sha256": "046c51436c7f1b1d67d8e04766078f42f652e16d38b115663f639ac317e8c0f6"
+              "sha256": "e8d95fbbd1f178bd314750e89e3022931fd1283f55ad96bb6dc6c8fa31fb7416"
             },
             {
               "path": "generated/SolidNativeBindings.ts",
-              "sha256": "9af8c28dbf5f6aa63bd9e833873ae6e42868d72d29088f9f2d975347f5036071"
+              "sha256": "753209d982fb02ab305e0092df554a2b35933b63df56782a102a559a650b6135"
             },
             {
               "path": "notifications.tsx",
-              "sha256": "c4847da3f03c3f20478da246cd5c3adc8a1944de58861ba4adde04da50e20be8"
+              "sha256": "b28f9f576e5d2b5d32b43897902891b6a8b270af2caf886072643308bfee5902"
             },
             {
               "path": "ios/SolidNativeE2EUITests/SolidNativeE2EUITests.swift",
@@ -91,7 +91,7 @@
             },
             {
               "path": "scripts/ios-notifications-test.sh",
-              "sha256": "73b9870b128da3864742b0c5a26170dc4f353f07e95a9cc4465e59d460590c52"
+              "sha256": "125f45b4ff304c5fe88e5f5354188e806c3c8b5fb82e830d90397a541e79deeb"
             },
             {
               "path": "scripts/verify-notifications-sourcemap.mjs",
@@ -115,7 +115,7 @@
           "evidence": [
             {
               "path": "navigation-restoration.tsx",
-              "sha256": "30e4fd8cf60db9c0ee736683dca71ad5b9f4a6d9a618c5611ba0adf6609c1701"
+              "sha256": "53642d117c30d4289de4e54900100bc6c60324b2cae3a5fd4bb00699d8e17596"
             },
             {
               "path": "android/app/src/androidTest/java/dev/solidnative/e2e/SolidNativePhysicalTest.kt",
@@ -135,7 +135,7 @@
           "evidence": [
             {
               "path": "navigation-restoration.tsx",
-              "sha256": "30e4fd8cf60db9c0ee736683dca71ad5b9f4a6d9a618c5611ba0adf6609c1701"
+              "sha256": "53642d117c30d4289de4e54900100bc6c60324b2cae3a5fd4bb00699d8e17596"
             },
             {
               "path": "android/app/src/androidTest/java/dev/solidnative/e2e/SolidNativePhysicalTest.kt",
@@ -155,7 +155,7 @@
           "evidence": [
             {
               "path": "navigation-restoration.tsx",
-              "sha256": "30e4fd8cf60db9c0ee736683dca71ad5b9f4a6d9a618c5611ba0adf6609c1701"
+              "sha256": "53642d117c30d4289de4e54900100bc6c60324b2cae3a5fd4bb00699d8e17596"
             },
             {
               "path": "android/app/src/androidTest/java/dev/solidnative/e2e/SolidNativePhysicalTest.kt",
@@ -187,7 +187,7 @@
           "evidence": [
             {
               "path": "tabs.tsx",
-              "sha256": "d166cc38d71a6721e7507b1b047fbb996b1f9ea456617b4654712253ac5dfb10"
+              "sha256": "0fe25961c568a35126f0602591117da640ee30df07f3621e085a699185ef249a"
             },
             {
               "path": "android/app/src/androidTest/java/dev/solidnative/e2e/SolidNativeTabsAppearancePhysicalTest.kt",
@@ -207,7 +207,7 @@
           "evidence": [
             {
               "path": "tabs.tsx",
-              "sha256": "d166cc38d71a6721e7507b1b047fbb996b1f9ea456617b4654712253ac5dfb10"
+              "sha256": "0fe25961c568a35126f0602591117da640ee30df07f3621e085a699185ef249a"
             },
             {
               "path": "android/app/src/androidTest/java/dev/solidnative/e2e/SolidNativeTabsAppearancePhysicalTest.kt",
@@ -234,11 +234,11 @@
           "evidence": [
             {
               "path": "tabs.tsx",
-              "sha256": "d166cc38d71a6721e7507b1b047fbb996b1f9ea456617b4654712253ac5dfb10"
+              "sha256": "0fe25961c568a35126f0602591117da640ee30df07f3621e085a699185ef249a"
             },
             {
               "path": "navigation-restoration.tsx",
-              "sha256": "30e4fd8cf60db9c0ee736683dca71ad5b9f4a6d9a618c5611ba0adf6609c1701"
+              "sha256": "53642d117c30d4289de4e54900100bc6c60324b2cae3a5fd4bb00699d8e17596"
             },
             {
               "path": "ios/SolidNativeE2EUITests/SolidNativeE2EUITests.swift",
@@ -246,11 +246,11 @@
             },
             {
               "path": "scripts/ios-navigation-restoration-test.sh",
-              "sha256": "43d088b70299080dceac79b4f2e92f2ebea7de8f673587d1ebb8eb3111f1c45e"
+              "sha256": "30e5de86feb820852d6dc629d45f4f6cc9a26d1dc851825364b3b92fb241db88"
             },
             {
               "path": "scripts/ios-tabs-product-test.sh",
-              "sha256": "5f0f0acaa16438094c5c4d09164ee38836817401aa8b11194b2c23e920bbb6e7"
+              "sha256": "976c3d9f07a342a991ba613f1302b6aeba7490229d2ed5b7437575a58586ddf7"
             }
           ]
         },
@@ -262,11 +262,11 @@
           "evidence": [
             {
               "path": "tabs.tsx",
-              "sha256": "d166cc38d71a6721e7507b1b047fbb996b1f9ea456617b4654712253ac5dfb10"
+              "sha256": "0fe25961c568a35126f0602591117da640ee30df07f3621e085a699185ef249a"
             },
             {
               "path": "navigation-restoration.tsx",
-              "sha256": "30e4fd8cf60db9c0ee736683dca71ad5b9f4a6d9a618c5611ba0adf6609c1701"
+              "sha256": "53642d117c30d4289de4e54900100bc6c60324b2cae3a5fd4bb00699d8e17596"
             },
             {
               "path": "ios/SolidNativeE2EUITests/SolidNativeE2EUITests.swift",
@@ -274,11 +274,11 @@
             },
             {
               "path": "scripts/ios-navigation-sheet-test.sh",
-              "sha256": "604921d75ae8a6855b84e5d0e7f5df0bc7bf2c46b799b61a169065373a7df3c2"
+              "sha256": "dece07c555dc93066477d2de5bd3b2a72469eb9c113d6d0f76fd99973484aa83"
             },
             {
               "path": "scripts/ios-tabs-product-test.sh",
-              "sha256": "5f0f0acaa16438094c5c4d09164ee38836817401aa8b11194b2c23e920bbb6e7"
+              "sha256": "976c3d9f07a342a991ba613f1302b6aeba7490229d2ed5b7437575a58586ddf7"
             }
           ]
         },
@@ -290,11 +290,11 @@
           "evidence": [
             {
               "path": "tabs.tsx",
-              "sha256": "d166cc38d71a6721e7507b1b047fbb996b1f9ea456617b4654712253ac5dfb10"
+              "sha256": "0fe25961c568a35126f0602591117da640ee30df07f3621e085a699185ef249a"
             },
             {
               "path": "navigation-restoration.tsx",
-              "sha256": "30e4fd8cf60db9c0ee736683dca71ad5b9f4a6d9a618c5611ba0adf6609c1701"
+              "sha256": "53642d117c30d4289de4e54900100bc6c60324b2cae3a5fd4bb00699d8e17596"
             },
             {
               "path": "ios/SolidNativeE2EUITests/SolidNativeE2EUITests.swift",
@@ -302,11 +302,11 @@
             },
             {
               "path": "scripts/ios-navigation-restoration-test.sh",
-              "sha256": "43d088b70299080dceac79b4f2e92f2ebea7de8f673587d1ebb8eb3111f1c45e"
+              "sha256": "30e5de86feb820852d6dc629d45f4f6cc9a26d1dc851825364b3b92fb241db88"
             },
             {
               "path": "scripts/ios-tabs-product-test.sh",
-              "sha256": "5f0f0acaa16438094c5c4d09164ee38836817401aa8b11194b2c23e920bbb6e7"
+              "sha256": "976c3d9f07a342a991ba613f1302b6aeba7490229d2ed5b7437575a58586ddf7"
             }
           ]
         },
@@ -318,15 +318,15 @@
           "evidence": [
             {
               "path": "tabs.tsx",
-              "sha256": "d166cc38d71a6721e7507b1b047fbb996b1f9ea456617b4654712253ac5dfb10"
+              "sha256": "0fe25961c568a35126f0602591117da640ee30df07f3621e085a699185ef249a"
             },
             {
               "path": "navigation-restoration.tsx",
-              "sha256": "30e4fd8cf60db9c0ee736683dca71ad5b9f4a6d9a618c5611ba0adf6609c1701"
+              "sha256": "53642d117c30d4289de4e54900100bc6c60324b2cae3a5fd4bb00699d8e17596"
             },
             {
               "path": "scripts/ios-navigation-restoration-test.sh",
-              "sha256": "43d088b70299080dceac79b4f2e92f2ebea7de8f673587d1ebb8eb3111f1c45e"
+              "sha256": "30e5de86feb820852d6dc629d45f4f6cc9a26d1dc851825364b3b92fb241db88"
             },
             {
               "path": "ios/SolidNativeE2EUITests/SolidNativeE2EUITests.swift",
@@ -334,7 +334,7 @@
             },
             {
               "path": "scripts/ios-tabs-product-test.sh",
-              "sha256": "5f0f0acaa16438094c5c4d09164ee38836817401aa8b11194b2c23e920bbb6e7"
+              "sha256": "976c3d9f07a342a991ba613f1302b6aeba7490229d2ed5b7437575a58586ddf7"
             }
           ]
         },
@@ -346,11 +346,11 @@
           "evidence": [
             {
               "path": "tabs.tsx",
-              "sha256": "d166cc38d71a6721e7507b1b047fbb996b1f9ea456617b4654712253ac5dfb10"
+              "sha256": "0fe25961c568a35126f0602591117da640ee30df07f3621e085a699185ef249a"
             },
             {
               "path": "navigation-restoration.tsx",
-              "sha256": "30e4fd8cf60db9c0ee736683dca71ad5b9f4a6d9a618c5611ba0adf6609c1701"
+              "sha256": "53642d117c30d4289de4e54900100bc6c60324b2cae3a5fd4bb00699d8e17596"
             },
             {
               "path": "ios/SolidNativeE2EUITests/SolidNativeE2EUITests.swift",
@@ -358,11 +358,11 @@
             },
             {
               "path": "scripts/ios-navigation-restoration-test.sh",
-              "sha256": "43d088b70299080dceac79b4f2e92f2ebea7de8f673587d1ebb8eb3111f1c45e"
+              "sha256": "30e5de86feb820852d6dc629d45f4f6cc9a26d1dc851825364b3b92fb241db88"
             },
             {
               "path": "scripts/ios-tabs-product-test.sh",
-              "sha256": "5f0f0acaa16438094c5c4d09164ee38836817401aa8b11194b2c23e920bbb6e7"
+              "sha256": "976c3d9f07a342a991ba613f1302b6aeba7490229d2ed5b7437575a58586ddf7"
             }
           ]
         },
@@ -374,7 +374,7 @@
           "evidence": [
             {
               "path": "tabs.tsx",
-              "sha256": "d166cc38d71a6721e7507b1b047fbb996b1f9ea456617b4654712253ac5dfb10"
+              "sha256": "0fe25961c568a35126f0602591117da640ee30df07f3621e085a699185ef249a"
             },
             {
               "path": "ios/SolidNativeE2E/AppDelegate.swift",
@@ -386,11 +386,11 @@
             },
             {
               "path": "scripts/ios-tabs-test.sh",
-              "sha256": "dcb29b41c2ddc5719697a7aede0d7a00b779224d4ee4a5cb2e04ec5347362fd7"
+              "sha256": "8b95ef38145122677fa74ecb79d1336358de4bfa6048d5fdef9fe007afc20f8b"
             },
             {
               "path": "scripts/ios-tabs-product-test.sh",
-              "sha256": "5f0f0acaa16438094c5c4d09164ee38836817401aa8b11194b2c23e920bbb6e7"
+              "sha256": "976c3d9f07a342a991ba613f1302b6aeba7490229d2ed5b7437575a58586ddf7"
             }
           ]
         },
@@ -402,7 +402,7 @@
           "evidence": [
             {
               "path": "tabs.tsx",
-              "sha256": "d166cc38d71a6721e7507b1b047fbb996b1f9ea456617b4654712253ac5dfb10"
+              "sha256": "0fe25961c568a35126f0602591117da640ee30df07f3621e085a699185ef249a"
             },
             {
               "path": "ios/SolidNativeE2E/AppDelegate.swift",
@@ -414,11 +414,11 @@
             },
             {
               "path": "scripts/ios-tabs-test.sh",
-              "sha256": "dcb29b41c2ddc5719697a7aede0d7a00b779224d4ee4a5cb2e04ec5347362fd7"
+              "sha256": "8b95ef38145122677fa74ecb79d1336358de4bfa6048d5fdef9fe007afc20f8b"
             },
             {
               "path": "scripts/ios-tabs-product-test.sh",
-              "sha256": "5f0f0acaa16438094c5c4d09164ee38836817401aa8b11194b2c23e920bbb6e7"
+              "sha256": "976c3d9f07a342a991ba613f1302b6aeba7490229d2ed5b7437575a58586ddf7"
             }
           ]
         },

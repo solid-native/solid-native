@@ -2141,7 +2141,7 @@ DEPENDENCIES:
   - RNNotifee (from `../node_modules/react-native-notify-kit`)
   - RNScreens (from `../node_modules/react-native-screens`)
   - SocketRocket (from `build/rndeps-facades/SocketRocket`)
-  - "SolidNativeFabric (from `../node_modules/@solid-native/fabric-host/native`)"
+  - "SolidNativeFabric (from `../node_modules/@solidnative-dev/fabric-host/native`)"
   - SolidNativeGeneratedView (from `../native/ios`)
   - VisionCamera (from `../node_modules/react-native-vision-camera`)
   - Yoga (from `build/rncore-facades/Yoga`)
@@ -2333,7 +2333,7 @@ EXTERNAL SOURCES:
   SocketRocket:
     :path: build/rndeps-facades/SocketRocket
   SolidNativeFabric:
-    :path: "../node_modules/@solid-native/fabric-host/native"
+    :path: "../node_modules/@solidnative-dev/fabric-host/native"
   SolidNativeGeneratedView:
     :path: "../native/ios"
   VisionCamera:

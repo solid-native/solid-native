@@ -1,4 +1,4 @@
-# `@solid-native/observability`
+# `@solidnative-dev/observability`
 
 This package defines Solid Native's vendor-neutral causal telemetry protocol.
 It records operation boundaries and cause IDs without depending on a monitoring
@@ -83,7 +83,7 @@ misclassified as a failure.
 
 ```ts
 import * as Sentry from "@sentry/react-native";
-import { mount } from "@solid-native/renderer";
+import { mount } from "@solidnative-dev/renderer";
 import {
   createCausalDebugSnapshot,
   createCausalTelemetryFanout,
@@ -93,7 +93,7 @@ import {
   explainCausalTimelineSnapshot,
   groupCausalTimelineSnapshot,
   parseCausalDebugSnapshot,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 const verifiedRelease = releaseVerification.authorizedRelease;
 if (verifiedRelease?.inputsVerified !== true)
@@ -165,10 +165,10 @@ import { trace } from "@opentelemetry/api";
 import {
   createCausalTelemetry,
   createOpenTelemetryCausalExporter,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 const openTelemetry = createOpenTelemetryCausalExporter({
-  tracer: trace.getTracer("@solid-native/observability"),
+  tracer: trace.getTracer("@solidnative-dev/observability"),
 });
 const telemetry = createCausalTelemetry({ sink: openTelemetry.sink });
 

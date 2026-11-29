@@ -5,7 +5,7 @@ import {
   IncompatibleHostError,
   assertCompatibleHost,
   inspectHost,
-} from "@solid-native/host-contract";
+} from "@solidnative-dev/host-contract";
 
 function createHost({
   platform = "ios",

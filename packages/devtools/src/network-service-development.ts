@@ -1,4 +1,4 @@
-import type { NetworkService } from "@solid-native/networking";
+import type { NetworkService } from "@solidnative-dev/networking";
 
 import {
   createDevelopmentNetworkInspector,

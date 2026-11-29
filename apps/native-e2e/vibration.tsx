@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -6,16 +6,19 @@ import {
   Pressable,
   Text,
   View,
-} from "@solid-native/core";
-import { createSignal, type NativeApplication } from "@solid-native/renderer";
+} from "@solidnative-dev/core";
+import {
+  createSignal,
+  type NativeApplication,
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
-import { createReactNativeVibrationService } from "@solid-native/vibration/react-native";
-import { createVibrationController } from "@solid-native/vibration/solid";
+} from "@solidnative-dev/runtime";
+import { createReactNativeVibrationService } from "@solidnative-dev/vibration/react-native";
+import { createVibrationController } from "@solidnative-dev/vibration/solid";
 
 const READY_TEXT = "Solid Native vibration ready";
 const START_LABEL = "Start repeating native vibration";

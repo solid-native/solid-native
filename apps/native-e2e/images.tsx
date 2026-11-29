@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -8,26 +8,29 @@ import {
   Pressable,
   Text,
   View,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   createReactNativeImageService,
   ImagePrefetchCancelledError,
-} from "@solid-native/images/react-native";
+} from "@solidnative-dev/images/react-native";
 import {
   createImageController,
   ImageOwnerDisposedError,
-} from "@solid-native/images/solid";
+} from "@solidnative-dev/images/solid";
 import {
   createCausalTelemetry,
   type CausalTelemetryRecord,
-} from "@solid-native/observability";
-import { createSignal, type NativeApplication } from "@solid-native/renderer";
+} from "@solidnative-dev/observability";
+import {
+  createSignal,
+  type NativeApplication,
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 
 const IMAGE_SERVER_ORIGIN = "http://127.0.0.1:38474";
 const DIMENSIONS_URI = `${IMAGE_SERVER_ORIGIN}/dimensions.png`;

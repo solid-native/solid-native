@@ -25,7 +25,7 @@ teardown.
 | CocoaPods                   | `1.16.2`                    |
 
 The TypeScript representation of this selection is exported as
-`REACT_NATIVE_0_87_BACKEND` from `@solid-native/runtime`. Startup code can use
+`REACT_NATIVE_0_87_BACKEND` from `@solidnative-dev/runtime`. Startup code can use
 `inspectNativeBackend` or `assertCompatibleNativeBackend` to reject version,
 engine, contract, renderer, and platform-proof drift.
 

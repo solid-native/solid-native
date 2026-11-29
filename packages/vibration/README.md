@@ -1,12 +1,12 @@
-# `@solid-native/vibration`
+# `@solidnative-dev/vibration`
 
 Bounded, owner-safe vibration for Solid Native applications. The React Native
 adapter calls the pinned 0.87 `Vibration` TurboModule directly without loading
 `Libraries/Vibration/Vibration.js` or its timer state.
 
 ```ts
-import { createReactNativeVibrationService } from "@solid-native/vibration/react-native";
-import { createVibrationController } from "@solid-native/vibration/solid";
+import { createReactNativeVibrationService } from "@solidnative-dev/vibration/react-native";
+import { createVibrationController } from "@solidnative-dev/vibration/solid";
 
 const vibration = createVibrationController(
   createReactNativeVibrationService(),
@@ -42,7 +42,7 @@ Android applications must declare:
 Run the Android physical Release gate on one attached, unlocked device with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:vibration:test
+pnpm --filter @solidnative-dev/native-e2e android:vibration:test
 ```
 
 The gate temporarily enables and always restores the device's vibration

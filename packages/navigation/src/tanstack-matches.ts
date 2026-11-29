@@ -9,7 +9,7 @@ import {
   type RouteIds,
   type RouterState,
 } from "@tanstack/router-core";
-import type { NativeNode } from "@solid-native/renderer";
+import type { NativeNode } from "@solidnative-dev/renderer";
 import {
   Errored,
   Show,

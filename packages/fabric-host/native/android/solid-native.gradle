@@ -3,14 +3,14 @@
 
 if (!plugins.hasPlugin("com.android.application")) {
     throw new GradleException(
-        "@solid-native/fabric-host/android-gradle requires com.android.application"
+        "@solidnative-dev/fabric-host/android-gradle requires com.android.application"
     )
 }
 def usesBuiltInKotlin = plugins.hasPlugin("com.android.built-in-kotlin")
 def usesExternalKotlin = plugins.hasPlugin("org.jetbrains.kotlin.android")
 if (!usesBuiltInKotlin && !usesExternalKotlin) {
     throw new GradleException(
-        "@solid-native/fabric-host/android-gradle requires com.android.built-in-kotlin or org.jetbrains.kotlin.android"
+        "@solidnative-dev/fabric-host/android-gradle requires com.android.built-in-kotlin or org.jetbrains.kotlin.android"
     )
 }
 
@@ -20,7 +20,7 @@ def fabricHostDirectory = file(
         commandLine(
             "node",
             "--print",
-            "require('path').resolve(require.resolve('@solid-native/fabric-host'), '../..')"
+            "require('path').resolve(require.resolve('@solidnative-dev/fabric-host'), '../..')"
         )
     }.standardOutput.asText.get().trim()
 )
@@ -31,7 +31,7 @@ def boundaryFile = new File(fabricHostDirectory, "native/react-native-boundary.j
 
 if (!cmakeIntegration.isFile() || !kotlinDirectory.isDirectory() || !boundaryFile.isFile()) {
     throw new GradleException(
-        "The installed @solid-native/fabric-host package has an incomplete Android native seam at " +
+        "The installed @solidnative-dev/fabric-host package has an incomplete Android native seam at " +
             androidDirectory
     )
 }
@@ -43,7 +43,7 @@ def reactNativeRuntimeMatch = reactNativeRelease instanceof String
     : null
 if (reactNativeRuntimeMatch == null || !reactNativeRuntimeMatch.matches()) {
     throw new GradleException(
-        "@solid-native/fabric-host requires an exact React Native release in " +
+        "@solidnative-dev/fabric-host requires an exact React Native release in " +
             boundaryFile
     )
 }
@@ -60,7 +60,7 @@ if (project.extensions.extraProperties.has(integrationProperty)) {
     )
     if (configuredDirectory != fabricHostDirectory) {
         throw new GradleException(
-            "@solid-native/fabric-host Android integration was already applied from " +
+            "@solidnative-dev/fabric-host Android integration was already applied from " +
                 configuredDirectory
         )
     }

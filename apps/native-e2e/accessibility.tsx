@@ -1,11 +1,11 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
-import { createReactNativeAccessibilityService } from "@solid-native/accessibility/react-native";
+import { createReactNativeAccessibilityService } from "@solidnative-dev/accessibility/react-native";
 import {
   createAccessibilityPreferences,
   type AccessibilityPreferencesController,
-} from "@solid-native/accessibility/solid";
+} from "@solidnative-dev/accessibility/solid";
 import {
   CORE_COMPONENT_DESCRIPTORS,
   CausalComputation,
@@ -13,19 +13,19 @@ import {
   Pressable,
   Text,
   View,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   createCausalTelemetry,
   type CausalTelemetryRecord,
-} from "@solid-native/observability";
-import type { NativeApplication } from "@solid-native/renderer";
+} from "@solidnative-dev/observability";
+import type { NativeApplication } from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
-import { getReactNativePlatformServices } from "@solid-native/runtime/react-native";
+} from "@solidnative-dev/runtime";
+import { getReactNativePlatformServices } from "@solidnative-dev/runtime/react-native";
 
 const READY_TEXT = "Solid Native accessibility ready";
 const REFRESH_LABEL = "Refresh native accessibility preferences";

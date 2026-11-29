@@ -2,7 +2,7 @@ import {
   type CausalDebugSnapshot,
   type SolidDiagnosticsDebugEnvelope,
   type TreeDebugSnapshot,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 import {
   captureNativeAndroidCausalDebugSnapshot,

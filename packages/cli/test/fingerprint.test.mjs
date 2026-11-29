@@ -32,10 +32,10 @@ async function writeFixture(project) {
           name: "fingerprint-fixture",
           packageManager: "pnpm@12.23.0",
           dependencies: {
-            "@solid-native/core": "0.0.0",
-            "@solid-native/fabric-host": "0.0.0",
-            "@solid-native/metro": "0.0.0",
-            "@solid-native/runtime": "0.0.0",
+            "@solidnative-dev/core": "0.0.0",
+            "@solidnative-dev/fabric-host": "0.0.0",
+            "@solidnative-dev/metro": "0.0.0",
+            "@solidnative-dev/runtime": "0.0.0",
             "react-native": "0.88.1",
             "solid-js": "2.0.4",
           },
@@ -56,7 +56,7 @@ async function writeFixture(project) {
     ],
     [
       "src/main.tsx",
-      'import { startNativeApplication } from "@solid-native/runtime";\nstartNativeApplication(() => null);\n',
+      'import { startNativeApplication } from "@solidnative-dev/runtime";\nstartNativeApplication(() => null);\n',
     ],
     ["src/App.tsx", "export const App = () => null;\n"],
     ["android/settings.gradle", "pluginManagement {}\n"],
@@ -68,7 +68,7 @@ async function writeFixture(project) {
     ],
     [
       "android/app/build.gradle",
-      "require.resolve('@solid-native/fabric-host/android-gradle')\n",
+      "require.resolve('@solidnative-dev/fabric-host/android-gradle')\n",
     ],
     ["android/app/proguard-rules.pro", "# application rules\n"],
     [
@@ -104,34 +104,37 @@ async function writeFixture(project) {
     ["ios/Fingerprint/Info.plist", "<plist><dict></dict></plist>\n"],
     ["ios/Fingerprint/PrivacyInfo.xcprivacy", "<plist><dict></dict></plist>\n"],
     [
-      "node_modules/@solid-native/core/package.json",
-      '{"name":"@solid-native/core","version":"0.0.0"}\n',
+      "node_modules/@solidnative-dev/core/package.json",
+      '{"name":"@solidnative-dev/core","version":"0.0.0"}\n',
     ],
-    ["node_modules/@solid-native/core/Z.js", "export const upper = true;\n"],
-    ["node_modules/@solid-native/core/a.js", "export const lower = true;\n"],
-    ["node_modules/@solid-native/core/ä.js", "export const umlaut = true;\n"],
+    ["node_modules/@solidnative-dev/core/Z.js", "export const upper = true;\n"],
+    ["node_modules/@solidnative-dev/core/a.js", "export const lower = true;\n"],
     [
-      "node_modules/@solid-native/fabric-host/package.json",
-      '{"name":"@solid-native/fabric-host","version":"0.0.0"}\n',
+      "node_modules/@solidnative-dev/core/ä.js",
+      "export const umlaut = true;\n",
     ],
     [
-      "node_modules/@solid-native/fabric-host/native/fabric/SolidNativeFabricApi.cpp",
+      "node_modules/@solidnative-dev/fabric-host/package.json",
+      '{"name":"@solidnative-dev/fabric-host","version":"0.0.0"}\n',
+    ],
+    [
+      "node_modules/@solidnative-dev/fabric-host/native/fabric/SolidNativeFabricApi.cpp",
       "export const nativeAdapterFingerprint = true;\n",
     ],
     [
-      "node_modules/@solid-native/runtime/package.json",
-      '{"name":"@solid-native/runtime","version":"0.0.0"}\n',
+      "node_modules/@solidnative-dev/runtime/package.json",
+      '{"name":"@solidnative-dev/runtime","version":"0.0.0"}\n',
     ],
     [
-      "node_modules/@solid-native/metro/package.json",
-      '{"name":"@solid-native/metro","version":"0.0.0"}\n',
+      "node_modules/@solidnative-dev/metro/package.json",
+      '{"name":"@solidnative-dev/metro","version":"0.0.0"}\n',
     ],
     [
-      "node_modules/@solid-native/compiler/package.json",
-      '{"name":"@solid-native/compiler","version":"0.0.0","main":"index.js"}\n',
+      "node_modules/@solidnative-dev/compiler/package.json",
+      '{"name":"@solidnative-dev/compiler","version":"0.0.0","main":"index.js"}\n',
     ],
     [
-      "node_modules/@solid-native/compiler/index.js",
+      "node_modules/@solidnative-dev/compiler/index.js",
       "export function transform() {}\n",
     ],
   ]);
@@ -209,7 +212,7 @@ test("isolates native drift by platform and excludes ordinary application source
   );
 
   await writeFile(
-    path.join(project, "node_modules/@solid-native/compiler/index.js"),
+    path.join(project, "node_modules/@solidnative-dev/compiler/index.js"),
     "export function transform() { return 'repacked'; }\n",
   );
   const compilerChanged = await createNativeFingerprint({ cwd: project });

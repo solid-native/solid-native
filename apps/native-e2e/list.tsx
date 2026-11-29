@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -8,22 +8,22 @@ import {
   View,
   VirtualizedList,
   type VirtualizedListHandle,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import type {
   HostCommit,
   HostCommitMountedEvent,
-} from "@solid-native/host-contract";
+} from "@solidnative-dev/host-contract";
 import {
   createSignal,
   type NativeApplication,
   type NativeNode,
   type NativeSyntheticEvent,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 import { onCleanup } from "solid-js";
 
 const PROOF_TIMEOUT_MS = 5_000;

@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -7,16 +7,16 @@ import {
   Text,
   View,
   VirtualizedList,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   type NativeApplication,
   type NativeSyntheticEvent,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 import { onCleanup } from "solid-js";
 
 const PROOF_TIMEOUT_MS = 5_000;

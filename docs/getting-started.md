@@ -74,7 +74,7 @@ Run the smallest complete Solid render loop without starting a simulator or a
 device:
 
 ```sh
-pnpm --filter @solid-native/native-sandbox start
+pnpm --filter @solidnative-dev/native-sandbox start
 ```
 
 That compiles TSX with the OXC Solid universal transform, mounts the result in
@@ -92,7 +92,7 @@ For an authorized, unlocked Android phone:
 ```sh
 adb devices
 SOLID_NATIVE_ANDROID_SERIAL=<serial> \
-pnpm --filter @solid-native/native-e2e android:install
+pnpm --filter @solidnative-dev/native-e2e android:install
 ```
 
 The command builds a Release APK, installs it, and starts its real Activity.
@@ -106,7 +106,7 @@ then use the CoreDevice identifier and team identifier:
 xcrun devicectl list devices
 SOLID_NATIVE_IOS_DESTINATION=<device-id> \
 SOLID_NATIVE_IOS_TEAM=<team-id> \
-pnpm --filter @solid-native/native-e2e ios:release
+pnpm --filter @solidnative-dev/native-e2e ios:release
 ```
 
 The iOS runner installs pods, creates a signed Release build, replaces any
@@ -119,14 +119,14 @@ phone fails quickly instead of leaving Xcode waiting after an expensive build.
 A generated application's `src/main.tsx` performs the platform bootstrap once:
 
 ```tsx
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
-import { CORE_COMPONENT_DESCRIPTORS } from "@solid-native/core";
+import { CORE_COMPONENT_DESCRIPTORS } from "@solidnative-dev/core";
 import {
   getNativeHostBinding,
   startNativeApplication,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 
 import { App } from "./App";
 
@@ -147,8 +147,8 @@ Application components remain ordinary Solid functions. A signal updates only
 the dependent native output:
 
 ```tsx
-/** @jsxImportSource @solid-native/core */
-import { Pressable, Text, View } from "@solid-native/core";
+/** @jsxImportSource @solidnative-dev/core */
+import { Pressable, Text, View } from "@solidnative-dev/core";
 import { createSignal } from "solid-js";
 
 export function App() {
@@ -205,11 +205,11 @@ this is distinct from React Native's opaque lower-level platform pools.
 
 ## Test application behavior without a device
 
-`@solid-native/testing` renders the same Solid components into a strict,
+`@solidnative-dev/testing` renders the same Solid components into a strict,
 transactional in-memory host:
 
 ```tsx
-import { renderNative } from "@solid-native/testing";
+import { renderNative } from "@solidnative-dev/testing";
 
 const screen = await renderNative(() => <App network={testNetwork} />);
 

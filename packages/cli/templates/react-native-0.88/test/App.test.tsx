@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -7,15 +7,15 @@ import type {
   NetworkTextObserver,
   NetworkTextRequest,
   NetworkTextResult,
-} from "@solid-native/networking";
-import { renderNative, type NativeTestRender } from "@solid-native/testing";
+} from "@solidnative-dev/networking";
+import { renderNative, type NativeTestRender } from "@solidnative-dev/testing";
 import {
   captureNativeDiagnostics,
   expectNativeCommitBudget,
   expectNoDiagnostics,
   expectNoWaste,
   expectRerunBudget,
-} from "@solid-native/testing/diagnostics";
+} from "@solidnative-dev/testing/diagnostics";
 import { DEV } from "solid-js";
 
 import { App } from "../src/App.tsx";

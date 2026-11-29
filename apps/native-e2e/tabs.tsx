@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -10,7 +10,7 @@ import {
   type NativeNode,
   type NativeSyntheticEvent,
   type TabsScreenIcon,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   createHardwareBackHandler,
   createNativeTabsStateFromStorage,
@@ -31,24 +31,24 @@ import {
   useTanStackNativeNavigate,
   useTanStackNativeScreen,
   type NativeTabSelection,
-} from "@solid-native/navigation";
+} from "@solidnative-dev/navigation";
 import {
   createSampledCausalTelemetry,
   type CausalTelemetryRecord,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 import {
   createSignal,
   effect,
   type NativeApplication,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
-} from "@solid-native/runtime";
-import { getReactNativePlatformServices } from "@solid-native/runtime/react-native";
-import { createReactNativeSecureStorage } from "@solid-native/secure-storage/react-native";
-import { createSecureStorageController } from "@solid-native/secure-storage/solid";
+} from "@solidnative-dev/runtime";
+import { getReactNativePlatformServices } from "@solidnative-dev/runtime/react-native";
+import { createReactNativeSecureStorage } from "@solidnative-dev/secure-storage/react-native";
+import { createSecureStorageController } from "@solidnative-dev/secure-storage/solid";
 import { onCleanup } from "solid-js";
 
 import { createGeneratedRNAsyncStorageKeyValueStorage } from "./adapters/RNAsyncStorage";

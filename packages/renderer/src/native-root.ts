@@ -15,7 +15,7 @@ import {
   type NativeHost,
   type SurfaceId,
   type SurfaceOptions,
-} from "@solid-native/host-contract";
+} from "@solidnative-dev/host-contract";
 import {
   TREE_DEBUG_SNAPSHOT_MAX_CHILDREN,
   TREE_DEBUG_SNAPSHOT_MAX_DEPTH,
@@ -34,7 +34,7 @@ import {
   type TreeDebugElementNode,
   type TreeDebugNode,
   type TreeDebugSnapshot,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 import { flush as flushSolid } from "solid-js";
 
 import {

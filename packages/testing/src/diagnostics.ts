@@ -10,7 +10,7 @@ import type {
   CommitPriority,
   HostCommit,
   HostMutation,
-} from "@solid-native/host-contract";
+} from "@solidnative-dev/host-contract";
 
 import {
   renderNative,

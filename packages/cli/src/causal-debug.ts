@@ -12,7 +12,7 @@ import {
   type CausalTimelineGroup,
   type CausalTimelineOperation,
   type TelemetryAttributes,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 export const NATIVE_CAUSAL_DEBUG_MAX_INPUT_BYTES = 16_777_216;
 /** @deprecated Use the transport-neutral input limit. */

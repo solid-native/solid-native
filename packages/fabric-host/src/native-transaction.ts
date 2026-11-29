@@ -6,7 +6,7 @@ import {
   type HostMutation,
   type HostProps,
   type HostValue,
-} from "@solid-native/host-contract";
+} from "@solidnative-dev/host-contract";
 import normalizeColor from "@react-native/normalize-colors";
 
 /**

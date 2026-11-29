@@ -1,6 +1,6 @@
 # Navigation
 
-`@solid-native/navigation` pairs **`@tanstack/router-core`** (type-safe routes, params, search, loaders, and navigation blockers) with real native iOS (`UINavigationController` / `UITabBarController`) and Android (`Fragment` / Material tabs) containers via a verified `react-native-screens` backend.
+`@solidnative-dev/navigation` pairs **`@tanstack/router-core`** (type-safe routes, params, search, loaders, and navigation blockers) with real native iOS (`UINavigationController` / `UITabBarController`) and Android (`Fragment` / Material tabs) containers via a verified `react-native-screens` backend.
 
 ## Add navigation to an app
 
@@ -8,12 +8,12 @@
 sn add navigation
 ```
 
-The CLI installs exact matched `@solid-native/navigation` and `react-native-screens` versions, copies the content-addressed native patch into `patches/`, merges `patchedDependencies` into `pnpm-workspace.yaml`, reinstalls, and verifies the patched native files by SHA-256.
+The CLI installs exact matched `@solidnative-dev/navigation` and `react-native-screens` versions, copies the content-addressed native patch into `patches/`, merges `patchedDependencies` into `pnpm-workspace.yaml`, reinstalls, and verifies the patched native files by SHA-256.
 
 ## Native stack with TanStack Router
 
 ```tsx
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import {
   TanStackNativeLink,
   TanStackNativeRouterProvider,
@@ -22,8 +22,8 @@ import {
   TanStackRoute,
   createTanStackNativeHistory,
   createTanStackNativeRouter,
-} from "@solid-native/navigation";
-import { Text, View } from "@solid-native/core";
+} from "@solidnative-dev/navigation";
+import { Text, View } from "@solidnative-dev/core";
 
 const rootRoute = new TanStackRootRoute();
 const homeRoute = new TanStackRoute({

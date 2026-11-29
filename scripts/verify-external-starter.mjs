@@ -326,7 +326,7 @@ async function writePnpmWorkspace(directory, overrides) {
 
 async function installPackedCli(driverDirectory, overrides) {
   await mkdir(driverDirectory);
-  const cliArchive = overrides["@solid-native/cli"];
+  const cliArchive = overrides["@solidnative-dev/cli"];
   invariant(
     cliArchive !== undefined,
     "The packed package set omitted the CLI.",
@@ -338,7 +338,7 @@ async function installPackedCli(driverDirectory, overrides) {
         name: "solid-native-packed-starter-driver",
         private: true,
         packageManager: "pnpm@12.23.0",
-        dependencies: { "@solid-native/cli": cliArchive },
+        dependencies: { "@solidnative-dev/cli": cliArchive },
       },
       null,
       2,
@@ -377,7 +377,7 @@ async function createPackedApplication(
 async function installPackedApplication(applicationRoot, overrides) {
   const manifestPath = path.join(applicationRoot, "package.json");
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-  manifest.dependencies["@solid-native/navigation"] = "0.0.0";
+  manifest.dependencies["@solidnative-dev/navigation"] = "0.1.0-alpha.0";
   manifest.dependencies["react-native-screens"] = "4.27.0";
   await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   await writePnpmWorkspace(applicationRoot, overrides);
@@ -389,7 +389,8 @@ async function installPackedApplication(applicationRoot, overrides) {
   });
   const configuredManifest = JSON.parse(await readFile(manifestPath, "utf8"));
   invariant(
-    configuredManifest.dependencies?.["@solid-native/navigation"] === "0.0.0" &&
+    configuredManifest.dependencies?.["@solidnative-dev/navigation"] ===
+      "0.1.0-alpha.0" &&
       configuredManifest.dependencies?.["react-native-screens"] === "4.27.0",
     "The packed navigation recipe did not retain its exact package identities.",
   );
@@ -409,7 +410,7 @@ async function installPackedApplication(applicationRoot, overrides) {
       path.join(
         applicationRoot,
         "node_modules",
-        "@solid-native",
+        "@solidnative-dev",
         "navigation",
         "backend",
         "react-native-screens-4.27.0.json",

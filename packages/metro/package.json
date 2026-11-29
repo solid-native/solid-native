@@ -1,8 +1,17 @@
 {
-  "name": "@solid-native/metro",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@solidnative-dev/metro",
+  "version": "0.1.0-alpha.0",
   "description": "OXC Solid universal compilation and source-map composition for Metro.",
+  "license": "MIT",
+  "homepage": "https://solidnative.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/solid-native/solid-native.git",
+    "directory": "packages/metro"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
   },
@@ -29,7 +38,7 @@
   "dependencies": {
     "@jridgewell/remapping": "2.3.5",
     "@jridgewell/trace-mapping": "0.3.31",
-    "@solid-native/compiler": "workspace:^",
+    "@solidnative-dev/compiler": "workspace:^",
     "metro-transform-worker": "0.87.3",
     "vlq": "1.0.1"
   }

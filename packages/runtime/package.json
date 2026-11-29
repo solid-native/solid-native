@@ -1,9 +1,18 @@
 {
-  "name": "@solid-native/runtime",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@solidnative-dev/runtime",
+  "version": "0.1.0-alpha.0",
   "type": "module",
   "description": "Solid Native application bootstrap and host capability validation.",
+  "license": "MIT",
+  "homepage": "https://solidnative.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/solid-native/solid-native.git",
+    "directory": "packages/runtime"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
   },
@@ -33,11 +42,11 @@
     "check": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@solid-native/fabric-host": "workspace:*",
-    "@solid-native/host-contract": "workspace:*",
-    "@solid-native/observability": "workspace:*",
-    "@solid-native/react-native-compat": "workspace:*",
-    "@solid-native/renderer": "workspace:*"
+    "@solidnative-dev/fabric-host": "workspace:*",
+    "@solidnative-dev/host-contract": "workspace:*",
+    "@solidnative-dev/observability": "workspace:*",
+    "@solidnative-dev/react-native-compat": "workspace:*",
+    "@solidnative-dev/renderer": "workspace:*"
   },
   "peerDependencies": {
     "solid-js": "2.0.4"

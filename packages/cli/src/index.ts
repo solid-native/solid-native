@@ -26,7 +26,7 @@ import {
   generateSolidNativeTurboModuleAdapterScaffold,
   generateSolidNativeTurboModuleBindings,
   type SolidNativeSchemaAudit,
-} from "@solid-native/codegen";
+} from "@solidnative-dev/codegen";
 
 import {
   formatNativeCompatibilityCatalogReport,
@@ -1360,7 +1360,7 @@ async function installedNavigationBackendCheck(
 ): Promise<DoctorCheck | undefined> {
   const navigationDeclaration = declaredVersion(
     manifest,
-    "@solid-native/navigation",
+    "@solidnative-dev/navigation",
   );
   if (navigationDeclaration === undefined) return undefined;
 
@@ -1368,7 +1368,7 @@ async function installedNavigationBackendCheck(
     const [navigation, screens] = await Promise.all([
       findInstalledPackageManifest(
         projectRoot,
-        "@solid-native/navigation",
+        "@solidnative-dev/navigation",
         dependencies,
       ),
       findInstalledPackageManifest(
@@ -1379,7 +1379,7 @@ async function installedNavigationBackendCheck(
     ]);
     if (navigation === undefined || screens === undefined) {
       const missing = [
-        ...(navigation === undefined ? ["@solid-native/navigation"] : []),
+        ...(navigation === undefined ? ["@solidnative-dev/navigation"] : []),
         ...(screens === undefined ? ["react-native-screens"] : []),
       ];
       return check(
@@ -1391,11 +1391,11 @@ async function installedNavigationBackendCheck(
       );
     }
     if (
-      navigation.manifest.name !== "@solid-native/navigation" ||
+      navigation.manifest.name !== "@solidnative-dev/navigation" ||
       navigation.manifest.version === undefined
     ) {
       throw new TypeError(
-        "The installed @solid-native/navigation manifest has an invalid name or version.",
+        "The installed @solidnative-dev/navigation manifest has an invalid name or version.",
       );
     }
     if (
@@ -1403,7 +1403,7 @@ async function installedNavigationBackendCheck(
       navigation.manifest.version !== navigationDeclaration
     ) {
       throw new TypeError(
-        `@solid-native/navigation declares ${navigationDeclaration} but ${navigation.manifest.version} is installed.`,
+        `@solidnative-dev/navigation declares ${navigationDeclaration} but ${navigation.manifest.version} is installed.`,
       );
     }
 
@@ -1412,7 +1412,7 @@ async function installedNavigationBackendCheck(
       navigation.manifest.exports?.[NAVIGATION_BACKEND_EXPORT];
     if (typeof backendExport !== "string") {
       throw new TypeError(
-        `Installed @solid-native/navigation does not expose ${NAVIGATION_BACKEND_EXPORT}.`,
+        `Installed @solidnative-dev/navigation does not expose ${NAVIGATION_BACKEND_EXPORT}.`,
       );
     }
     const contractPath = resolvePackageContractPath(
@@ -1486,7 +1486,7 @@ async function installedNavigationBackendCheck(
       "Native navigation backend",
       "fail",
       `Could not verify the installed navigation backend: ${errorMessage(error)}`,
-      "Copy the patch exported by @solid-native/navigation/react-native-screens-patch into the application, configure the package manager to apply it to the exact peer version, reinstall, and rerun solid-native doctor.",
+      "Copy the patch exported by @solidnative-dev/navigation/react-native-screens-patch into the application, configure the package manager to apply it to the exact peer version, reinstall, and rerun solid-native doctor.",
     );
   }
 }
@@ -1741,17 +1741,17 @@ async function installedSolidNativePackagesCheck(
     [core, fabricHost, runtime] = await Promise.all([
       findInstalledPackageManifest(
         projectRoot,
-        "@solid-native/core",
+        "@solidnative-dev/core",
         dependencies,
       ),
       findInstalledPackageManifest(
         projectRoot,
-        "@solid-native/fabric-host",
+        "@solidnative-dev/fabric-host",
         dependencies,
       ),
       findInstalledPackageManifest(
         projectRoot,
-        "@solid-native/runtime",
+        "@solidnative-dev/runtime",
         dependencies,
       ),
     ]);
@@ -1766,9 +1766,9 @@ async function installedSolidNativePackagesCheck(
   }
   if (core === undefined || fabricHost === undefined || runtime === undefined) {
     const missing = [
-      ...(core === undefined ? ["@solid-native/core"] : []),
-      ...(fabricHost === undefined ? ["@solid-native/fabric-host"] : []),
-      ...(runtime === undefined ? ["@solid-native/runtime"] : []),
+      ...(core === undefined ? ["@solidnative-dev/core"] : []),
+      ...(fabricHost === undefined ? ["@solidnative-dev/fabric-host"] : []),
+      ...(runtime === undefined ? ["@solidnative-dev/runtime"] : []),
     ];
     return check(
       "project.solid-native-installation",
@@ -1779,9 +1779,9 @@ async function installedSolidNativePackagesCheck(
     );
   }
   if (
-    core.manifest.name !== "@solid-native/core" ||
-    fabricHost.manifest.name !== "@solid-native/fabric-host" ||
-    runtime.manifest.name !== "@solid-native/runtime" ||
+    core.manifest.name !== "@solidnative-dev/core" ||
+    fabricHost.manifest.name !== "@solidnative-dev/fabric-host" ||
+    runtime.manifest.name !== "@solidnative-dev/runtime" ||
     core.manifest.version === undefined ||
     fabricHost.manifest.version === undefined ||
     runtime.manifest.version === undefined
@@ -1802,18 +1802,22 @@ async function installedSolidNativePackagesCheck(
       "project.solid-native-installation",
       "Installed Solid Native packages",
       "fail",
-      `Installed @solid-native/core ${core.manifest.version}, @solid-native/fabric-host ${fabricHost.manifest.version}, and @solid-native/runtime ${runtime.manifest.version} do not match.`,
+      `Installed @solidnative-dev/core ${core.manifest.version}, @solidnative-dev/fabric-host ${fabricHost.manifest.version}, and @solidnative-dev/runtime ${runtime.manifest.version} do not match.`,
       "Install matching Solid Native core, Fabric Host, and runtime releases.",
     );
   }
   for (const [declaration, installed, packageName] of [
-    [declarations.core, core.manifest.version, "@solid-native/core"],
+    [declarations.core, core.manifest.version, "@solidnative-dev/core"],
     [
       declarations.fabricHost,
       fabricHost.manifest.version,
-      "@solid-native/fabric-host",
+      "@solidnative-dev/fabric-host",
     ],
-    [declarations.runtime, runtime.manifest.version, "@solid-native/runtime"],
+    [
+      declarations.runtime,
+      runtime.manifest.version,
+      "@solidnative-dev/runtime",
+    ],
   ] as const) {
     if (
       /^\d+\.\d+\.\d+(?:[-+].+)?$/u.test(declaration) &&
@@ -1846,7 +1850,7 @@ async function installedSolidNativePackagesCheck(
         "project.solid-native-installation",
         "Installed Solid Native packages",
         "fail",
-        `Installed @solid-native/fabric-host ${fabricHost.manifest.version} does not expose ${exportName}.`,
+        `Installed @solidnative-dev/fabric-host ${fabricHost.manifest.version} does not expose ${exportName}.`,
         "Install the complete device-verified Fabric Host artifact for the selected platform.",
       );
     }
@@ -1862,7 +1866,7 @@ async function installedSolidNativePackagesCheck(
         "project.solid-native-installation",
         "Installed Solid Native packages",
         "fail",
-        `Installed @solid-native/fabric-host ${fabricHost.manifest.version} has an invalid or missing ${exportName} target.`,
+        `Installed @solidnative-dev/fabric-host ${fabricHost.manifest.version} has an invalid or missing ${exportName} target.`,
         "Reinstall the complete Fabric Host artifact from the reviewed lockfile.",
       );
     }
@@ -1883,7 +1887,7 @@ async function installedSolidNativePackagesCheck(
       "project.solid-native-installation",
       "Installed Solid Native packages",
       "fail",
-      `Installed @solid-native/fabric-host ${fabricHost.manifest.version} has an unreadable React Native boundary manifest.`,
+      `Installed @solidnative-dev/fabric-host ${fabricHost.manifest.version} has an unreadable React Native boundary manifest.`,
       "Reinstall the complete device-verified Fabric Host artifact from the reviewed lockfile.",
     );
   }
@@ -1923,7 +1927,7 @@ async function installedSolidNativePackagesCheck(
       "project.solid-native-installation",
       "Installed Solid Native packages",
       "fail",
-      `Installed @solid-native/fabric-host ${fabricHost.manifest.version} does not contain the verified React Native ${VERIFIED_REACT_NATIVE_PACKAGE_VERSION} boundary inventory.`,
+      `Installed @solidnative-dev/fabric-host ${fabricHost.manifest.version} does not contain the verified React Native ${VERIFIED_REACT_NATIVE_PACKAGE_VERSION} boundary inventory.`,
       "Install a Fabric Host release whose native boundary was reviewed with the selected React Native backend.",
     );
   }
@@ -1967,9 +1971,9 @@ async function resolveNativeApplication(
     );
   }
   for (const packageName of [
-    "@solid-native/core",
-    "@solid-native/fabric-host",
-    "@solid-native/runtime",
+    "@solidnative-dev/core",
+    "@solidnative-dev/fabric-host",
+    "@solidnative-dev/runtime",
   ] as const) {
     if (declaredVersion(manifest, packageName) === undefined) {
       throw new TypeError(`${packageName} is not declared in package.json.`);
@@ -2235,9 +2239,9 @@ async function javascriptApplicationChecks(
   );
 
   const metroProblems: string[] = [];
-  const metroDeclaration = declaredVersion(manifest, "@solid-native/metro");
+  const metroDeclaration = declaredVersion(manifest, "@solidnative-dev/metro");
   if (metroDeclaration === undefined) {
-    metroProblems.push("@solid-native/metro is not declared");
+    metroProblems.push("@solidnative-dev/metro is not declared");
   }
   const metroConfig = await readFirstExistingFile(
     [
@@ -2263,31 +2267,31 @@ async function javascriptApplicationChecks(
     try {
       const installedMetro = await findInstalledPackageManifest(
         projectRoot,
-        "@solid-native/metro",
+        "@solidnative-dev/metro",
         dependencies,
       );
       if (installedMetro === undefined) {
         metroProblems.push(
-          "the declared @solid-native/metro package is not installed",
+          "the declared @solidnative-dev/metro package is not installed",
         );
       } else if (
-        installedMetro.manifest.name !== "@solid-native/metro" ||
+        installedMetro.manifest.name !== "@solidnative-dev/metro" ||
         installedMetro.manifest.version === undefined
       ) {
         metroProblems.push(
-          "the installed @solid-native/metro manifest is invalid",
+          "the installed @solidnative-dev/metro manifest is invalid",
         );
       } else if (
         /^\d+\.\d+\.\d+(?:[-+].+)?$/u.test(metroDeclaration) &&
         metroDeclaration !== installedMetro.manifest.version
       ) {
         metroProblems.push(
-          `@solid-native/metro declares ${metroDeclaration} but ${installedMetro.manifest.version} is installed`,
+          `@solidnative-dev/metro declares ${metroDeclaration} but ${installedMetro.manifest.version} is installed`,
         );
       }
     } catch (error) {
       metroProblems.push(
-        `the installed @solid-native/metro package could not be read: ${errorMessage(error)}`,
+        `the installed @solidnative-dev/metro package could not be read: ${errorMessage(error)}`,
       );
     }
   }
@@ -2305,7 +2309,7 @@ async function javascriptApplicationChecks(
           "Solid OXC/Metro compiler",
           "fail",
           `${metroProblems.join("; ")}.`,
-          "Install @solid-native/metro and configure solidNativeTransformWorkerPath, createSolidNativeMetroResolver, and createSolidNativeFullReloadPattern through unstable_forceFullRefreshPatterns; Babel and React Refresh are not supported Solid compiler or lifecycle fallbacks.",
+          "Install @solidnative-dev/metro and configure solidNativeTransformWorkerPath, createSolidNativeMetroResolver, and createSolidNativeFullReloadPattern through unstable_forceFullRefreshPatterns; Babel and React Refresh are not supported Solid compiler or lifecycle fallbacks.",
         ),
   );
 
@@ -2322,7 +2326,7 @@ async function javascriptApplicationChecks(
       "main.tsx",
     ]),
     (source) =>
-      source.includes("@solid-native/runtime") &&
+      source.includes("@solidnative-dev/runtime") &&
       (source.includes("startNativeApplication") ||
         (source.includes("createNativeFabricHost") &&
           source.includes("startApplication"))),
@@ -2334,7 +2338,7 @@ async function javascriptApplicationChecks(
           "project.javascript-bootstrap",
           "Solid Native JavaScript bootstrap",
           "fail",
-          "No application entrypoint starts the Solid renderer through @solid-native/runtime.",
+          "No application entrypoint starts the Solid renderer through @solidnative-dev/runtime.",
           "Call startNativeApplication, or explicitly createNativeFabricHost and startApplication, from the application entrypoint.",
         )
       : check(
@@ -2438,7 +2442,7 @@ async function androidChecks(
     );
     checks.push(
       applicationBuild?.source.includes(
-        "@solid-native/fabric-host/android-gradle",
+        "@solidnative-dev/fabric-host/android-gradle",
       ) === true
         ? check(
             "android.runtime-gradle",
@@ -2450,8 +2454,8 @@ async function androidChecks(
             "android.runtime-gradle",
             "Solid Native Gradle integration",
             "fail",
-            "The Android app does not apply @solid-native/fabric-host/android-gradle.",
-            "Resolve @solid-native/fabric-host/android-gradle with Node and apply it after the Android application, Kotlin, and React Native plugins.",
+            "The Android app does not apply @solidnative-dev/fabric-host/android-gradle.",
+            "Resolve @solidnative-dev/fabric-host/android-gradle with Node and apply it after the Android application, Kotlin, and React Native plugins.",
           ),
     );
     if (applicationBuild === undefined) {
@@ -2503,7 +2507,7 @@ async function androidChecks(
         "Solid Native Gradle integration",
         "fail",
         `Could not read the Android application build file: ${errorMessage(error)}`,
-        "Restore android/app/build.gradle and apply @solid-native/fabric-host/android-gradle.",
+        "Restore android/app/build.gradle and apply @solidnative-dev/fabric-host/android-gradle.",
       ),
       check(
         "android.release-signing",
@@ -2968,7 +2972,7 @@ async function iosChecks(
     );
   }
   checks.push(
-    podfile?.includes("@solid-native/fabric-host/ios-podspec") === true &&
+    podfile?.includes("@solidnative-dev/fabric-host/ios-podspec") === true &&
       podfile.includes("SolidNativeFabric")
       ? check(
           "ios.runtime-pod",
@@ -2982,8 +2986,8 @@ async function iosChecks(
           podfile === undefined ? "skip" : "fail",
           podfile === undefined
             ? "The runtime pod cannot be checked without a readable Podfile."
-            : "The Podfile does not resolve @solid-native/fabric-host/ios-podspec.",
-          "Resolve @solid-native/fabric-host/ios-podspec with Node and pass its directory to the SolidNativeFabric pod.",
+            : "The Podfile does not resolve @solidnative-dev/fabric-host/ios-podspec.",
+          "Resolve @solidnative-dev/fabric-host/ios-podspec with Node and pass its directory to the SolidNativeFabric pod.",
         ),
   );
 
@@ -3196,12 +3200,15 @@ export async function runDoctor(
       const workspaceRoot = await dependencies.pathExists(
         path.join(projectRoot, "pnpm-workspace.yaml"),
       );
-      const coreVersion = declaredVersion(manifest, "@solid-native/core");
+      const coreVersion = declaredVersion(manifest, "@solidnative-dev/core");
       const fabricHostVersion = declaredVersion(
         manifest,
-        "@solid-native/fabric-host",
+        "@solidnative-dev/fabric-host",
       );
-      const runtimeVersion = declaredVersion(manifest, "@solid-native/runtime");
+      const runtimeVersion = declaredVersion(
+        manifest,
+        "@solidnative-dev/runtime",
+      );
       const hasMatchingPackages =
         coreVersion !== undefined &&
         fabricHostVersion !== undefined &&
@@ -3221,7 +3228,7 @@ export async function runDoctor(
               "pass",
               isWorkspaceContainer
                 ? "Detected a Solid Native pnpm workspace."
-                : `Declared matching @solid-native/core, @solid-native/fabric-host, and @solid-native/runtime ${coreVersion}.`,
+                : `Declared matching @solidnative-dev/core, @solidnative-dev/fabric-host, and @solidnative-dev/runtime ${coreVersion}.`,
             )
           : check(
               "project.solid-native",
@@ -3230,8 +3237,8 @@ export async function runDoctor(
               coreVersion === undefined ||
                 fabricHostVersion === undefined ||
                 runtimeVersion === undefined
-                ? "@solid-native/core, @solid-native/fabric-host, and @solid-native/runtime must be declared."
-                : `@solid-native/core ${coreVersion}, @solid-native/fabric-host ${fabricHostVersion}, and @solid-native/runtime ${runtimeVersion} do not match.`,
+                ? "@solidnative-dev/core, @solidnative-dev/fabric-host, and @solidnative-dev/runtime must be declared."
+                : `@solidnative-dev/core ${coreVersion}, @solidnative-dev/fabric-host ${fabricHostVersion}, and @solidnative-dev/runtime ${runtimeVersion} do not match.`,
               "Add matching Solid Native core, Fabric Host, and runtime versions to the application.",
             ),
       );
@@ -3410,10 +3417,7 @@ const CREATE_TEMPLATE_DIRECTORY = fileURLToPath(
   new URL("../templates/react-native-0.88", import.meta.url),
 );
 const requireFromCli = createRequire(import.meta.url);
-const SOLID_NATIVE_DEPENDENCY_VERSION =
-  SOLID_NATIVE_CLI_VERSION === "0.0.0"
-    ? SOLID_NATIVE_CLI_VERSION
-    : `^${SOLID_NATIVE_CLI_VERSION}`;
+const SOLID_NATIVE_DEPENDENCY_VERSION = `^${SOLID_NATIVE_CLI_VERSION}`;
 
 function assertProjectName(value: string): void {
   if (value.length > 64 || !PROJECT_NAME_PATTERN.test(value)) {
@@ -3662,17 +3666,17 @@ function generatedPackageManifest(source: string, projectName: string): string {
       },
       dependencies: {
         ...dependencies,
-        "@solid-native/accessibility": SOLID_NATIVE_DEPENDENCY_VERSION,
-        "@solid-native/animation": SOLID_NATIVE_DEPENDENCY_VERSION,
-        "@solid-native/core": SOLID_NATIVE_DEPENDENCY_VERSION,
-        "@solid-native/devtools": SOLID_NATIVE_DEPENDENCY_VERSION,
-        "@solid-native/dialogs": SOLID_NATIVE_DEPENDENCY_VERSION,
-        "@solid-native/fabric-host": SOLID_NATIVE_DEPENDENCY_VERSION,
-        "@solid-native/networking": SOLID_NATIVE_DEPENDENCY_VERSION,
-        "@solid-native/observability": SOLID_NATIVE_DEPENDENCY_VERSION,
-        "@solid-native/renderer": SOLID_NATIVE_DEPENDENCY_VERSION,
-        "@solid-native/runtime": SOLID_NATIVE_DEPENDENCY_VERSION,
-        "@solid-native/sharing": SOLID_NATIVE_DEPENDENCY_VERSION,
+        "@solidnative-dev/accessibility": SOLID_NATIVE_DEPENDENCY_VERSION,
+        "@solidnative-dev/animation": SOLID_NATIVE_DEPENDENCY_VERSION,
+        "@solidnative-dev/core": SOLID_NATIVE_DEPENDENCY_VERSION,
+        "@solidnative-dev/devtools": SOLID_NATIVE_DEPENDENCY_VERSION,
+        "@solidnative-dev/dialogs": SOLID_NATIVE_DEPENDENCY_VERSION,
+        "@solidnative-dev/fabric-host": SOLID_NATIVE_DEPENDENCY_VERSION,
+        "@solidnative-dev/networking": SOLID_NATIVE_DEPENDENCY_VERSION,
+        "@solidnative-dev/observability": SOLID_NATIVE_DEPENDENCY_VERSION,
+        "@solidnative-dev/renderer": SOLID_NATIVE_DEPENDENCY_VERSION,
+        "@solidnative-dev/runtime": SOLID_NATIVE_DEPENDENCY_VERSION,
+        "@solidnative-dev/sharing": SOLID_NATIVE_DEPENDENCY_VERSION,
         "react-native-safe-area-context": VERIFIED_SAFE_AREA_CONTEXT_VERSION,
         "solid-js": VERIFIED_SOLID_VERSION,
       },
@@ -3680,9 +3684,9 @@ function generatedPackageManifest(source: string, projectName: string): string {
         ...devDependencies,
         "@react-native/codegen": VERIFIED_REACT_NATIVE_VERSION,
         "@react-native/gradle-plugin": VERIFIED_REACT_NATIVE_VERSION,
-        "@solid-native/cli": SOLID_NATIVE_DEPENDENCY_VERSION,
-        "@solid-native/metro": SOLID_NATIVE_DEPENDENCY_VERSION,
-        "@solid-native/testing": SOLID_NATIVE_DEPENDENCY_VERSION,
+        "@solidnative-dev/cli": SOLID_NATIVE_DEPENDENCY_VERSION,
+        "@solidnative-dev/metro": SOLID_NATIVE_DEPENDENCY_VERSION,
+        "@solidnative-dev/testing": SOLID_NATIVE_DEPENDENCY_VERSION,
         "@types/node": "^22.10.0",
         "hermes-compiler": VERIFIED_HERMES_COMPILER_VERSION,
         typescript: "^5.9.2",
@@ -3829,7 +3833,7 @@ def solidNativeAndroidGradle = file(
         commandLine(
             "node",
             "--print",
-            "require.resolve('@solid-native/fabric-host/android-gradle')"
+            "require.resolve('@solidnative-dev/fabric-host/android-gradle')"
         )
     }.standardOutput.asText.get().trim()
 )
@@ -3868,7 +3872,7 @@ apply from: solidNativeAndroidGradle`;
   const podResolution = `solid_native_fabric_host_native_path = File.dirname(
   Pod::Executable.execute_command('node', ['--preserve-symlinks', '-p',
     'require.resolve(
-      "@solid-native/fabric-host/ios-podspec",
+      "@solidnative-dev/fabric-host/ios-podspec",
       {paths: [process.argv[1]]},
     )', __dir__]).strip
 )
@@ -4046,7 +4050,7 @@ platform :ios`;
           extends: "@react-native/typescript-config",
           compilerOptions: {
             jsx: "preserve",
-            jsxImportSource: "@solid-native/core",
+            jsxImportSource: "@solidnative-dev/core",
             allowImportingTsExtensions: true,
             types: ["react-native", "node"],
           },
@@ -4085,12 +4089,15 @@ async function requireVerifiedJavaScriptApplication(
     application.projectRoot,
     platform,
     {
-      core: declaredVersion(application.manifest, "@solid-native/core"),
+      core: declaredVersion(application.manifest, "@solidnative-dev/core"),
       fabricHost: declaredVersion(
         application.manifest,
-        "@solid-native/fabric-host",
+        "@solidnative-dev/fabric-host",
       ),
-      runtime: declaredVersion(application.manifest, "@solid-native/runtime"),
+      runtime: declaredVersion(
+        application.manifest,
+        "@solidnative-dev/runtime",
+      ),
     },
     dependencies,
   );

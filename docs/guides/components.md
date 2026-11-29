@@ -5,7 +5,7 @@ Solid Native components compile directly to native Fabric views through Solid 2'
 ## Basic component
 
 ```tsx
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import { createSignal } from "solid-js";
 import {
   Button,
@@ -13,7 +13,7 @@ import {
   StyleSheet,
   Text,
   View,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 
 const styles = StyleSheet.create({
   screen: { flex: 1, padding: 24, gap: 16, justifyContent: "center" },
@@ -38,7 +38,7 @@ export function ProfileCard() {
 
 ## Core UI primitives
 
-Exported from `@solid-native/core`:
+Exported from `@solidnative-dev/core`:
 
 | Category               | Primitives                                                                          |
 | ---------------------- | ----------------------------------------------------------------------------------- |
@@ -53,16 +53,16 @@ Exported from `@solid-native/core`:
 
 Native device capabilities ship as separate, React-free packages with typed Solid bindings:
 
-| Package                        | Capability                                               |
-| ------------------------------ | -------------------------------------------------------- |
-| `@solid-native/storage`        | Bounded key-value persistence (`AsyncStorage` 3 backend) |
-| `@solid-native/secure-storage` | iOS Keychain / Android Keystore secrets                  |
-| `@solid-native/networking`     | Bounded HTTP requests, JSON resources, and SSE streams   |
-| `@solid-native/camera`         | Native camera preview and capture                        |
-| `@solid-native/notifications`  | Local & push notification permissions and events         |
-| `@solid-native/dialogs`        | Native platform alerts and confirmation sheets           |
-| `@solid-native/sharing`        | Native iOS/Android share sheet                           |
-| `@solid-native/clipboard`      | Clipboard read/write                                     |
-| `@solid-native/localization`   | Locale, RTL, and currency/region reactivity              |
-| `@solid-native/accessibility`  | Screen-reader state, reduce-motion, and announcements    |
-| `@solid-native/vibration`      | Haptic feedback and vibration patterns                   |
+| Package                           | Capability                                               |
+| --------------------------------- | -------------------------------------------------------- |
+| `@solidnative-dev/storage`        | Bounded key-value persistence (`AsyncStorage` 3 backend) |
+| `@solidnative-dev/secure-storage` | iOS Keychain / Android Keystore secrets                  |
+| `@solidnative-dev/networking`     | Bounded HTTP requests, JSON resources, and SSE streams   |
+| `@solidnative-dev/camera`         | Native camera preview and capture                        |
+| `@solidnative-dev/notifications`  | Local & push notification permissions and events         |
+| `@solidnative-dev/dialogs`        | Native platform alerts and confirmation sheets           |
+| `@solidnative-dev/sharing`        | Native iOS/Android share sheet                           |
+| `@solidnative-dev/clipboard`      | Clipboard read/write                                     |
+| `@solidnative-dev/localization`   | Locale, RTL, and currency/region reactivity              |
+| `@solidnative-dev/accessibility`  | Screen-reader state, reduce-motion, and announcements    |
+| `@solidnative-dev/vibration`      | Haptic feedback and vibration patterns                   |

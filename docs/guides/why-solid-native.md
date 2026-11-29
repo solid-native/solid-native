@@ -20,14 +20,14 @@ Native apps own long-lived resources—screens, tabs, camera sessions, UI-thread
 
 ### Reusing React Native's lower half—without React
 
-Building a native layout engine, JS VM integration, autolinking, and native-module ecosystem from scratch takes years. Instead, Solid Native reuses the proven lower half of React Native behind a small, versioned `@solid-native/host-contract`:
+Building a native layout engine, JS VM integration, autolinking, and native-module ecosystem from scratch takes years. Instead, Solid Native reuses the proven lower half of React Native behind a small, versioned `@solidnative-dev/host-contract`:
 
 - **Reused:** Fabric ShadowTree, Yoga layout, Hermes, JSI, Codegen, TurboModules, CocoaPods/Gradle autolinking, and real UIKit/Android views.
 - **Replaced:** React, Fiber, Babel transforms (replaced with a Babel-free OXC compiler), and React-coupled navigation/state wrappers.
 
 ### Why TanStack Router for navigation?
 
-Mobile apps need type-safe route params, loaders, blockers, deep links, and URL state just like modern web apps—paired with genuine `UINavigationController` stacks, swipe-back gestures, native tabs, and sheets. `@solid-native/navigation` connects `@tanstack/router-core` directly to native screen containers without React Navigation.
+Mobile apps need type-safe route params, loaders, blockers, deep links, and URL state just like modern web apps—paired with genuine `UINavigationController` stacks, swipe-back gestures, native tabs, and sheets. `@solidnative-dev/navigation` connects `@tanstack/router-core` directly to native screen containers without React Navigation.
 
 ## How it compares
 

@@ -1,12 +1,12 @@
-# `@solid-native/clipboard`
+# `@solidnative-dev/clipboard`
 
 Bounded, privacy-safe text clipboard access for Solid Native applications. The
 React Native adapter calls the pinned 0.87 `Clipboard` TurboModule directly
 without evaluating `Clipboard.js` or `NativeClipboard.js`.
 
 ```ts
-import { createReactNativeClipboardService } from "@solid-native/clipboard/react-native";
-import { createClipboardController } from "@solid-native/clipboard/solid";
+import { createReactNativeClipboardService } from "@solidnative-dev/clipboard/react-native";
+import { createClipboardController } from "@solidnative-dev/clipboard/solid";
 
 const clipboard = createClipboardController(
   createReactNativeClipboardService(),
@@ -30,11 +30,11 @@ read and disables later reads and writes from that controller.
 Run the physical Release gates on attached, unlocked devices with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:clipboard:test
+pnpm --filter @solidnative-dev/native-e2e android:clipboard:test
 
 SOLID_NATIVE_IOS_DESTINATION=<core-device-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-pnpm --filter @solid-native/native-e2e ios:clipboard:test
+pnpm --filter @solidnative-dev/native-e2e ios:clipboard:test
 ```
 
 The app writes one private canary that a separate native observer verifies,

@@ -77,7 +77,7 @@ function transformSolidNativeJsx(source, filename) {
   const normalizedFilename = sourceFilename(filename);
   const result = transformSolid(normalizedSource, {
     filename: normalizedFilename,
-    moduleName: "@solid-native/renderer",
+    moduleName: "@solidnative-dev/renderer",
     generate: "universal",
     builtIns: SOLID_NATIVE_BUILT_INS,
     contextToCustomElements: true,

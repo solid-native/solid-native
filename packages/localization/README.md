@@ -1,4 +1,4 @@
-# `@solid-native/localization`
+# `@solidnative-dev/localization`
 
 Validated startup locale and effective native layout direction for Solid Native
 applications. The React Native adapter calls the pinned 0.87 `I18nManager`
@@ -6,7 +6,7 @@ TurboModule directly without evaluating `I18nManager.js` or its generated
 JavaScript spec.
 
 ```ts
-import { getReactNativeLocalizationSnapshot } from "@solid-native/localization/react-native";
+import { getReactNativeLocalizationSnapshot } from "@solidnative-dev/localization/react-native";
 
 const localization = getReactNativeLocalizationSnapshot();
 // { localeTag: "de-CH", layoutDirection: "ltr", ... }
@@ -38,7 +38,7 @@ aligned without exposing the JavaScript mutation facade.
 Run the physical Android Release gate on one attached, unlocked device with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:localization:test
+pnpm --filter @solidnative-dev/native-e2e android:localization:test
 ```
 
 The gate uses package-scoped `en-US` and `ar-SA` cold starts without modifying
@@ -51,7 +51,7 @@ Run the signed physical iPhone Release gate with:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<CoreDevice-identifier> \
 SOLID_NATIVE_IOS_TEAM=<development-team> \
-pnpm --filter @solid-native/native-e2e ios:localization:test
+pnpm --filter @solidnative-dev/native-e2e ios:localization:test
 ```
 
 XCTest gives only the disposable app process `en-US` and `ar-SA` startup

@@ -1,4 +1,4 @@
-# @solid-native/react-native-compat
+# @solidnative-dev/react-native-compat
 
 This dependency-free package is the executable compatibility contract for the
 React Native backend selected by Solid Native. It keeps four identities
@@ -20,7 +20,7 @@ TurboModule adapters. It validates the normalized version and resolves Android
 or iOS before an adapter touches a version-sensitive native API.
 
 The CLI consumes the same release definition for dependency, Hermes, and HBC
-checks. `@solid-native/fabric-host` adds the host-contract and physical-proof
+checks. `@solidnative-dev/fabric-host` adds the host-contract and physical-proof
 metadata for that release. Native Android and Apple bindings publish their
 runtime identity from one C++ header, and the native integration suite verifies
 that header against this package.

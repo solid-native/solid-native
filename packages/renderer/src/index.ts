@@ -58,11 +58,14 @@ export {
   nativeNodeHandle,
   nativeNodeRoot,
 } from "./native-root.js";
-export type { NativeHost, SolidNativeHost } from "@solid-native/host-contract";
+export type {
+  NativeHost,
+  SolidNativeHost,
+} from "@solidnative-dev/host-contract";
 export type {
   CausalTelemetry,
   TreeDebugSnapshot,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 export {
   Errored,
   For,
@@ -503,7 +506,7 @@ export function releaseDetachedNativeNode(node: NativeNode): void {
 
 export function mount(
   code: () => unknown,
-  host: import("@solid-native/host-contract").NativeHost,
+  host: import("@solidnative-dev/host-contract").NativeHost,
   options: NativeRootOptions,
 ): NativeApplication {
   const root = createNativeRoot(host, options);
@@ -526,7 +529,7 @@ export function mount(
  */
 export async function mountAsync(
   code: () => unknown,
-  host: import("@solid-native/host-contract").NativeHost,
+  host: import("@solidnative-dev/host-contract").NativeHost,
   options: NativeRootOptions,
 ): Promise<NativeApplication> {
   const root = await createNativeRootAsync(host, options);

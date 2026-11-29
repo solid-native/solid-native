@@ -2,7 +2,7 @@ import type {
   HostValue,
   NativeComponentDescriptor,
   NativeMeasurement,
-} from "@solid-native/host-contract";
+} from "@solidnative-dev/host-contract";
 import {
   compareNativeNodeOrder,
   createElement,
@@ -20,7 +20,7 @@ import {
   type NativeCausalPlatformEventOptions,
   type NativeNode,
   type NativeSyntheticEvent,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 import {
   createComponent as solidCreateComponent,
   createContext,
@@ -55,7 +55,7 @@ export {
   type NativeCausalScope,
   type NativeCausalScopeState,
   type NativeCausalRetainedResult,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 
 export type NativeComponent<Props> = (props: Props) => NativeNode;
 export type NativeRef = (node: NativeNode) => void;
@@ -9138,4 +9138,4 @@ export type {
   NativeEventHandler,
   NativeNode,
   NativeSyntheticEvent,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";

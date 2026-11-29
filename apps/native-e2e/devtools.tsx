@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -6,25 +6,25 @@ import {
   Pressable,
   Text,
   View,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   createDevelopmentErrorController,
   type DevelopmentErrorSnapshot,
-} from "@solid-native/devtools";
-import { installReactNativeDevelopmentErrorBridge } from "@solid-native/devtools/react-native";
-import { createDevelopmentNetworkInspector } from "@solid-native/devtools/network";
-import { createDevelopmentSolidDiagnosticsController } from "@solid-native/devtools/solid-diagnostics";
+} from "@solidnative-dev/devtools";
+import { installReactNativeDevelopmentErrorBridge } from "@solidnative-dev/devtools/react-native";
+import { createDevelopmentNetworkInspector } from "@solidnative-dev/devtools/network";
+import { createDevelopmentSolidDiagnosticsController } from "@solidnative-dev/devtools/solid-diagnostics";
 import {
   DevelopmentCausalPanel,
   DevelopmentErrorOverlay,
   DevelopmentNetworkPanel,
-} from "@solid-native/devtools/solid";
+} from "@solidnative-dev/devtools/solid";
 import {
   createCausalTelemetry,
   createCausalTimeline,
-} from "@solid-native/observability";
-import { CausalComputation } from "@solid-native/renderer";
-import { startNativeApplication } from "@solid-native/runtime";
+} from "@solidnative-dev/observability";
+import { CausalComputation } from "@solidnative-dev/renderer";
+import { startNativeApplication } from "@solidnative-dev/runtime";
 import { createMemo, createSignal, type Accessor } from "solid-js";
 
 const READY_TEXT = "Solid Native development overlay ready";

@@ -7,7 +7,7 @@ import {
   type SolidDiagnosticsDebugEnvelope,
   type SolidDiagnosticsDebugScopeCost,
   type SolidDiagnosticsDebugWriteCost,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 import { parseNativeSolidDiagnosticsDebugBytes } from "./solid-diagnostics-debug.js";
 

@@ -7,7 +7,7 @@ import type {
   NetworkTextRequest,
   NetworkTextRequestHandle,
   NetworkTextResult,
-} from "@solid-native/networking";
+} from "@solidnative-dev/networking";
 
 export const DEVELOPMENT_NETWORK_PROTOCOL_VERSION = 0 as const;
 export const DEVELOPMENT_NETWORK_DEFAULT_HISTORY = 100;

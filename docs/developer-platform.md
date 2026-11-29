@@ -93,7 +93,7 @@ Android SDK, and adb toolchain. It understands applications nested in a pnpm
 monorepo without requiring every package to repeat the root package-manager pin
 or lockfile.
 
-When an application declares `@solid-native/navigation`, `doctor` also resolves
+When an application declares `@solidnative-dev/navigation`, `doctor` also resolves
 the package-exported `react-native-screens` backend contract. It requires the
 exact screens peer and React Native pin, authenticates the packaged patch, and
 hashes the post-patch Android/iOS sources named by the contract. This detects a
@@ -454,7 +454,7 @@ Solid owner. A completed adapter can then become the contained evidence path
 for a catalog's `native-integrated` or `device-verified` claim.
 
 The first checked-in product adapter applies this route to AsyncStorage 3.x.
-`@solid-native/storage/async-storage-3` accepts the generated native module by
+`@solidnative-dev/storage/async-storage-3` accepts the generated native module by
 injection, selects only three reviewed database methods, binds native `this`,
 freezes argument collections, and narrows the one observable native result
 from `unknown`. The Android Release bundle has a source-map gate requiring that
@@ -466,7 +466,7 @@ restoration run now passes on a tethered Pixel 9a, promoting the claim to
 entrypoints evaluate AsyncStorage's React-facing JavaScript wrapper.
 
 The second product adapter applies the same boundary to Notify Kit 10.5.
-`@solid-native/notifications/notify-kit-10` accepts an injected generated module
+`@solidnative-dev/notifications/notify-kit-10` accepts an injected generated module
 and low-level event source, exposes seven reviewed operations from the
 48-method ABI, reproduces the required native payload defaults, and validates
 permissions, displayed IDs, foreground events, cleanup, and platform-specific
@@ -534,7 +534,7 @@ A useful development client needs:
 - Fast bundle delivery
 - A bounded, process-local native error overlay now catches failed Solid
   subtrees and explicitly reported async/native errors through
-  `@solid-native/devtools`; native fatal-error capture and source-map
+  `@solidnative-dev/devtools`; native fatal-error capture and source-map
   symbolication remain development-client work
 - Device logs
 - Physical Android and iOS deep-link invocation is available through

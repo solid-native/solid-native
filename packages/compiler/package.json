@@ -1,8 +1,17 @@
 {
-  "name": "@solid-native/compiler",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@solidnative-dev/compiler",
+  "version": "0.1.0-alpha.0",
   "description": "Shared OXC compiler pipeline for Solid Native universal JSX.",
+  "license": "MIT",
+  "homepage": "https://solidnative.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/solid-native/solid-native.git",
+    "directory": "packages/compiler"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
   },

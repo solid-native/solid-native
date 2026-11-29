@@ -15,11 +15,11 @@ retain it with its device metadata and logs.
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<serial> \
-  pnpm --filter @solid-native/native-e2e android:worklet:test
+  pnpm --filter @solidnative-dev/native-e2e android:worklet:test
 
 SOLID_NATIVE_IOS_DESTINATION=<device-identifier> \
 SOLID_NATIVE_IOS_TEAM=<development-team> \
-  pnpm --filter @solid-native/native-e2e ios:worklet:test
+  pnpm --filter @solidnative-dev/native-e2e ios:worklet:test
 ```
 
 On 2026-08-21, a Pixel 9a run recorded 302 frames and 301 intervals with a
@@ -96,7 +96,7 @@ pnpm benchmark
 For machine-readable output, invoke the underlying runner with `--json`:
 
 ```sh
-pnpm --filter '@solid-native/testing...' build
+pnpm --filter '@solidnative-dev/testing...' build
 node --conditions=browser --expose-gc \
   packages/testing/benchmark/causal-overhead.mjs --json
 ```
@@ -119,22 +119,22 @@ and requires a final `flushMounted()` acknowledgement before emitting a result.
 Install both flavors and run six seed-balanced samples per variant:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:telemetry:install:baseline
-pnpm --filter @solid-native/native-e2e android:telemetry:install:observed
-pnpm --filter @solid-native/native-e2e android:telemetry:benchmark
+pnpm --filter @solidnative-dev/native-e2e android:telemetry:install:baseline
+pnpm --filter @solidnative-dev/native-e2e android:telemetry:install:observed
+pnpm --filter @solidnative-dev/native-e2e android:telemetry:benchmark
 ```
 
 The event-path mode reuses those installed flavors and the same warmed tree:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:telemetry:event
+pnpm --filter @solidnative-dev/native-e2e android:telemetry:event
 ```
 
 For a bounded sequence of real inputs within each launched process, use the
 sustained-event mode:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:telemetry:sustained
+pnpm --filter @solidnative-dev/native-e2e android:telemetry:sustained
 ```
 
 It runs 30 sequential taps per process by default. Set
@@ -247,7 +247,7 @@ This makes dropped or coalesced application updates a hard failure without
 flooding either runtime's input queue.
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:update:matched
+pnpm --filter @solidnative-dev/native-e2e android:update:matched
 ```
 
 The runner builds and installs both Release applications and test APKs, runs
@@ -304,7 +304,7 @@ rerunning unrelated row components. The React Native 0.87 control derives the
 same visible tree from one ordinary immutable state update.
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:workload:matched
+pnpm --filter @solidnative-dev/native-e2e android:workload:matched
 ```
 
 Each launched process receives 30 AndroidX touchscreen inputs. Instrumentation
@@ -344,7 +344,7 @@ framework speed ratio. The raw evidence is retained in
 The Solid dashboard also has a separate observed functional gate:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:product:telemetry:test
+pnpm --filter @solidnative-dev/native-e2e android:product:telemetry:test
 ```
 
 It requires every physical interaction to preserve its native-event → named
@@ -355,7 +355,7 @@ is a correctness and privacy gate rather than an overhead comparison.
 The matched product-telemetry diagnostic holds that exact workload constant:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:product:telemetry:matched
+pnpm --filter @solidnative-dev/native-e2e android:product:telemetry:matched
 ```
 
 It builds dedicated Solid Native Release flavors from the same product
@@ -419,7 +419,7 @@ The physical Android companion is an invariant gate rather than a timing
 benchmark:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:navigation:restoration:test
+pnpm --filter @solidnative-dev/native-e2e android:navigation:restoration:test
 ```
 
 Its sustained phase performs 30 accessibility-driven pushes and operating-
@@ -444,7 +444,7 @@ pnpm benchmark
 For only its machine-readable output:
 
 ```sh
-pnpm --filter '@solid-native/testing...' build
+pnpm --filter '@solidnative-dev/testing...' build
 node --conditions=browser --expose-gc \
   packages/testing/benchmark/native-navigation.mjs --json
 ```
@@ -466,7 +466,7 @@ window shift fails to commit, or if any Solid row owner survives application
 disposal.
 
 ```sh
-pnpm --filter '@solid-native/testing...' build
+pnpm --filter '@solidnative-dev/testing...' build
 node --conditions=browser --expose-gc \
   packages/testing/benchmark/virtualized-list.mjs --json
 ```

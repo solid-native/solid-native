@@ -10,7 +10,7 @@ import {
   type TelemetryAttributes,
   type TreeDebugNode,
   type TreeDebugSnapshot,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 import {
   inspectNativeCausalDebugSnapshot,

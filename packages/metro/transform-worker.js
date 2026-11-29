@@ -13,7 +13,7 @@ const metroWorker = require("metro-transform-worker");
 const {
   solidNativeCompilerCacheKey,
   transformSolidNativeJsx,
-} = require("@solid-native/compiler");
+} = require("@solidnative-dev/compiler");
 const vlq = require("vlq");
 
 const workerSource = fs.readFileSync(__filename);

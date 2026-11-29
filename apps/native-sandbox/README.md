@@ -2,14 +2,14 @@
 
 This application is the first executable vertical integration target, not a
 showcase app. Its TSX is compiled through the shared
-`@solid-native/compiler` boundary with the pinned `@solidjs/compiler`
+`@solidnative-dev/compiler` boundary with the pinned `@solidjs/compiler`
 OXC universal backend. TypeScript is erased by `oxc-transform`, and both source
 maps are composed. The sandbox has no Babel dependency. Its result is rendered
 through the transactional renderer into the deterministic in-memory host.
 
 ```sh
 pnpm build
-pnpm --filter @solid-native/native-sandbox start
+pnpm --filter @solidnative-dev/native-sandbox start
 ```
 
 The command prints the mounted text, commit priorities, and a controlled native

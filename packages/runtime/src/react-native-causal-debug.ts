@@ -3,7 +3,7 @@ import { getEnforcing } from "react-native/Libraries/TurboModule/TurboModuleRegi
 import {
   type CausalTimeline,
   type TreeDebugSnapshot,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 import { onCleanup } from "solid-js";
 
 import {

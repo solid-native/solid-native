@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -9,22 +9,22 @@ import {
   Text,
   View,
   createNativeEventAccessor,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   createCausalTelemetry,
   type CausalTelemetryRecord,
-} from "@solid-native/observability";
-import type { NativeApplication } from "@solid-native/renderer";
+} from "@solidnative-dev/observability";
+import type { NativeApplication } from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 import {
   getReactNativePlatformServices,
   type NativeURLEvent,
-} from "@solid-native/runtime/react-native";
+} from "@solidnative-dev/runtime/react-native";
 
 const READY_TEXT = "Solid Native linking ready";
 const WAITING_TEXT = "Native URL delivery: waiting";

@@ -11,7 +11,7 @@ import {
   type CausalDebugSnapshot,
   type SolidDiagnosticsDebugEnvelope,
   type TreeDebugSnapshot,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 import {
   NATIVE_CAUSAL_DEBUG_MAX_INPUT_BYTES,

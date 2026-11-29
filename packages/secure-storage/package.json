@@ -1,9 +1,18 @@
 {
-  "name": "@solid-native/secure-storage",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@solidnative-dev/secure-storage",
+  "version": "0.1.0-alpha.0",
   "type": "module",
   "description": "Bounded device credential storage with Solid-owned asynchronous settlements.",
+  "license": "MIT",
+  "homepage": "https://solidnative.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/solid-native/solid-native.git",
+    "directory": "packages/secure-storage"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
   },
@@ -44,8 +53,8 @@
     "dist/solid.js.map"
   ],
   "dependencies": {
-    "@solid-native/core": "workspace:*",
-    "@solid-native/react-native-compat": "workspace:*"
+    "@solidnative-dev/core": "workspace:*",
+    "@solidnative-dev/react-native-compat": "workspace:*"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

@@ -1,4 +1,4 @@
-# `@solid-native/animation`
+# `@solidnative-dev/animation`
 
 This package defines the portable animation/worklet foundation and its native
 UI-thread executors. The React Native 0.87 Fabric backends decode the same
@@ -18,7 +18,7 @@ more than 32 expression levels, and more than 512 expression nodes.
 import {
   createUIWorkletGraph,
   createUIWorkletSession,
-} from "@solid-native/animation";
+} from "@solidnative-dev/animation";
 
 const graph = createUIWorkletGraph(
   { progress: 0 },
@@ -53,11 +53,11 @@ channels. `createInMemoryUIWorkletHost` supplies executable reference semantics
 and inspectable snapshots for deterministic tests. It runs in JavaScript and is
 explicitly not evidence of UI-thread performance.
 
-`@solid-native/animation/solid` adds the ownership boundary:
+`@solidnative-dev/animation/solid` adds the ownership boundary:
 
 ```ts
 import { createSignal } from "solid-js";
-import { createSolidUIWorklet } from "@solid-native/animation/solid";
+import { createSolidUIWorklet } from "@solidnative-dev/animation/solid";
 
 const [inputs, setInputs] = createSignal({ progress: 0 });
 const session = createSolidUIWorklet(host, graph, inputs);
@@ -80,12 +80,12 @@ setup and explicitly re-enter it with Solid's `runWithOwner`.
 
 Every session also accepts a pull-based reduced-motion policy. The accessor is
 read when motion is requested, so it can be wired directly to the fine-grained
-preference exposed by `@solid-native/accessibility/solid` without making either
+preference exposed by `@solidnative-dev/accessibility/solid` without making either
 package depend on the other:
 
 ```tsx
-import { createNativeViewAnimation } from "@solid-native/animation/native";
-import { createAccessibilityPreferences } from "@solid-native/accessibility/solid";
+import { createNativeViewAnimation } from "@solidnative-dev/animation/native";
+import { createAccessibilityPreferences } from "@solidnative-dev/accessibility/solid";
 
 const preferences = createAccessibilityPreferences(accessibilityService, {
   appState: platform,
@@ -259,13 +259,13 @@ terminal graph boundary. The in-memory host's
 semantics, optional release velocities, and a gesture clock independent of
 JavaScript update timestamps.
 
-`@solid-native/animation/native` is the application-facing path. It binds one
+`@solidnative-dev/animation/native` is the application-facing path. It binds one
 graph to a native element, waits for the renderer's platform mount
 acknowledgement, creates the backend host, and owns native teardown with the
 current Solid owner:
 
 ```tsx
-import { createNativeViewAnimation } from "@solid-native/animation/native";
+import { createNativeViewAnimation } from "@solidnative-dev/animation/native";
 
 const animation = createNativeViewAnimation(graph, {
   inputs: () => ({ progress: progress() }),
@@ -284,7 +284,7 @@ Fabric identity. The controller is single-target, cannot be rebound to another
 element, reports asynchronous installation failures through `error`, `ready`,
 and the optional `onError`, and is idempotently disposable.
 
-`@solid-native/animation/react-native` remains the lower-level adapter entry
+`@solidnative-dev/animation/react-native` remains the lower-level adapter entry
 for integration code that already owns a committed `NativeNode`. Its
 `createNativeViewUIWorkletHost(node)` result can be paired with
 `createSolidUIWorklet(host, graph, inputs)` when an application needs to own

@@ -1,9 +1,18 @@
 {
-  "name": "@solid-native/fabric-host",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@solidnative-dev/fabric-host",
+  "version": "0.1.0-alpha.0",
   "type": "module",
   "description": "Framework-neutral host adapter for the pinned React Native Fabric runtime.",
+  "license": "MIT",
+  "homepage": "https://solidnative.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/solid-native/solid-native.git",
+    "directory": "packages/fabric-host"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
   },
@@ -29,7 +38,7 @@
   },
   "dependencies": {
     "@react-native/normalize-colors": "0.88.1",
-    "@solid-native/host-contract": "workspace:*",
-    "@solid-native/react-native-compat": "workspace:*"
+    "@solidnative-dev/host-contract": "workspace:*",
+    "@solidnative-dev/react-native-compat": "workspace:*"
   }
 }

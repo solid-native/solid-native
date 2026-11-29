@@ -3,13 +3,13 @@ import {
   type NativeComponentDescriptor,
   type NativeHost,
   type HostRequirements,
-} from "@solid-native/host-contract";
+} from "@solidnative-dev/host-contract";
 import {
   mount,
   mountAsync,
   type NativeApplication,
   type NativeRootOptions,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
@@ -21,10 +21,10 @@ import {
   type NativeFabricBinding,
   type ReactNativeFatalErrorHandlerOptions,
   type RetainedNativeResource,
-} from "@solid-native/fabric-host";
+} from "@solidnative-dev/fabric-host";
 import { onCleanup } from "solid-js";
 
-export * from "@solid-native/fabric-host";
+export * from "@solidnative-dev/fabric-host";
 export {
   IncompatibleHostError,
   assertCompatibleHost,
@@ -34,7 +34,7 @@ export {
   type HostValidationReport,
   type NativeHostFingerprint,
   type RuntimeFingerprint,
-} from "@solid-native/host-contract";
+} from "@solidnative-dev/host-contract";
 export {
   NATIVE_PLATFORM_MAX_URL_LENGTH,
   createNativePlatformServices,

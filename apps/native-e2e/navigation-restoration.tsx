@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -9,7 +9,7 @@ import {
   Text,
   View,
   type NativeNode,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   createHardwareBackHandler,
   createNativeHistoryFromStorage,
@@ -36,22 +36,22 @@ import {
   useTanStackNativeLoaderData,
   useTanStackNativeNavigate,
   useTanStackNativeScreen,
-} from "@solid-native/navigation";
+} from "@solidnative-dev/navigation";
 import {
   createSampledCausalTelemetry,
   type CausalTelemetryRecord,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 import {
   createSignal,
   effect,
   type NativeApplication,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
-} from "@solid-native/runtime";
-import { getReactNativePlatformServices } from "@solid-native/runtime/react-native";
+} from "@solidnative-dev/runtime";
+import { getReactNativePlatformServices } from "@solidnative-dev/runtime/react-native";
 import { onCleanup, untrack } from "solid-js";
 
 import { createGeneratedRNAsyncStorageKeyValueStorage } from "./adapters/RNAsyncStorage";

@@ -65,7 +65,7 @@ Solid correctly removes the `DEV` surface.
 `CausalComputation` name directly through Universal's public helpers without a
 local `spread` workaround.
 
-`@solid-native/testing/diagnostics` wraps the published `@solidjs/diagnostics`
+`@solidnative-dev/testing/diagnostics` wraps the published `@solidjs/diagnostics`
 `2.0.4` harness in-process. One successful scenario captures
 the official diagnostics, rerun attribution, and cost tables alongside every
 render's exact value-free native commit summary; official no-diagnostic,
@@ -118,7 +118,7 @@ hosted export must be explicit, bounded, redacted, and disabled by default.
 
 ## Open protocol
 
-`@solid-native/observability` defines a versioned, vendor-neutral stream of
+`@solidnative-dev/observability` defines a versioned, vendor-neutral stream of
 operation-started and operation-finished records. Each operation has a stable
 process-local ID and zero or more causal IDs, so a batched commit can retain all
 the events or imperative boundaries that caused it instead of forcing the data
@@ -147,8 +147,8 @@ an `onSinkError` observer that throws or rejects is isolated as well, preventing
 recursive diagnostics from becoming an application failure path.
 
 ```ts
-import { createCausalTelemetry } from "@solid-native/observability";
-import { mount } from "@solid-native/renderer";
+import { createCausalTelemetry } from "@solidnative-dev/observability";
+import { mount } from "@solidnative-dev/renderer";
 
 const authorizedRelease = releaseVerification.authorizedRelease;
 if (authorizedRelease?.inputsVerified !== true)
@@ -411,7 +411,7 @@ commit → mount → frame. It explicitly reports a static-name/window correlati
 not an exact per-rerun join, until Solid supplies a correlation token. Physical
 Pixel and iPhone runs retain the same surface → commit → mount → frame chain.
 The pure `correlateNativeSolidDiagnostics` contract lives in
-`@solid-native/observability`; the CLI adds only bounded file input and human
+`@solidnative-dev/observability`; the CLI adds only bounded file input and human
 formatting. On-device and hosted consumers can therefore reuse the same frozen
 join without importing Node.js tooling.
 The first non-CLI consumer now ships in the development causal panel. A
@@ -496,7 +496,7 @@ import {
   createCausalTelemetryFanout,
   createCausalTimeline,
   createSentryCausalExporter,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 const timeline = createCausalTimeline({ capacity: 2_000 });
 const sentryExporter = createSentryCausalExporter({ sentry: Sentry });

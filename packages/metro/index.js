@@ -6,21 +6,21 @@ const path = require("node:path");
 const solidNativeTransformWorkerPath = require.resolve("./transform-worker");
 const SOLID_NATIVE_DEVELOPMENT_ENTRY_POINTS = new Map([
   [
-    "@solid-native/devtools/network-service",
+    "@solidnative-dev/devtools/network-service",
     {
       productionFile: "network-service.js",
       developmentFile: "network-service-development.js",
     },
   ],
   [
-    "@solid-native/devtools/root",
+    "@solidnative-dev/devtools/root",
     {
       productionFile: "root.js",
       developmentFile: "root-development.js",
     },
   ],
   [
-    "@solid-native/devtools/solid-diagnostics",
+    "@solidnative-dev/devtools/solid-diagnostics",
     {
       productionFile: "solid-diagnostics.js",
       developmentFile: "solid-diagnostics-development.js",
@@ -87,7 +87,7 @@ function tryResolvePackageRoot(packageName, searchPaths) {
 function createSolidNativeMetroResolver(projectRoot) {
   const solidRoot = resolvePackageRoot("solid-js", projectRoot);
   const signalsRoot = resolvePackageRoot("@solidjs/signals", solidRoot);
-  const rendererRoot = tryResolvePackageRoot("@solid-native/renderer", [
+  const rendererRoot = tryResolvePackageRoot("@solidnative-dev/renderer", [
     projectRoot,
   ]);
   const universalRoot = tryResolvePackageRoot(

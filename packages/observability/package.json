@@ -1,9 +1,18 @@
 {
-  "name": "@solid-native/observability",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@solidnative-dev/observability",
+  "version": "0.1.0-alpha.0",
   "type": "module",
   "description": "Vendor-neutral causal telemetry protocol for Solid Native.",
+  "license": "MIT",
+  "homepage": "https://solidnative.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/solid-native/solid-native.git",
+    "directory": "packages/observability"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
   },

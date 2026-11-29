@@ -20,7 +20,7 @@ CocoaPods dependencies, and Android CMake inputs. The package boundary verifier
 reconstructs this inventory from source, matches it to the compatibility
 package and native build wiring, and fails on any unreviewed addition, removal,
 or pin change. Consumers can resolve the reviewed inventory through
-`@solid-native/fabric-host/react-native-boundary`.
+`@solidnative-dev/fabric-host/react-native-boundary`.
 
 The internal C++ namespace intentionally identifies the `react_native` backend,
 not a hard-coded release. A rehearsal can therefore select a reviewed candidate
@@ -88,7 +88,7 @@ node_modules or monorepo layout:
 solid_native_fabric_host_native_path = File.dirname(
   Pod::Executable.execute_command('node', ['--preserve-symlinks', '-p',
     'require.resolve(
-      "@solid-native/fabric-host/ios-podspec",
+      "@solidnative-dev/fabric-host/ios-podspec",
       {paths: [process.argv[1]]},
     )', __dir__]).strip
 )
@@ -157,7 +157,7 @@ def solidNativeAndroidGradle = file(
         commandLine(
             "node",
             "--print",
-            "require.resolve('@solid-native/fabric-host/android-gradle')"
+            "require.resolve('@solidnative-dev/fabric-host/android-gradle')"
         )
     }.standardOutput.asText.get().trim()
 )
@@ -315,7 +315,7 @@ standard registry and awaits the platform Linking module's initial-URL promise
 before mounting. It also subscribes to the native AppState module and requires
 a background/foreground event before the press proof can finish. Application
 code reaches PlatformConstants, Linking, AppState, Appearance, StatusBarManager,
-and BackHandler through the pinned `@solid-native/runtime/react-native`
+and BackHandler through the pinned `@solidnative-dev/runtime/react-native`
 service; that boundary validates payloads, owns platform subscription and
 status-bar stack lifetimes, and contains React Native implementation imports. Every node
 created through JSI receives a non-null `InstanceHandle` whose frozen backing

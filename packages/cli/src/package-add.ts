@@ -26,7 +26,7 @@ const MAX_PATCH_BYTES = 1024 * 1024;
 const MAX_INSTALLED_BACKEND_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_INSTALLED_BACKEND_FILES = 16;
 const PACKAGE_MANAGER = VERIFIED_PACKAGE_MANAGER;
-const NAVIGATION_PACKAGE = "@solid-native/navigation";
+const NAVIGATION_PACKAGE = "@solidnative-dev/navigation";
 const SCREENS_PACKAGE = "react-native-screens";
 const NAVIGATION_BACKEND_CONTRACT = `backend/react-native-screens-${VERIFIED_REACT_NATIVE_SCREENS_VERSION}.json`;
 const NAVIGATION_PATCH_RELATIVE_PATH = `patches/react-native-screens@${VERIFIED_REACT_NATIVE_SCREENS_VERSION}.patch`;
@@ -310,14 +310,14 @@ export async function createNativePackageAddPlan(
       "The Solid Native recipe version must be one exact semantic version.",
     );
   }
-  const core = declaredDependency(manifest, "@solid-native/core");
+  const core = declaredDependency(manifest, "@solidnative-dev/core");
   if (
     core?.section !== "dependencies" ||
     (core.version !== solidNativeVersion &&
       core.version !== `^${solidNativeVersion}`)
   ) {
     throw new TypeError(
-      `solid-native add requires @solid-native/core ${solidNativeVersion} (or its compatible caret declaration) in application dependencies.`,
+      `solid-native add requires @solidnative-dev/core ${solidNativeVersion} (or its compatible caret declaration) in application dependencies.`,
     );
   }
   assertDeclaration(manifest, NAVIGATION_PACKAGE, solidNativeVersion);
@@ -928,7 +928,7 @@ async function configureNavigationPatch(
 ): Promise<void> {
   await installedPackageRoot(
     plan.projectRoot,
-    "@solid-native/core",
+    "@solidnative-dev/core",
     plan.packages[0].version,
   );
   const navigationPackageRoot = await installedPackageRoot(
@@ -969,7 +969,7 @@ async function verifyInstalledNavigationBackend(
 ): Promise<void> {
   await installedPackageRoot(
     plan.projectRoot,
-    "@solid-native/core",
+    "@solidnative-dev/core",
     plan.packages[0].version,
   );
   const navigationPackageRoot = await installedPackageRoot(

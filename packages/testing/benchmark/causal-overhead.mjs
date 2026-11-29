@@ -1,13 +1,17 @@
 import os from "node:os";
 import { performance } from "node:perf_hooks";
 
-import { CORE_COMPONENT_DESCRIPTORS, Text } from "@solid-native/core";
+import { CORE_COMPONENT_DESCRIPTORS, Text } from "@solidnative-dev/core";
 import {
   DEFAULT_CAUSAL_TIMELINE_CAPACITY,
   createCausalTelemetry,
   createCausalTimeline,
-} from "@solid-native/observability";
-import { createComponent, createSignal, mount } from "@solid-native/renderer";
+} from "@solidnative-dev/observability";
+import {
+  createComponent,
+  createSignal,
+  mount,
+} from "@solidnative-dev/renderer";
 
 import { InMemoryHost } from "../dist/index.js";
 

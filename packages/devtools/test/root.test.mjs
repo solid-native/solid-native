@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-import { Text } from "@solid-native/core";
+import { Text } from "@solidnative-dev/core";
 import {
   createCausalTelemetry,
   createCausalTimeline,
-} from "@solid-native/observability";
-import { renderNative } from "@solid-native/testing";
+} from "@solidnative-dev/observability";
+import { renderNative } from "@solidnative-dev/testing";
 import { createComponent } from "solid-js";
 
 import { createDevelopmentErrorController } from "../dist/index.js";

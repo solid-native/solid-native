@@ -1,9 +1,18 @@
 {
-  "name": "@solid-native/animation",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@solidnative-dev/animation",
+  "version": "0.1.0-alpha.0",
   "type": "module",
   "description": "Bounded UI-worklet protocol and Solid-owned animation sessions.",
+  "license": "MIT",
+  "homepage": "https://solidnative.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/solid-native/solid-native.git",
+    "directory": "packages/animation"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
   },
@@ -37,8 +46,8 @@
     "solid-js": "2.0.4"
   },
   "dependencies": {
-    "@solid-native/fabric-host": "workspace:*",
-    "@solid-native/renderer": "workspace:*"
+    "@solidnative-dev/fabric-host": "workspace:*",
+    "@solidnative-dev/renderer": "workspace:*"
   },
   "devDependencies": {
     "solid-js": "2.0.4"

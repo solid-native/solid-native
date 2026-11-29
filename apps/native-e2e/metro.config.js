@@ -4,7 +4,7 @@ const {
   createSolidNativeFullReloadPattern,
   createSolidNativeMetroResolver,
   solidNativeTransformWorkerPath,
-} = require("@solid-native/metro");
+} = require("@solidnative-dev/metro");
 
 const workspaceRoot = path.resolve(__dirname, "../..");
 

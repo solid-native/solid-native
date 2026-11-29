@@ -69,7 +69,7 @@ xcrun devicectl device uninstall app \
   --device "$SOLID_NATIVE_IOS_DESTINATION" \
   --quiet \
   "$BUNDLE_IDENTIFIER" >/dev/null 2>&1 || true
-pnpm --dir "$REPO_ROOT" --filter '@solid-native/native-e2e...' build
+pnpm --dir "$REPO_ROOT" --filter '@solidnative-dev/native-e2e...' build
 ensure_solid_native_ios_pods
 mkdir -p "$RESULTS_DIRECTORY"
 

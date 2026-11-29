@@ -1,4 +1,4 @@
-import type { SolidDiagnosticsDebugEnvelope } from "@solid-native/observability";
+import type { SolidDiagnosticsDebugEnvelope } from "@solidnative-dev/observability";
 
 export interface DevelopmentSolidDiagnosticsController {
   readonly available: boolean;

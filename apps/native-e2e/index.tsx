@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 import * as TurboModuleRegistry from "react-native/Libraries/TurboModule/TurboModuleRegistry";
 
@@ -24,19 +24,19 @@ import {
   type NativeNode,
   type NativeSyntheticEvent,
   type ScrollViewHandle,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   Loading,
   createSignal,
   effect,
   type NativeApplication,
-} from "@solid-native/renderer";
-import type { CameraService, CameraSession } from "@solid-native/camera";
+} from "@solidnative-dev/renderer";
+import type { CameraService, CameraSession } from "@solidnative-dev/camera";
 import {
   createCameraSessionEvent,
   createOwnedCameraSession,
   type OwnedCameraSession,
-} from "@solid-native/camera/solid";
+} from "@solidnative-dev/camera/solid";
 import {
   createNativeHistoryFromLaunch,
   createNativeHistoryPersistence,
@@ -54,15 +54,15 @@ import {
   type NativeHistoryPersistence,
   type NativeHistoryEntry,
   type NativeNavigationTransition,
-} from "@solid-native/navigation";
-import type { NotificationService } from "@solid-native/notifications";
-import { createNotificationEvent } from "@solid-native/notifications/solid";
+} from "@solidnative-dev/navigation";
+import type { NotificationService } from "@solidnative-dev/notifications";
+import { createNotificationEvent } from "@solidnative-dev/notifications/solid";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 import {
   NotifeeApiModuleNativeModuleDescriptor,
   RNAsyncStorageNativeModuleDescriptor,
@@ -74,14 +74,14 @@ import {
 import {
   createSampledCausalTelemetry,
   type CausalTelemetryRecord,
-} from "@solid-native/observability";
-import { getReactNativePlatformServices } from "@solid-native/runtime/react-native";
-import type { KeyValueStorage } from "@solid-native/storage";
+} from "@solidnative-dev/observability";
+import { getReactNativePlatformServices } from "@solidnative-dev/runtime/react-native";
+import type { KeyValueStorage } from "@solidnative-dev/storage";
 import type {
   HostCommitFrameEvent,
   HostCommitMountedEvent,
   HostValue,
-} from "@solid-native/host-contract";
+} from "@solidnative-dev/host-contract";
 import { createComponent, createMemo } from "solid-js";
 
 const READY_TEXT = "Background and reactivate to begin";
@@ -206,7 +206,7 @@ const NOTIFICATION_PROOF_BODY =
 const CAMERA_PREVIEW_DESCRIPTOR =
   createNativeComponentDescriptor("PreviewView");
 type CameraPreviewComponent =
-  (typeof import("@solid-native/camera/react-native"))["CameraPreview"];
+  (typeof import("@solidnative-dev/camera/react-native"))["CameraPreview"];
 
 interface NavigationScreenLifecycle {
   readonly entryId: string;
@@ -2857,7 +2857,7 @@ async function run(): Promise<void> {
   };
   const loadNativeCamera = (): Promise<CameraService> => {
     if (nativeCamera !== undefined) return Promise.resolve(nativeCamera);
-    nativeCameraPromise ??= import("@solid-native/camera/react-native").then(
+    nativeCameraPromise ??= import("@solidnative-dev/camera/react-native").then(
       ({ CameraPreview, createReactNativeCameraService }) => {
         setCameraPreviewComponent(() => CameraPreview);
         const service = createReactNativeCameraService();

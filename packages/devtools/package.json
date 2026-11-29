@@ -1,9 +1,18 @@
 {
-  "name": "@solid-native/devtools",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@solidnative-dev/devtools",
+  "version": "0.1.0-alpha.0",
   "type": "module",
   "description": "Bounded local diagnostics for Solid Native errors, network activity, and causal traces.",
+  "license": "MIT",
+  "homepage": "https://solidnative.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/solid-native/solid-native.git",
+    "directory": "packages/devtools"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
   },
@@ -43,18 +52,18 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit",
-    "test": "pnpm --filter '@solid-native/devtools...' build && node --conditions=browser --test test/*.test.mjs"
+    "test": "pnpm --filter '@solidnative-dev/devtools...' build && node --conditions=browser --test test/*.test.mjs"
   },
   "dependencies": {
-    "@solid-native/core": "workspace:*",
-    "@solid-native/networking": "workspace:*",
-    "@solid-native/observability": "workspace:*"
+    "@solidnative-dev/core": "workspace:*",
+    "@solidnative-dev/networking": "workspace:*",
+    "@solidnative-dev/observability": "workspace:*"
   },
   "peerDependencies": {
     "solid-js": "2.0.4"
   },
   "devDependencies": {
-    "@solid-native/testing": "workspace:*",
+    "@solidnative-dev/testing": "workspace:*",
     "solid-js": "2.0.4"
   }
 }

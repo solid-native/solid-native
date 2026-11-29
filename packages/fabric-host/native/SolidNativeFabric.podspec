@@ -14,10 +14,10 @@ react_native_runtime_parts = react_native_runtime_match.captures
 
 Pod::Spec.new do |spec|
   spec.name = "SolidNativeFabric"
-  spec.version = "0.0.0"
+  spec.version = "0.1.0-alpha.0"
   spec.summary = "Version-pinned React Native Fabric boundary for Solid Native."
-  spec.homepage = "https://github.com/solid-native/solid-native"
-  spec.license = { :type => "UNLICENSED" }
+  spec.homepage = "https://solidnative.dev"
+  spec.license = { :type => "MIT" }
   spec.author = "Solid Native contributors"
   spec.source = { :path => "." }
   spec.platform = :ios, "15.1"

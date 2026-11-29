@@ -51,7 +51,7 @@ esac
 node "$APP_DIR/scripts/ios-stop-processes.mjs" "$SOLID_NATIVE_IOS_DESTINATION"
 node "$APP_DIR/scripts/ios-device-preflight.mjs" "$SOLID_NATIVE_IOS_DESTINATION" --wait-seconds "$UNLOCK_WAIT_SECONDS"
 node "$APP_DIR/scripts/ios-host-preflight.mjs"
-pnpm --dir "$REPO_ROOT" --filter '@solid-native/native-e2e...' build
+pnpm --dir "$REPO_ROOT" --filter '@solidnative-dev/native-e2e...' build
 ensure_solid_native_ios_pods
 
 METRO_HOST=${SOLID_NATIVE_IOS_RELOAD_METRO_HOST:-}

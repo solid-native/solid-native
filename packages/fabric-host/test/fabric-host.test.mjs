@@ -13,7 +13,7 @@ import {
   inspectNativeBackend,
   supportsNativeStatusBarControl,
   waitForNativeSurface,
-} from "@solid-native/fabric-host";
+} from "@solidnative-dev/fabric-host";
 
 test("owns bounded native surface readiness without a framework runtime", async () => {
   let polls = 0;

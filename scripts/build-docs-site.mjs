@@ -1008,11 +1008,11 @@ function renderStandaloneLogoSvg(theme) {
 }
 
 const HOME_SNIPPET_TSX = `import { createSignal } from "solid-js";
-import { Button, Text, View } from "@solid-native/core";
-import { createUIWorkletGraph } from "@solid-native/animation";
+import { Button, Text, View } from "@solidnative-dev/core";
+import { createUIWorkletGraph } from "@solidnative-dev/animation";
 import {
   createNativeViewAnimation,
-} from "@solid-native/animation/native";
+} from "@solidnative-dev/animation/native";
 
 const lift = createUIWorkletGraph(
   { progress: 0 },

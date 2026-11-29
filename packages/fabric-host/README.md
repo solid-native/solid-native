@@ -1,4 +1,4 @@
-# `@solid-native/fabric-host`
+# `@solidnative-dev/fabric-host`
 
 This private incubation package adapts the repository's pinned React Native
 Fabric and Hermes ABI to the framework-neutral host contract. It owns the
@@ -8,7 +8,7 @@ C++/Objective-C++/JNI adapter, CocoaPods target, and Android Gradle/CMake
 integration; no Solid runtime source is part of that native boundary.
 
 The package exports a machine-readable
-`@solid-native/fabric-host/react-native-boundary` manifest. Repository and
+`@solidnative-dev/fabric-host/react-native-boundary` manifest. Repository and
 package checks regenerate its effective header, Kotlin, CocoaPods, and CMake
 surface from source and require an exact match, so a React Native upgrade has a
 small explicit review diff before either native toolchain runs.
@@ -24,7 +24,7 @@ while iOS uses their unsigned representation.
 
 It deliberately does not depend on Solid, the Solid renderer, JSX, owners,
 signals, or computations. Framework integrations consume this package through
-`@solid-native/host-contract`; `@solid-native/runtime` remains the compatible
+`@solidnative-dev/host-contract`; `@solidnative-dev/runtime` remains the compatible
 Solid application-bootstrap facade.
 
 The package name is literal and provisional. Public naming is independent of
@@ -41,7 +41,7 @@ import {
   createNativeFabricHost,
   getNativeHostBinding,
   waitForNativeSurface,
-} from "@solid-native/fabric-host";
+} from "@solidnative-dev/fabric-host";
 
 const binding = getNativeHostBinding();
 await waitForNativeSurface({ binding, timeoutMs: 10_000 });
@@ -69,12 +69,12 @@ Solid runtime; Solid's `startNativeApplication` composes it with owner cleanup.
 ## Hardware proof
 
 The checked-in Android and iOS Release proofs consume this package and
-`@solid-native/host-contract` directly. They do not import Solid, the renderer,
+`@solidnative-dev/host-contract` directly. They do not import Solid, the renderer,
 runtime, core components, or navigation:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:fabric-host:test
-pnpm --filter @solid-native/native-e2e ios:fabric-host:test
+pnpm --filter @solidnative-dev/native-e2e android:fabric-host:test
+pnpm --filter @solidnative-dev/native-e2e ios:fabric-host:test
 ```
 
 On a connected phone, each proof mounts a native tree from raw host transactions,

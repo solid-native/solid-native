@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import os from "node:os";
 import { performance } from "node:perf_hooks";
 
-import { CORE_COMPONENT_DESCRIPTORS, View } from "@solid-native/core";
+import { CORE_COMPONENT_DESCRIPTORS, View } from "@solidnative-dev/core";
 import {
   For,
   createComponent,
   createSignal,
   mount,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 import { onCleanup } from "solid-js";
 
 import { InMemoryHost } from "../dist/index.js";

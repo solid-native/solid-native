@@ -4,7 +4,7 @@
 import {
   createNotifyKit10NotificationService,
   type NotificationService,
-} from "@solid-native/notifications/notify-kit-10";
+} from "@solidnative-dev/notifications/notify-kit-10";
 import NativeEventEmitter from "react-native/Libraries/EventEmitter/NativeEventEmitter";
 import * as TurboModuleRegistry from "react-native/Libraries/TurboModule/TurboModuleRegistry";
 

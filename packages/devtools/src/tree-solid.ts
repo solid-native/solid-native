@@ -5,14 +5,14 @@ import {
   TextInput,
   View,
   type NativeStyle,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   parseTreeDebugSnapshot,
   type CausalTimelineOperation,
   type CausalTimelineSnapshot,
   type TreeDebugNode,
   type TreeDebugSnapshot,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 import {
   createComponent,
   createSignal,

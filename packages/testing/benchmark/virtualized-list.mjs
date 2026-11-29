@@ -5,8 +5,8 @@ import {
   CORE_COMPONENT_DESCRIPTORS,
   Text,
   VirtualizedList,
-} from "@solid-native/core";
-import { createComponent, mount } from "@solid-native/renderer";
+} from "@solidnative-dev/core";
+import { createComponent, mount } from "@solidnative-dev/renderer";
 import { onCleanup } from "solid-js";
 
 import { InMemoryHost } from "../dist/index.js";

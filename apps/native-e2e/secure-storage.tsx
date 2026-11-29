@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -8,17 +8,20 @@ import {
   Pressable,
   Text,
   View,
-} from "@solid-native/core";
-import { createCausalTelemetry } from "@solid-native/observability";
-import { createSignal, type NativeApplication } from "@solid-native/renderer";
-import { createReactNativeSecureStorage } from "@solid-native/secure-storage/react-native";
-import { createSecureStorageController } from "@solid-native/secure-storage/solid";
+} from "@solidnative-dev/core";
+import { createCausalTelemetry } from "@solidnative-dev/observability";
+import {
+  createSignal,
+  type NativeApplication,
+} from "@solidnative-dev/renderer";
+import { createReactNativeSecureStorage } from "@solidnative-dev/secure-storage/react-native";
+import { createSecureStorageController } from "@solidnative-dev/secure-storage/solid";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 
 const READY_TEXT = "Solid Native secure storage ready";
 const PROOF_KEY = "refresh-session";

@@ -63,7 +63,7 @@ trap cleanup EXIT HUP INT TERM
 
 solid_native_android_lease_stay_awake "$serial"
 solid_native_android_prepare_device "$serial" "physical development-overlay proof"
-pnpm --dir "$repo_root" --filter '@solid-native/native-e2e...' build
+pnpm --dir "$repo_root" --filter '@solidnative-dev/native-e2e...' build
 sh "$script_dir/android-gradle.sh" \
   :app:assembleSolidDevtoolsDebug \
   :app:assembleSolidDevtoolsReleaseAndroidTest

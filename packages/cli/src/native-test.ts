@@ -119,7 +119,7 @@ const defaultDependencies: NativeTestDependencies = {
   resolveRegister: (projectRoot) =>
     createRequire(
       path.join(projectRoot, ".solid-native-test-resolver.cjs"),
-    ).resolve("@solid-native/testing/register"),
+    ).resolve("@solidnative-dev/testing/register"),
 };
 
 async function collectTestFiles(
@@ -275,7 +275,7 @@ export async function createNativeTestPlan(
     registerPath = dependencies.resolveRegister(projectRoot);
   } catch (error) {
     throw new TypeError(
-      "Could not resolve @solid-native/testing/register from the application. Install @solid-native/testing as a development dependency.",
+      "Could not resolve @solidnative-dev/testing/register from the application. Install @solidnative-dev/testing as a development dependency.",
       { cause: error },
     );
   }

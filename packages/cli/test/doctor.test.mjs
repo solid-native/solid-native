@@ -240,17 +240,17 @@ async function installSolidNativePair(
     },
   } = {},
 ) {
-  const core = path.join(project, "node_modules", "@solid-native", "core");
+  const core = path.join(project, "node_modules", "@solidnative-dev", "core");
   const fabricHost = path.join(
     project,
     "node_modules",
-    "@solid-native",
+    "@solidnative-dev",
     "fabric-host",
   );
   const runtime = path.join(
     project,
     "node_modules",
-    "@solid-native",
+    "@solidnative-dev",
     "runtime",
   );
   await Promise.all([
@@ -261,12 +261,12 @@ async function installSolidNativePair(
   await Promise.all([
     writeFile(
       path.join(core, "package.json"),
-      JSON.stringify({ name: "@solid-native/core", version }),
+      JSON.stringify({ name: "@solidnative-dev/core", version }),
     ),
     writeFile(
       path.join(fabricHost, "package.json"),
       JSON.stringify({
-        name: "@solid-native/fabric-host",
+        name: "@solidnative-dev/fabric-host",
         version,
         exports: fabricHostExports,
       }),
@@ -282,17 +282,17 @@ async function installSolidNativePair(
     ),
     writeFile(
       path.join(runtime, "package.json"),
-      JSON.stringify({ name: "@solid-native/runtime", version }),
+      JSON.stringify({ name: "@solidnative-dev/runtime", version }),
     ),
   ]);
 }
 
 async function installSolidNativeMetro(project, version = "0.0.0") {
-  const metro = path.join(project, "node_modules", "@solid-native", "metro");
+  const metro = path.join(project, "node_modules", "@solidnative-dev", "metro");
   await mkdir(metro, { recursive: true });
   await writeFile(
     path.join(metro, "package.json"),
-    JSON.stringify({ name: "@solid-native/metro", version }),
+    JSON.stringify({ name: "@solidnative-dev/metro", version }),
   );
 }
 
@@ -347,7 +347,7 @@ async function installNavigationBackendFixture(project) {
   const navigation = path.join(
     project,
     "node_modules",
-    "@solid-native",
+    "@solidnative-dev",
     "navigation",
   );
   const screens = path.join(project, "node_modules", "react-native-screens");
@@ -388,7 +388,7 @@ async function installNavigationBackendFixture(project) {
     writeFile(
       path.join(navigation, "package.json"),
       JSON.stringify({
-        name: "@solid-native/navigation",
+        name: "@solidnative-dev/navigation",
         version: "0.0.0",
         exports: {
           "./react-native-screens-backend":
@@ -421,16 +421,16 @@ async function installVerifiedJavaScriptApplication(project) {
     ),
     writeFile(
       path.join(project, "index.tsx"),
-      'import { startNativeApplication } from "@solid-native/runtime";\nstartNativeApplication(() => null);\n',
+      'import { startNativeApplication } from "@solidnative-dev/runtime";\nstartNativeApplication(() => null);\n',
     ),
   ]);
 }
 
 const verifiedApplicationDependencies = {
-  "@solid-native/core": "0.0.0",
-  "@solid-native/fabric-host": "0.0.0",
-  "@solid-native/metro": "0.0.0",
-  "@solid-native/runtime": "0.0.0",
+  "@solidnative-dev/core": "0.0.0",
+  "@solidnative-dev/fabric-host": "0.0.0",
+  "@solidnative-dev/metro": "0.0.0",
+  "@solidnative-dev/runtime": "0.0.0",
   "react-native": "0.88.1",
   "solid-js": "2.0.4",
 };
@@ -615,17 +615,17 @@ test("accepts a fully configured device-verified application", async (t) => {
       ),
       { recursive: true },
     ),
-    mkdir(path.join(project, "node_modules", "@solid-native", "core"), {
+    mkdir(path.join(project, "node_modules", "@solidnative-dev", "core"), {
       recursive: true,
     }),
-    mkdir(path.join(project, "node_modules", "@solid-native", "metro"), {
+    mkdir(path.join(project, "node_modules", "@solidnative-dev", "metro"), {
       recursive: true,
     }),
     mkdir(
       path.join(
         project,
         "node_modules",
-        "@solid-native",
+        "@solidnative-dev",
         "fabric-host",
         "native",
         "android",
@@ -652,10 +652,10 @@ test("accepts a fully configured device-verified application", async (t) => {
           },
         },
         dependencies: {
-          "@solid-native/core": "0.0.0",
-          "@solid-native/fabric-host": "0.0.0",
-          "@solid-native/metro": "0.0.0",
-          "@solid-native/runtime": "0.0.0",
+          "@solidnative-dev/core": "0.0.0",
+          "@solidnative-dev/fabric-host": "0.0.0",
+          "@solidnative-dev/metro": "0.0.0",
+          "@solidnative-dev/runtime": "0.0.0",
           "react-native": "0.88.1",
           "solid-js": "2.0.4",
         },
@@ -670,32 +670,32 @@ test("accepts a fully configured device-verified application", async (t) => {
       path.join(
         project,
         "node_modules",
-        "@solid-native",
+        "@solidnative-dev",
         "core",
         "package.json",
       ),
-      JSON.stringify({ name: "@solid-native/core", version: "0.0.0" }),
+      JSON.stringify({ name: "@solidnative-dev/core", version: "0.0.0" }),
     ),
     writeFile(
       path.join(
         project,
         "node_modules",
-        "@solid-native",
+        "@solidnative-dev",
         "metro",
         "package.json",
       ),
-      JSON.stringify({ name: "@solid-native/metro", version: "0.0.0" }),
+      JSON.stringify({ name: "@solidnative-dev/metro", version: "0.0.0" }),
     ),
     writeFile(
       path.join(
         project,
         "node_modules",
-        "@solid-native",
+        "@solidnative-dev",
         "fabric-host",
         "package.json",
       ),
       JSON.stringify({
-        name: "@solid-native/fabric-host",
+        name: "@solidnative-dev/fabric-host",
         version: "0.0.0",
         exports: {
           "./android-gradle": "./native/android/solid-native.gradle",
@@ -708,7 +708,7 @@ test("accepts a fully configured device-verified application", async (t) => {
       path.join(
         project,
         "node_modules",
-        "@solid-native",
+        "@solidnative-dev",
         "fabric-host",
         "native",
         "android",
@@ -720,7 +720,7 @@ test("accepts a fully configured device-verified application", async (t) => {
       path.join(
         project,
         "node_modules",
-        "@solid-native",
+        "@solidnative-dev",
         "fabric-host",
         "native",
         "react-native-boundary.json",
@@ -731,31 +731,31 @@ test("accepts a fully configured device-verified application", async (t) => {
       path.join(
         project,
         "node_modules",
-        "@solid-native",
+        "@solidnative-dev",
         "fabric-host",
         "native",
         "SolidNativeFabric.podspec",
       ),
       "",
     ),
-    mkdir(path.join(project, "node_modules", "@solid-native", "runtime"), {
+    mkdir(path.join(project, "node_modules", "@solidnative-dev", "runtime"), {
       recursive: true,
     }).then(() =>
       writeFile(
         path.join(
           project,
           "node_modules",
-          "@solid-native",
+          "@solidnative-dev",
           "runtime",
           "package.json",
         ),
-        JSON.stringify({ name: "@solid-native/runtime", version: "0.0.0" }),
+        JSON.stringify({ name: "@solidnative-dev/runtime", version: "0.0.0" }),
       ),
     ),
     writeFile(
       path.join(project, "ios", "Podfile"),
       [
-        'require.resolve("@solid-native/fabric-host/ios-podspec")',
+        'require.resolve("@solidnative-dev/fabric-host/ios-podspec")',
         "pod 'SolidNativeFabric', :path => solid_native_fabric_host_native_path",
         "use_react_native!",
       ].join("\n"),
@@ -766,7 +766,7 @@ test("accepts a fully configured device-verified application", async (t) => {
     ),
     writeFile(
       path.join(project, "index.tsx"),
-      'import { startNativeApplication } from "@solid-native/runtime";\nstartNativeApplication(() => null);\n',
+      'import { startNativeApplication } from "@solidnative-dev/runtime";\nstartNativeApplication(() => null);\n',
     ),
     writeFile(path.join(project, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n"),
     writeFile(
@@ -781,7 +781,7 @@ test("accepts a fully configured device-verified application", async (t) => {
     writeFile(
       path.join(project, "android", "app", "build.gradle"),
       [
-        "require.resolve('@solid-native/fabric-host/android-gradle')",
+        "require.resolve('@solidnative-dev/fabric-host/android-gradle')",
         "android {",
         "  signingConfigs {",
         "    release {}",
@@ -950,7 +950,7 @@ test("distinguishes development and distribution Android signing", async (t) => 
   const inspectSigning = async (buildSource) => {
     await writeFile(
       applicationBuild,
-      `require.resolve("@solid-native/fabric-host/android-gradle")\n${buildSource}`,
+      `require.resolve("@solidnative-dev/fabric-host/android-gradle")\n${buildSource}`,
     );
     const report = await runDoctor({
       cwd: project,
@@ -1024,9 +1024,9 @@ test("rejects an incomplete Solid compiler and application bootstrap", async (t)
     JSON.stringify({
       packageManager: "pnpm@12.23.0",
       dependencies: {
-        "@solid-native/core": "0.0.0",
-        "@solid-native/fabric-host": "0.0.0",
-        "@solid-native/runtime": "0.0.0",
+        "@solidnative-dev/core": "0.0.0",
+        "@solidnative-dev/fabric-host": "0.0.0",
+        "@solidnative-dev/runtime": "0.0.0",
         "react-native": "0.88.1",
         "solid-js": "^2.0.0",
       },
@@ -1178,7 +1178,7 @@ test("verifies the installed native navigation backend bytes", async (t) => {
     path.join(project, "package.json"),
     JSON.stringify({
       dependencies: {
-        "@solid-native/navigation": "0.0.0",
+        "@solidnative-dev/navigation": "0.0.0",
         "react-native": "0.88.1",
         "react-native-screens": "4.27.0",
       },
@@ -1220,7 +1220,7 @@ test("verifies the installed native navigation backend bytes", async (t) => {
   );
   assert.match(
     failingBackend?.remediation ?? "",
-    /@solid-native\/navigation\/react-native-screens-patch/u,
+    /@solidnative-dev\/navigation\/react-native-screens-patch/u,
   );
 });
 
@@ -1242,7 +1242,7 @@ test("rejects Metro wiring that leaves Solid modules to React Refresh", async (t
     ),
     writeFile(
       path.join(project, "index.tsx"),
-      'import { startNativeApplication } from "@solid-native/runtime";\nstartNativeApplication(() => null);\n',
+      'import { startNativeApplication } from "@solidnative-dev/runtime";\nstartNativeApplication(() => null);\n',
     ),
     installSolidNativePair(project),
     installSolidNativeMetro(project),
@@ -1268,8 +1268,8 @@ test("reports actionable backend and host failures", async (t) => {
         name: "broken-fixture",
         packageManager: "yarn@4.0.0",
         dependencies: {
-          "@solid-native/core": "0.0.0",
-          "@solid-native/fabric-host": "0.0.0",
+          "@solidnative-dev/core": "0.0.0",
+          "@solidnative-dev/fabric-host": "0.0.0",
           "react-native": "^0.88.1",
         },
       }),
@@ -1318,16 +1318,16 @@ test("rejects the legacy iOS smoke bootstrap for production runs", async (t) => 
       path.join(project, "package.json"),
       JSON.stringify({
         dependencies: {
-          "@solid-native/core": "0.0.0",
-          "@solid-native/fabric-host": "0.0.0",
-          "@solid-native/runtime": "0.0.0",
+          "@solidnative-dev/core": "0.0.0",
+          "@solidnative-dev/fabric-host": "0.0.0",
+          "@solidnative-dev/runtime": "0.0.0",
           "react-native": "0.88.1",
         },
       }),
     ),
     writeFile(
       path.join(project, "ios", "Podfile"),
-      'require.resolve("@solid-native/fabric-host/ios-podspec")\npod "SolidNativeFabric"\n',
+      'require.resolve("@solidnative-dev/fabric-host/ios-podspec")\npod "SolidNativeFabric"\n',
     ),
     writeFile(
       path.join(project, "ios", "Fixture", "AppDelegate.swift"),
@@ -1366,9 +1366,9 @@ test("rejects an Android project with an incomplete native startup chain", async
       JSON.stringify({
         packageManager: "pnpm@12.23.0",
         dependencies: {
-          "@solid-native/core": "0.0.0",
-          "@solid-native/fabric-host": "0.0.0",
-          "@solid-native/runtime": "0.0.0",
+          "@solidnative-dev/core": "0.0.0",
+          "@solidnative-dev/fabric-host": "0.0.0",
+          "@solidnative-dev/runtime": "0.0.0",
           "react-native": "0.88.1",
         },
       }),
@@ -1428,9 +1428,9 @@ test("rejects mismatched declared Solid Native releases", async (t) => {
     JSON.stringify({
       packageManager: "pnpm@12.23.0",
       dependencies: {
-        "@solid-native/core": "0.4.0",
-        "@solid-native/fabric-host": "0.4.0",
-        "@solid-native/runtime": "0.5.0",
+        "@solidnative-dev/core": "0.4.0",
+        "@solidnative-dev/fabric-host": "0.4.0",
+        "@solidnative-dev/runtime": "0.5.0",
         "react-native": "0.88.1",
       },
     }),
@@ -1451,17 +1451,17 @@ test("rejects mismatched declared Solid Native releases", async (t) => {
 
 test("rejects an installed Fabric Host missing its platform export", async (t) => {
   const project = await temporaryProject(t);
-  const core = path.join(project, "node_modules", "@solid-native", "core");
+  const core = path.join(project, "node_modules", "@solidnative-dev", "core");
   const fabricHost = path.join(
     project,
     "node_modules",
-    "@solid-native",
+    "@solidnative-dev",
     "fabric-host",
   );
   const runtime = path.join(
     project,
     "node_modules",
-    "@solid-native",
+    "@solidnative-dev",
     "runtime",
   );
   await Promise.all([
@@ -1475,28 +1475,28 @@ test("rejects an installed Fabric Host missing its platform export", async (t) =
       JSON.stringify({
         packageManager: "pnpm@12.23.0",
         dependencies: {
-          "@solid-native/core": "0.4.0",
-          "@solid-native/fabric-host": "0.4.0",
-          "@solid-native/runtime": "0.4.0",
+          "@solidnative-dev/core": "0.4.0",
+          "@solidnative-dev/fabric-host": "0.4.0",
+          "@solidnative-dev/runtime": "0.4.0",
           "react-native": "0.88.1",
         },
       }),
     ),
     writeFile(
       path.join(core, "package.json"),
-      JSON.stringify({ name: "@solid-native/core", version: "0.4.0" }),
+      JSON.stringify({ name: "@solidnative-dev/core", version: "0.4.0" }),
     ),
     writeFile(
       path.join(fabricHost, "package.json"),
       JSON.stringify({
-        name: "@solid-native/fabric-host",
+        name: "@solidnative-dev/fabric-host",
         version: "0.4.0",
         exports: { ".": "./dist/index.js" },
       }),
     ),
     writeFile(
       path.join(runtime, "package.json"),
-      JSON.stringify({ name: "@solid-native/runtime", version: "0.4.0" }),
+      JSON.stringify({ name: "@solidnative-dev/runtime", version: "0.4.0" }),
     ),
   ]);
 
@@ -1517,9 +1517,9 @@ test("rejects a missing or incompatible installed React Native boundary", async 
   const packageManifest = {
     packageManager: "pnpm@12.23.0",
     dependencies: {
-      "@solid-native/core": "0.4.0",
-      "@solid-native/fabric-host": "0.4.0",
-      "@solid-native/runtime": "0.4.0",
+      "@solidnative-dev/core": "0.4.0",
+      "@solidnative-dev/fabric-host": "0.4.0",
+      "@solidnative-dev/runtime": "0.4.0",
       "react-native": "0.88.1",
     },
   };
@@ -1558,7 +1558,7 @@ test("rejects a missing or incompatible installed React Native boundary", async 
     path.join(
       incompatible,
       "node_modules",
-      "@solid-native",
+      "@solidnative-dev",
       "fabric-host",
       "native",
       "react-native-boundary.json",
@@ -1645,9 +1645,9 @@ test("inherits the pinned package manager from a monorepo root", async (t) => {
       JSON.stringify({
         name: "native",
         dependencies: {
-          "@solid-native/core": "0.0.0",
-          "@solid-native/fabric-host": "0.0.0",
-          "@solid-native/runtime": "0.0.0",
+          "@solidnative-dev/core": "0.0.0",
+          "@solidnative-dev/fabric-host": "0.0.0",
+          "@solidnative-dev/runtime": "0.0.0",
           "react-native": "0.88.1",
         },
       }),
@@ -1685,7 +1685,7 @@ test("exposes stable help and version entry points", async () => {
   assert.match(help, /solid-native compatibility evidence/u);
   assert.match(help, /solid-native release/u);
   assert.match(help, /solid-native start/u);
-  assert.equal(version, "0.0.0\n");
+  assert.equal(version, "0.1.0-alpha.0\n");
 });
 
 test("builds a fail-closed React Native 0.87 create plan", async (t) => {
@@ -1780,15 +1780,42 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
   assert.equal(manifest.name, "demo-app");
   assert.equal(manifest.packageManager, "pnpm@12.23.0");
   assert.equal(manifest.dependencies["react-native"], "0.88.1");
-  assert.equal(manifest.dependencies["@solid-native/accessibility"], "0.0.0");
-  assert.equal(manifest.dependencies["@solid-native/animation"], "0.0.0");
-  assert.equal(manifest.dependencies["@solid-native/core"], "0.0.0");
-  assert.equal(manifest.dependencies["@solid-native/devtools"], "0.0.0");
-  assert.equal(manifest.dependencies["@solid-native/dialogs"], "0.0.0");
-  assert.equal(manifest.dependencies["@solid-native/fabric-host"], "0.0.0");
-  assert.equal(manifest.dependencies["@solid-native/networking"], "0.0.0");
-  assert.equal(manifest.dependencies["@solid-native/observability"], "0.0.0");
-  assert.equal(manifest.dependencies["@solid-native/sharing"], "0.0.0");
+  assert.equal(
+    manifest.dependencies["@solidnative-dev/accessibility"],
+    "^0.1.0-alpha.0",
+  );
+  assert.equal(
+    manifest.dependencies["@solidnative-dev/animation"],
+    "^0.1.0-alpha.0",
+  );
+  assert.equal(
+    manifest.dependencies["@solidnative-dev/core"],
+    "^0.1.0-alpha.0",
+  );
+  assert.equal(
+    manifest.dependencies["@solidnative-dev/devtools"],
+    "^0.1.0-alpha.0",
+  );
+  assert.equal(
+    manifest.dependencies["@solidnative-dev/dialogs"],
+    "^0.1.0-alpha.0",
+  );
+  assert.equal(
+    manifest.dependencies["@solidnative-dev/fabric-host"],
+    "^0.1.0-alpha.0",
+  );
+  assert.equal(
+    manifest.dependencies["@solidnative-dev/networking"],
+    "^0.1.0-alpha.0",
+  );
+  assert.equal(
+    manifest.dependencies["@solidnative-dev/observability"],
+    "^0.1.0-alpha.0",
+  );
+  assert.equal(
+    manifest.dependencies["@solidnative-dev/sharing"],
+    "^0.1.0-alpha.0",
+  );
   assert.equal(
     manifest.dependencies["react-native-safe-area-context"],
     "5.8.1",
@@ -1800,7 +1827,10 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
   );
   assert.equal(manifest.devDependencies["@react-native/codegen"], "0.88.1");
   assert.equal(manifest.devDependencies["hermes-compiler"], "260318099.0.5");
-  assert.equal(manifest.devDependencies["@solid-native/testing"], "0.0.0");
+  assert.equal(
+    manifest.devDependencies["@solidnative-dev/testing"],
+    "^0.1.0-alpha.0",
+  );
   assert.equal(manifest.devDependencies["@types/node"], "^22.10.0");
   assert.equal(
     manifest.dependencies["@react-native/new-app-screen"],
@@ -1956,7 +1986,7 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
   assert.match(app, /Solid owns this native Fabric tree directly/u);
   assert.match(
     app,
-    /import \{ Button, StyleSheet, Text, View \} from "@solid-native\/core"/u,
+    /import \{ Button, StyleSheet, Text, View \} from "@solidnative-dev\/core"/u,
   );
   assert.match(app, /const styles = StyleSheet\.create\(/u);
   assert.doesNotMatch(app, /StyleSheet[^\n]*from "react-native"/u);
@@ -1986,7 +2016,7 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
   assert.match(gitIgnore, /^\/build\/solid-native-codegen\/$/mu);
   assert.match(app, /\{"Solid <\/Text>\{\\"owned\\"\}"\}/u);
   assert.doesNotMatch(app, />\s*Solid <\/Text>/u);
-  assert.match(appBuild, /@solid-native\/fabric-host\/android-gradle/u);
+  assert.match(appBuild, /@solidnative-dev\/fabric-host\/android-gradle/u);
   assert.match(appBuild, /src\/main\/jni\/CMakeLists\.txt/u);
   assert.match(
     mainApplication,
@@ -2004,7 +2034,7 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
     mainActivity,
     /onConfigurationChanged\(newConfig: Configuration\)[\s\S]*reactHost\.onConfigurationChanged\(this\)/u,
   );
-  assert.match(podfile, /@solid-native\/fabric-host\/ios-podspec/u);
+  assert.match(podfile, /@solidnative-dev\/fabric-host\/ios-podspec/u);
   assert.match(delegate, /SolidNativeRootViewController\(\)/u);
   assert.match(delegate, /SolidNativeFabricApplication\.start/u);
   assert.match(delegate, /SolidNativeStartupFailureView\.show/u);
@@ -5141,9 +5171,9 @@ test("rejects run plans outside the verified backend contract", async (t) => {
       path.join(project, "package.json"),
       JSON.stringify({
         dependencies: {
-          "@solid-native/core": "0.0.0",
-          "@solid-native/fabric-host": "0.0.0",
-          "@solid-native/runtime": "0.0.0",
+          "@solidnative-dev/core": "0.0.0",
+          "@solidnative-dev/fabric-host": "0.0.0",
+          "@solidnative-dev/runtime": "0.0.0",
           "react-native": "^0.88.1",
         },
       }),
@@ -5167,9 +5197,9 @@ test("rejects run plans from an incomplete installed Fabric Host", async (t) => 
       path.join(project, "package.json"),
       JSON.stringify({
         dependencies: {
-          "@solid-native/core": "0.0.0",
-          "@solid-native/fabric-host": "0.0.0",
-          "@solid-native/runtime": "0.0.0",
+          "@solidnative-dev/core": "0.0.0",
+          "@solidnative-dev/fabric-host": "0.0.0",
+          "@solidnative-dev/runtime": "0.0.0",
           "react-native": "0.88.1",
         },
       }),
@@ -5196,9 +5226,9 @@ test("rejects run, build, bundle, and start plans with an incomplete Solid compi
       path.join(project, "package.json"),
       JSON.stringify({
         dependencies: {
-          "@solid-native/core": "0.0.0",
-          "@solid-native/fabric-host": "0.0.0",
-          "@solid-native/runtime": "0.0.0",
+          "@solidnative-dev/core": "0.0.0",
+          "@solidnative-dev/fabric-host": "0.0.0",
+          "@solidnative-dev/runtime": "0.0.0",
           "react-native": "0.88.1",
         },
       }),
@@ -5278,9 +5308,9 @@ test("builds inspectable application-local Codegen plans", async (t) => {
           jsSrcsDir: "specs",
         },
         dependencies: {
-          "@solid-native/core": "0.0.0",
-          "@solid-native/fabric-host": "0.0.0",
-          "@solid-native/runtime": "0.0.0",
+          "@solidnative-dev/core": "0.0.0",
+          "@solidnative-dev/fabric-host": "0.0.0",
+          "@solidnative-dev/runtime": "0.0.0",
           "react-native": "0.88.1",
         },
       }),
@@ -5537,9 +5567,9 @@ test("generates raw TurboModule and mixed Solid bindings", async (t) => {
         jsSrcsDir: "specs",
       },
       dependencies: {
-        "@solid-native/core": "0.0.0",
-        "@solid-native/fabric-host": "0.0.0",
-        "@solid-native/runtime": "0.0.0",
+        "@solidnative-dev/core": "0.0.0",
+        "@solidnative-dev/fabric-host": "0.0.0",
+        "@solidnative-dev/runtime": "0.0.0",
         "react-native": "0.88.1",
       },
     });
@@ -5636,9 +5666,9 @@ test("combines explicitly selected dependency Codegen into one Solid module", as
           jsSrcsDir: "specs",
         },
         dependencies: {
-          "@solid-native/core": "0.0.0",
-          "@solid-native/fabric-host": "0.0.0",
-          "@solid-native/runtime": "0.0.0",
+          "@solidnative-dev/core": "0.0.0",
+          "@solidnative-dev/fabric-host": "0.0.0",
+          "@solidnative-dev/runtime": "0.0.0",
           [packageName]: "1.0.0",
           "react-native": "0.88.1",
         },
@@ -6187,7 +6217,7 @@ test("prints a machine-readable Codegen plan without generating", async () => {
   assert.deepEqual(
     dependencyPlan.solidBindings.inputs.map((input) => input.packageName),
     [
-      "@solid-native/native-e2e",
+      "@solidnative-dev/native-e2e",
       "@react-native-async-storage/async-storage",
       "react-native-notify-kit",
     ],
@@ -6266,7 +6296,7 @@ test("prints a machine-readable Codegen plan without generating", async () => {
     adapterPlan.source,
     /Native method outputs intentionally remain unknown/u,
   );
-  assert.doesNotMatch(adapterPlan.source, /@solid-native\/core/u);
+  assert.doesNotMatch(adapterPlan.source, /@solidnative-dev\/core/u);
 });
 
 test("audits the pinned react-native-screens surface without evaluating wrappers", async () => {
@@ -6291,7 +6321,7 @@ test("audits the pinned react-native-screens surface without evaluating wrappers
       origin: "application",
       kind: "all",
       libraryName: "SolidNativeE2ESpec",
-      packageName: "@solid-native/native-e2e",
+      packageName: "@solidnative-dev/native-e2e",
       packageVersion: "0.0.0",
     },
     {

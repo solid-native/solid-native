@@ -1,7 +1,7 @@
 import os from "node:os";
 import { performance } from "node:perf_hooks";
 
-import { CORE_COMPONENT_DESCRIPTORS, Text } from "@solid-native/core";
+import { CORE_COMPONENT_DESCRIPTORS, Text } from "@solidnative-dev/core";
 import {
   NativeHistory,
   NativeStack,
@@ -13,8 +13,8 @@ import {
   createTanStackNativeHistory,
   createTanStackNativeRouter,
   useTanStackNativeScreen,
-} from "@solid-native/navigation";
-import { createComponent, mount } from "@solid-native/renderer";
+} from "@solidnative-dev/navigation";
+import { createComponent, mount } from "@solidnative-dev/renderer";
 import { onCleanup } from "solid-js";
 
 import { InMemoryHost } from "../dist/index.js";

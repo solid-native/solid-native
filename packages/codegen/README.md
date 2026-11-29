@@ -1,4 +1,4 @@
-# `@solid-native/codegen`
+# `@solidnative-dev/codegen`
 
 This package projects React Native 0.87's validated Codegen schema into Solid
 Native component and raw TurboModule bindings. React Native Codegen remains
@@ -11,7 +11,7 @@ import { writeFile } from "node:fs/promises";
 import {
   combineReactNativeCodegenSchemas,
   generateSolidNativeComponentModule,
-} from "@solid-native/codegen";
+} from "@solidnative-dev/codegen";
 
 const schema = combineReactNativeCodegenSchemas(["./specs"], {
   libraryName: "ApplicationSpec",
@@ -50,7 +50,7 @@ For TurboModules, generate a separate raw ABI module from the same schema:
 import {
   combineReactNativeCodegenSchemas,
   generateSolidNativeTurboModuleBindings,
-} from "@solid-native/codegen";
+} from "@solidnative-dev/codegen";
 
 const schema = combineReactNativeCodegenSchemas(["./specs"]);
 await writeFile(
@@ -69,13 +69,13 @@ untyped `Object`; those become `unknown`, never `any`, in TypeScript.
 These are intentionally raw ABI contracts. A generated interface proves which
 values can cross the native bridge, not that those values satisfy an
 application-domain contract. Packages should retain an explicit adapter like
-`@solid-native/storage/async-storage-3` to validate returned objects, bound
+`@solidnative-dev/storage/async-storage-3` to validate returned objects, bound
 inputs and lifetimes, and expose portable Solid-owned services. The generated registry
 interface avoids a hard React Native import, while accepting React Native's
 `TurboModuleRegistry` structurally at the application boundary.
 
 Generated `SolidNativeEventEmitter<T>` members structurally match
-`@solid-native/core`'s `createNativeEventAccessor`. That helper requires an
+`@solidnative-dev/core`'s `createNativeEventAccessor`. That helper requires an
 explicit decoder, binds the subscription to a Solid Native owner, and enters
 valid deliveries through the causal scheduler without recording their values.
 
@@ -86,7 +86,7 @@ one module with `generateSolidNativeTurboModuleAdapterScaffold`:
 import {
   combineReactNativeCodegenSchemas,
   generateSolidNativeTurboModuleAdapterScaffold,
-} from "@solid-native/codegen";
+} from "@solidnative-dev/codegen";
 
 const schema = combineReactNativeCodegenSchemas([
   "./node_modules/example/specs",

@@ -1,21 +1,21 @@
-# `@solid-native/accessibility`
+# `@solidnative-dev/accessibility`
 
 This package exposes bounded native accessibility preferences and announcements
 without evaluating React Native's `AccessibilityInfo.js` facade. Its three
 layers remain explicit:
 
-- `@solid-native/accessibility` validates framework-neutral preferences,
+- `@solidnative-dev/accessibility` validates framework-neutral preferences,
   changes, announcements, subscriptions, and recommended timeouts.
-- `@solid-native/accessibility/react-native` drives React Native 0.87's pinned
+- `@solidnative-dev/accessibility/react-native` drives React Native 0.87's pinned
   `AccessibilityInfo` Android and `AccessibilityManager` iOS TurboModules plus
   the lower-level device event emitter.
-- `@solid-native/accessibility/solid` owns asynchronous loading and the native
+- `@solidnative-dev/accessibility/solid` owns asynchronous loading and the native
   subscription, exposing independently memoized preference accessors.
 
 ```ts
-import { createReactNativeAccessibilityService } from "@solid-native/accessibility/react-native";
-import { createAccessibilityPreferences } from "@solid-native/accessibility/solid";
-import { getReactNativePlatformServices } from "@solid-native/runtime/react-native";
+import { createReactNativeAccessibilityService } from "@solidnative-dev/accessibility/react-native";
+import { createAccessibilityPreferences } from "@solidnative-dev/accessibility/solid";
+import { getReactNativePlatformServices } from "@solidnative-dev/runtime/react-native";
 
 const accessibility = createAccessibilityPreferences(
   createReactNativeAccessibilityService(),
@@ -66,7 +66,7 @@ original timeout because its native manager has no recommended-timeout API.
 Run the physical Android Release gate on one attached, unlocked device with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:accessibility:test
+pnpm --filter @solidnative-dev/native-e2e android:accessibility:test
 ```
 
 The gate changes reduced-motion and high-text-contrast settings away from and

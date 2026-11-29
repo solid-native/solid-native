@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -9,29 +9,29 @@ import {
   ScrollView,
   Text,
   View,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import type {
   HostCommitFrameEvent,
   HostCommitMountedEvent,
-} from "@solid-native/host-contract";
+} from "@solidnative-dev/host-contract";
 import type {
   CausalOperationName,
   CausalTelemetryRecord,
   CausalTelemetrySink,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 import {
   createSignal,
   type CausalTelemetry,
   type NativeApplication,
   type NativeNode,
   type NativeSyntheticEvent,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   type NativeFabricBinding,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 
 type OrderPhase = "active" | "queued" | "settled";
 

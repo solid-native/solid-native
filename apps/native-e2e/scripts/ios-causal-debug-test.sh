@@ -27,7 +27,7 @@ trap 'exit 143' TERM
 node "$APP_DIR/scripts/ios-stop-processes.mjs" "$SOLID_NATIVE_IOS_DESTINATION"
 node "$APP_DIR/scripts/ios-device-preflight.mjs" "$SOLID_NATIVE_IOS_DESTINATION"
 node "$APP_DIR/scripts/ios-host-preflight.mjs"
-pnpm --dir "$REPO_ROOT" --filter '@solid-native/native-e2e...' build
+pnpm --dir "$REPO_ROOT" --filter '@solidnative-dev/native-e2e...' build
 (
   cd "$IOS_DIR"
   pod install

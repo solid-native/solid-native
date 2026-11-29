@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -12,18 +12,18 @@ import {
   useSafeAreaFrame,
   useSafeAreaInsets,
   type SafeAreaMetrics,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   createCausalTelemetry,
   type CausalTelemetryRecord,
-} from "@solid-native/observability";
-import { type NativeApplication } from "@solid-native/renderer";
+} from "@solidnative-dev/observability";
+import { type NativeApplication } from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 
 const READY_TEXT = "Solid Native safe area ready";
 const SAFE_VIEW_LABEL = "Solid Native safe area view";

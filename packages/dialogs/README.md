@@ -1,19 +1,19 @@
-# `@solid-native/dialogs`
+# `@solidnative-dev/dialogs`
 
 This package exposes validated, promise-based native alerts without evaluating
 React Native's `Alert.js` or mounting a React component tree. It has three
 deliberately separate layers:
 
-- `@solid-native/dialogs` is the framework-neutral request/result contract and
+- `@solidnative-dev/dialogs` is the framework-neutral request/result contract and
   adapter validator.
-- `@solid-native/dialogs/react-native` drives React Native 0.87's pinned
+- `@solidnative-dev/dialogs/react-native` drives React Native 0.87's pinned
   `DialogManagerAndroid` and `AlertManager` TurboModules directly.
-- `@solid-native/dialogs/solid` binds pending results to the current Solid owner
+- `@solidnative-dev/dialogs/solid` binds pending results to the current Solid owner
   and records button presses and dismissals as privacy-safe causal inputs.
 
 ```ts
-import { createReactNativeAlertService } from "@solid-native/dialogs/react-native";
-import { createAlertController } from "@solid-native/dialogs/solid";
+import { createReactNativeAlertService } from "@solidnative-dev/dialogs/react-native";
+import { createAlertController } from "@solidnative-dev/dialogs/solid";
 
 const alerts = createAlertController(createReactNativeAlertService());
 const result = await alerts.show({
@@ -54,7 +54,7 @@ button identities are never attached to causal telemetry.
 Run the Android physical Release gate on one attached, unlocked device with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:alert:test
+pnpm --filter @solidnative-dev/native-e2e android:alert:test
 ```
 
 The gate presents two real operating-system dialogs on the Pixel: it taps the

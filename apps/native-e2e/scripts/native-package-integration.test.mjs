@@ -8,8 +8,8 @@ import {
   VERIFIED_HERMES_COMPILER_VERSION,
   VERIFIED_REACT_NATIVE_PACKAGE_VERSION,
   VERIFIED_REACT_NATIVE_RUNTIME_VERSION,
-} from "@solid-native/cli";
-import { REACT_NATIVE_0_88_BACKEND } from "@solid-native/fabric-host";
+} from "@solidnative-dev/cli";
+import { REACT_NATIVE_0_88_BACKEND } from "@solidnative-dev/fabric-host";
 
 const require = createRequire(new URL("../package.json", import.meta.url));
 
@@ -109,7 +109,7 @@ test("resolves the iOS podspec through the installed Fabric Host package", () =>
     read("../../../packages/fabric-host/package.json"),
   );
   const resolvedPodspec = realpathSync(
-    require.resolve("@solid-native/fabric-host/ios-podspec"),
+    require.resolve("@solidnative-dev/fabric-host/ios-podspec"),
   );
   const sourcePodspec = realpathSync(
     new URL(
@@ -125,7 +125,7 @@ test("resolves the iOS podspec through the installed Fabric Host package", () =>
   assert.equal(resolvedPodspec, sourcePodspec);
   assert.match(
     podfile,
-    /require\.resolve\([\s\S]*"@solid-native\/fabric-host\/ios-podspec"/,
+    /require\.resolve\([\s\S]*"@solidnative-dev\/fabric-host\/ios-podspec"/,
   );
   assert.match(podfile, /--preserve-symlinks/);
   assert.match(podfile, /relative_path_from\(Pathname\.new\(__dir__\)\)/);

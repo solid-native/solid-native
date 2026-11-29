@@ -6,11 +6,11 @@ Solid Native reuses React Native's native autolinking, Codegen, TurboModules, an
 
 React Native packages fall into three clear categories in Solid Native:
 
-| Package category                                                          | Works directly? | How Solid Native integrates it                                     |
-| :------------------------------------------------------------------------ | :-------------- | :----------------------------------------------------------------- |
-| **Pure native TurboModules** (storage, biometrics, crypto, notifications) | **Yes**         | Autolinked normally; call via generated typed Solid bindings       |
-| **Native Fabric components** (screens, safe area, camera, maps)           | **Yes**         | Autolinked natively; exposed via typed Solid descriptors           |
-| **React JS wrappers & UI kits** (importing `react` or React hooks)        | **No**          | Replace the thin JS layer with a Solid adapter (`@solid-native/*`) |
+| Package category                                                          | Works directly? | How Solid Native integrates it                                        |
+| :------------------------------------------------------------------------ | :-------------- | :-------------------------------------------------------------------- |
+| **Pure native TurboModules** (storage, biometrics, crypto, notifications) | **Yes**         | Autolinked normally; call via generated typed Solid bindings          |
+| **Native Fabric components** (screens, safe area, camera, maps)           | **Yes**         | Autolinked natively; exposed via typed Solid descriptors              |
+| **React JS wrappers & UI kits** (importing `react` or React hooks)        | **No**          | Replace the thin JS layer with a Solid adapter (`@solidnative-dev/*`) |
 
 ## Generating typed Solid bindings
 
@@ -49,7 +49,7 @@ The compatibility check confirms that:
 
 Common mobile capabilities already ship as owner-safe Solid adapters with zero React runtime imports:
 
-- **Storage & secrets:** `@solid-native/storage`, `@solid-native/secure-storage`
-- **Networking & links:** `@solid-native/networking`, `@solid-native/linking`, `@solid-native/sharing`
-- **Media & device:** `@solid-native/camera`, `@solid-native/images`, `@solid-native/notifications`, `@solid-native/vibration`
-- **UI & system:** `@solid-native/navigation`, `@solid-native/dialogs`, `@solid-native/clipboard`, `@solid-native/localization`, `@solid-native/accessibility`
+- **Storage & secrets:** `@solidnative-dev/storage`, `@solidnative-dev/secure-storage`
+- **Networking & links:** `@solidnative-dev/networking`, `@solidnative-dev/linking`, `@solidnative-dev/sharing`
+- **Media & device:** `@solidnative-dev/camera`, `@solidnative-dev/images`, `@solidnative-dev/notifications`, `@solidnative-dev/vibration`
+- **UI & system:** `@solidnative-dev/navigation`, `@solidnative-dev/dialogs`, `@solidnative-dev/clipboard`, `@solidnative-dev/localization`, `@solidnative-dev/accessibility`

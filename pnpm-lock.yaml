@@ -250,70 +250,70 @@ importers:
       "@react-native-async-storage/async-storage":
         specifier: 3.1.1
         version: 3.1.1(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.9.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.14)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
-      "@solid-native/accessibility":
+      "@solidnative-dev/accessibility":
         specifier: workspace:^
         version: link:../../packages/accessibility
-      "@solid-native/animation":
+      "@solidnative-dev/animation":
         specifier: workspace:^
         version: link:../../packages/animation
-      "@solid-native/camera":
+      "@solidnative-dev/camera":
         specifier: workspace:^
         version: link:../../packages/camera
-      "@solid-native/clipboard":
+      "@solidnative-dev/clipboard":
         specifier: workspace:^
         version: link:../../packages/clipboard
-      "@solid-native/core":
+      "@solidnative-dev/core":
         specifier: workspace:^
         version: link:../../packages/core
-      "@solid-native/devtools":
+      "@solidnative-dev/devtools":
         specifier: workspace:^
         version: link:../../packages/devtools
-      "@solid-native/dialogs":
+      "@solidnative-dev/dialogs":
         specifier: workspace:^
         version: link:../../packages/dialogs
-      "@solid-native/fabric-host":
+      "@solidnative-dev/fabric-host":
         specifier: workspace:^
         version: link:../../packages/fabric-host
-      "@solid-native/host-contract":
+      "@solidnative-dev/host-contract":
         specifier: workspace:^
         version: link:../../packages/host-contract
-      "@solid-native/images":
+      "@solidnative-dev/images":
         specifier: workspace:^
         version: link:../../packages/images
-      "@solid-native/localization":
+      "@solidnative-dev/localization":
         specifier: workspace:^
         version: link:../../packages/localization
-      "@solid-native/metro":
+      "@solidnative-dev/metro":
         specifier: workspace:^
         version: link:../../packages/metro
-      "@solid-native/navigation":
+      "@solidnative-dev/navigation":
         specifier: workspace:^
         version: link:../../packages/navigation
-      "@solid-native/networking":
+      "@solidnative-dev/networking":
         specifier: workspace:^
         version: link:../../packages/networking
-      "@solid-native/notifications":
+      "@solidnative-dev/notifications":
         specifier: workspace:^
         version: link:../../packages/notifications
-      "@solid-native/observability":
+      "@solidnative-dev/observability":
         specifier: workspace:^
         version: link:../../packages/observability
-      "@solid-native/renderer":
+      "@solidnative-dev/renderer":
         specifier: workspace:^
         version: link:../../packages/renderer
-      "@solid-native/runtime":
+      "@solidnative-dev/runtime":
         specifier: workspace:^
         version: link:../../packages/runtime
-      "@solid-native/secure-storage":
+      "@solidnative-dev/secure-storage":
         specifier: workspace:^
         version: link:../../packages/secure-storage
-      "@solid-native/sharing":
+      "@solidnative-dev/sharing":
         specifier: workspace:^
         version: link:../../packages/sharing
-      "@solid-native/storage":
+      "@solidnative-dev/storage":
         specifier: workspace:^
         version: link:../../packages/storage
-      "@solid-native/vibration":
+      "@solidnative-dev/vibration":
         specifier: workspace:^
         version: link:../../packages/vibration
       react:
@@ -374,10 +374,10 @@ importers:
       "@react-native/metro-config":
         specifier: 0.88.1
         version: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
-      "@solid-native/cli":
+      "@solidnative-dev/cli":
         specifier: workspace:^
         version: link:../../packages/cli
-      "@solid-native/codegen":
+      "@solidnative-dev/codegen":
         specifier: workspace:^
         version: link:../../packages/codegen
       "@types/react":
@@ -392,23 +392,23 @@ importers:
 
   apps/native-sandbox:
     dependencies:
-      "@solid-native/core":
+      "@solidnative-dev/core":
         specifier: workspace:^
         version: link:../../packages/core
-      "@solid-native/navigation":
+      "@solidnative-dev/navigation":
         specifier: workspace:^
         version: link:../../packages/navigation
-      "@solid-native/renderer":
+      "@solidnative-dev/renderer":
         specifier: workspace:^
         version: link:../../packages/renderer
-      "@solid-native/testing":
+      "@solidnative-dev/testing":
         specifier: workspace:^
         version: link:../../packages/testing
       solid-js:
         specifier: 2.0.4
         version: 2.0.4
     devDependencies:
-      "@solid-native/compiler":
+      "@solidnative-dev/compiler":
         specifier: workspace:^
         version: link:../../packages/compiler
       "@types/node":
@@ -417,10 +417,10 @@ importers:
 
   packages/accessibility:
     dependencies:
-      "@solid-native/core":
+      "@solidnative-dev/core":
         specifier: workspace:*
         version: link:../core
-      "@solid-native/react-native-compat":
+      "@solidnative-dev/react-native-compat":
         specifier: workspace:*
         version: link:../react-native-compat
     devDependencies:
@@ -430,10 +430,10 @@ importers:
 
   packages/animation:
     dependencies:
-      "@solid-native/fabric-host":
+      "@solidnative-dev/fabric-host":
         specifier: workspace:*
         version: link:../fabric-host
-      "@solid-native/renderer":
+      "@solidnative-dev/renderer":
         specifier: workspace:*
         version: link:../renderer
     devDependencies:
@@ -443,10 +443,10 @@ importers:
 
   packages/camera:
     dependencies:
-      "@solid-native/core":
+      "@solidnative-dev/core":
         specifier: workspace:*
         version: link:../core
-      "@solid-native/fabric-host":
+      "@solidnative-dev/fabric-host":
         specifier: workspace:*
         version: link:../fabric-host
     devDependencies:
@@ -471,13 +471,13 @@ importers:
       "@react-native-community/cli":
         specifier: 20.2.0
         version: 20.2.0(supports-color@8.1.1)(typescript@5.9.3)
-      "@solid-native/codegen":
+      "@solidnative-dev/codegen":
         specifier: workspace:*
         version: link:../codegen
-      "@solid-native/observability":
+      "@solidnative-dev/observability":
         specifier: workspace:*
         version: link:../observability
-      "@solid-native/react-native-compat":
+      "@solidnative-dev/react-native-compat":
         specifier: workspace:*
         version: link:../react-native-compat
       stacktrace-parser:
@@ -490,10 +490,10 @@ importers:
 
   packages/clipboard:
     dependencies:
-      "@solid-native/core":
+      "@solidnative-dev/core":
         specifier: workspace:*
         version: link:../core
-      "@solid-native/react-native-compat":
+      "@solidnative-dev/react-native-compat":
         specifier: workspace:*
         version: link:../react-native-compat
     devDependencies:
@@ -506,7 +506,7 @@ importers:
       "@react-native/codegen":
         specifier: 0.88.1
         version: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))
-      "@solid-native/host-contract":
+      "@solidnative-dev/host-contract":
         specifier: workspace:*
         version: link:../host-contract
     devDependencies:
@@ -528,10 +528,10 @@ importers:
 
   packages/core:
     dependencies:
-      "@solid-native/host-contract":
+      "@solidnative-dev/host-contract":
         specifier: workspace:*
         version: link:../host-contract
-      "@solid-native/renderer":
+      "@solidnative-dev/renderer":
         specifier: workspace:*
         version: link:../renderer
     devDependencies:
@@ -541,17 +541,17 @@ importers:
 
   packages/devtools:
     dependencies:
-      "@solid-native/core":
+      "@solidnative-dev/core":
         specifier: workspace:*
         version: link:../core
-      "@solid-native/networking":
+      "@solidnative-dev/networking":
         specifier: workspace:*
         version: link:../networking
-      "@solid-native/observability":
+      "@solidnative-dev/observability":
         specifier: workspace:*
         version: link:../observability
     devDependencies:
-      "@solid-native/testing":
+      "@solidnative-dev/testing":
         specifier: workspace:*
         version: link:../testing
       solid-js:
@@ -560,10 +560,10 @@ importers:
 
   packages/dialogs:
     dependencies:
-      "@solid-native/core":
+      "@solidnative-dev/core":
         specifier: workspace:*
         version: link:../core
-      "@solid-native/react-native-compat":
+      "@solidnative-dev/react-native-compat":
         specifier: workspace:*
         version: link:../react-native-compat
     devDependencies:
@@ -576,10 +576,10 @@ importers:
       "@react-native/normalize-colors":
         specifier: 0.88.1
         version: 0.88.1
-      "@solid-native/host-contract":
+      "@solidnative-dev/host-contract":
         specifier: workspace:*
         version: link:../host-contract
-      "@solid-native/react-native-compat":
+      "@solidnative-dev/react-native-compat":
         specifier: workspace:*
         version: link:../react-native-compat
 
@@ -587,10 +587,10 @@ importers:
 
   packages/images:
     dependencies:
-      "@solid-native/core":
+      "@solidnative-dev/core":
         specifier: workspace:*
         version: link:../core
-      "@solid-native/react-native-compat":
+      "@solidnative-dev/react-native-compat":
         specifier: workspace:*
         version: link:../react-native-compat
     devDependencies:
@@ -600,7 +600,7 @@ importers:
 
   packages/localization:
     dependencies:
-      "@solid-native/react-native-compat":
+      "@solidnative-dev/react-native-compat":
         specifier: workspace:*
         version: link:../react-native-compat
 
@@ -612,7 +612,7 @@ importers:
       "@jridgewell/trace-mapping":
         specifier: 0.3.31
         version: 0.3.31
-      "@solid-native/compiler":
+      "@solidnative-dev/compiler":
         specifier: workspace:^
         version: link:../compiler
       metro-transform-worker:
@@ -624,13 +624,13 @@ importers:
 
   packages/navigation:
     dependencies:
-      "@solid-native/core":
+      "@solidnative-dev/core":
         specifier: workspace:*
         version: link:../core
-      "@solid-native/host-contract":
+      "@solidnative-dev/host-contract":
         specifier: workspace:*
         version: link:../host-contract
-      "@solid-native/renderer":
+      "@solidnative-dev/renderer":
         specifier: workspace:*
         version: link:../renderer
       "@tanstack/history":
@@ -649,10 +649,10 @@ importers:
 
   packages/networking:
     dependencies:
-      "@solid-native/core":
+      "@solidnative-dev/core":
         specifier: workspace:*
         version: link:../core
-      "@solid-native/react-native-compat":
+      "@solidnative-dev/react-native-compat":
         specifier: workspace:*
         version: link:../react-native-compat
     devDependencies:
@@ -662,7 +662,7 @@ importers:
 
   packages/notifications:
     dependencies:
-      "@solid-native/core":
+      "@solidnative-dev/core":
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -676,15 +676,15 @@ importers:
 
   packages/renderer:
     dependencies:
-      "@solid-native/host-contract":
-        specifier: workspace:*
-        version: link:../host-contract
-      "@solid-native/observability":
-        specifier: workspace:*
-        version: link:../observability
       "@solidjs/universal":
         specifier: 2.0.4
         version: 2.0.4(solid-js@2.0.4)
+      "@solidnative-dev/host-contract":
+        specifier: workspace:*
+        version: link:../host-contract
+      "@solidnative-dev/observability":
+        specifier: workspace:*
+        version: link:../observability
     devDependencies:
       solid-js:
         specifier: 2.0.4
@@ -692,19 +692,19 @@ importers:
 
   packages/runtime:
     dependencies:
-      "@solid-native/fabric-host":
+      "@solidnative-dev/fabric-host":
         specifier: workspace:*
         version: link:../fabric-host
-      "@solid-native/host-contract":
+      "@solidnative-dev/host-contract":
         specifier: workspace:*
         version: link:../host-contract
-      "@solid-native/observability":
+      "@solidnative-dev/observability":
         specifier: workspace:*
         version: link:../observability
-      "@solid-native/react-native-compat":
+      "@solidnative-dev/react-native-compat":
         specifier: workspace:*
         version: link:../react-native-compat
-      "@solid-native/renderer":
+      "@solidnative-dev/renderer":
         specifier: workspace:*
         version: link:../renderer
     devDependencies:
@@ -714,10 +714,10 @@ importers:
 
   packages/secure-storage:
     dependencies:
-      "@solid-native/core":
+      "@solidnative-dev/core":
         specifier: workspace:*
         version: link:../core
-      "@solid-native/react-native-compat":
+      "@solidnative-dev/react-native-compat":
         specifier: workspace:*
         version: link:../react-native-compat
     devDependencies:
@@ -727,10 +727,10 @@ importers:
 
   packages/sharing:
     dependencies:
-      "@solid-native/core":
+      "@solidnative-dev/core":
         specifier: workspace:*
         version: link:../core
-      "@solid-native/react-native-compat":
+      "@solidnative-dev/react-native-compat":
         specifier: workspace:*
         version: link:../react-native-compat
     devDependencies:
@@ -742,60 +742,60 @@ importers:
 
   packages/testing:
     dependencies:
-      "@solid-native/accessibility":
-        specifier: workspace:*
-        version: link:../accessibility
-      "@solid-native/camera":
-        specifier: workspace:*
-        version: link:../camera
-      "@solid-native/clipboard":
-        specifier: workspace:*
-        version: link:../clipboard
-      "@solid-native/compiler":
-        specifier: workspace:^
-        version: link:../compiler
-      "@solid-native/core":
-        specifier: workspace:*
-        version: link:../core
-      "@solid-native/dialogs":
-        specifier: workspace:*
-        version: link:../dialogs
-      "@solid-native/host-contract":
-        specifier: workspace:*
-        version: link:../host-contract
-      "@solid-native/images":
-        specifier: workspace:*
-        version: link:../images
-      "@solid-native/navigation":
-        specifier: workspace:*
-        version: link:../navigation
-      "@solid-native/networking":
-        specifier: workspace:*
-        version: link:../networking
-      "@solid-native/notifications":
-        specifier: workspace:*
-        version: link:../notifications
-      "@solid-native/observability":
-        specifier: workspace:*
-        version: link:../observability
-      "@solid-native/renderer":
-        specifier: workspace:*
-        version: link:../renderer
-      "@solid-native/runtime":
-        specifier: workspace:*
-        version: link:../runtime
-      "@solid-native/secure-storage":
-        specifier: workspace:*
-        version: link:../secure-storage
-      "@solid-native/sharing":
-        specifier: workspace:*
-        version: link:../sharing
-      "@solid-native/vibration":
-        specifier: workspace:*
-        version: link:../vibration
       "@solidjs/diagnostics":
         specifier: 2.0.4
         version: 2.0.4(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)
+      "@solidnative-dev/accessibility":
+        specifier: workspace:*
+        version: link:../accessibility
+      "@solidnative-dev/camera":
+        specifier: workspace:*
+        version: link:../camera
+      "@solidnative-dev/clipboard":
+        specifier: workspace:*
+        version: link:../clipboard
+      "@solidnative-dev/compiler":
+        specifier: workspace:^
+        version: link:../compiler
+      "@solidnative-dev/core":
+        specifier: workspace:*
+        version: link:../core
+      "@solidnative-dev/dialogs":
+        specifier: workspace:*
+        version: link:../dialogs
+      "@solidnative-dev/host-contract":
+        specifier: workspace:*
+        version: link:../host-contract
+      "@solidnative-dev/images":
+        specifier: workspace:*
+        version: link:../images
+      "@solidnative-dev/navigation":
+        specifier: workspace:*
+        version: link:../navigation
+      "@solidnative-dev/networking":
+        specifier: workspace:*
+        version: link:../networking
+      "@solidnative-dev/notifications":
+        specifier: workspace:*
+        version: link:../notifications
+      "@solidnative-dev/observability":
+        specifier: workspace:*
+        version: link:../observability
+      "@solidnative-dev/renderer":
+        specifier: workspace:*
+        version: link:../renderer
+      "@solidnative-dev/runtime":
+        specifier: workspace:*
+        version: link:../runtime
+      "@solidnative-dev/secure-storage":
+        specifier: workspace:*
+        version: link:../secure-storage
+      "@solidnative-dev/sharing":
+        specifier: workspace:*
+        version: link:../sharing
+      "@solidnative-dev/vibration":
+        specifier: workspace:*
+        version: link:../vibration
     devDependencies:
       "@types/node":
         specifier: ^26.2.0
@@ -806,7 +806,7 @@ importers:
 
   packages/vibration:
     dependencies:
-      "@solid-native/react-native-compat":
+      "@solidnative-dev/react-native-compat":
         specifier: workspace:*
         version: link:../react-native-compat
     devDependencies:

@@ -1,7 +1,7 @@
 import type { TelemetryAttributes } from "./index.js";
 
 /**
- * Structural match for `@solid-native/cli`'s `NativeAuthorizedRelease`.
+ * Structural match for `@solidnative-dev/cli`'s `NativeAuthorizedRelease`.
  * Production sessions require the verifier's input-complete form rather than
  * an envelope-only authorization.
  */

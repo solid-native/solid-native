@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 delete process.env.SOLID_NATIVE_REACT_CONTROL;
 const applicationRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const { getDefaultConfig } = require("@react-native/metro-config");
-const worker = require("@solid-native/metro/transform-worker");
+const worker = require("@solidnative-dev/metro/transform-worker");
 const vlq = require("vlq");
 
 test("does not expose a Babel Solid compiler fallback", () => {
@@ -39,8 +39,8 @@ function decodeFunctionMap(functionMap) {
 
 test("runs Solid universal OXC before Metro and composes source maps", async () => {
   const filename = join(applicationRoot, "fixture.tsx");
-  const source = `/** @jsxImportSource @solid-native/core */
-import { Text } from "@solid-native/core";
+  const source = `/** @jsxImportSource @solidnative-dev/core */
+import { Text } from "@solidnative-dev/core";
 type Props = { count: number };
 export const Counter = (props: Props) => <Text>solid-native:source-map-probe {props.count}</Text>;
 `;
@@ -66,7 +66,7 @@ export const Counter = (props: Props) => <Text>solid-native:source-map-probe {pr
   assert.doesNotMatch(output.code, /<Text>/);
   assert.equal(
     result.dependencies.some(
-      (dependency) => dependency.name === "@solid-native/renderer",
+      (dependency) => dependency.name === "@solidnative-dev/renderer",
     ),
     true,
   );

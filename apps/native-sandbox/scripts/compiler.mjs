@@ -1,1 +1,1 @@
-export { compileSolidNativeModule as compileSolidNative } from "@solid-native/compiler";
+export { compileSolidNativeModule as compileSolidNative } from "@solidnative-dev/compiler";

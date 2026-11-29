@@ -390,7 +390,7 @@ async function commonInputs(
       "main.tsx",
     ]),
     (source) =>
-      source.includes("@solid-native/runtime") &&
+      source.includes("@solidnative-dev/runtime") &&
       (source.includes("startNativeApplication") ||
         (source.includes("createNativeFabricHost") &&
           source.includes("startApplication"))),
@@ -587,42 +587,45 @@ export async function createNativeFingerprint(
     "@react-native/gradle-plugin",
     VERIFIED_REACT_NATIVE_VERSION,
   );
-  const coreDeclaration = requireDeclaration(manifest, "@solid-native/core");
+  const coreDeclaration = requireDeclaration(manifest, "@solidnative-dev/core");
   const fabricHostDeclaration = requireDeclaration(
     manifest,
-    "@solid-native/fabric-host",
+    "@solidnative-dev/fabric-host",
   );
   const runtimeDeclaration = requireDeclaration(
     manifest,
-    "@solid-native/runtime",
+    "@solidnative-dev/runtime",
   );
-  const metroDeclaration = requireDeclaration(manifest, "@solid-native/metro");
+  const metroDeclaration = requireDeclaration(
+    manifest,
+    "@solidnative-dev/metro",
+  );
 
   const [corePackage, fabricHostPackage, runtimePackage, metroPackage] =
     await Promise.all([
-      installedPackage(projectRoot, "@solid-native/core", coreDeclaration),
+      installedPackage(projectRoot, "@solidnative-dev/core", coreDeclaration),
       installedPackage(
         projectRoot,
-        "@solid-native/fabric-host",
+        "@solidnative-dev/fabric-host",
         fabricHostDeclaration,
       ),
       installedPackage(
         projectRoot,
-        "@solid-native/runtime",
+        "@solidnative-dev/runtime",
         runtimeDeclaration,
       ),
-      installedPackage(projectRoot, "@solid-native/metro", metroDeclaration),
+      installedPackage(projectRoot, "@solidnative-dev/metro", metroDeclaration),
     ]);
   const compilerPackage = await resolvedDependencyPackage(
     metroPackage,
-    "@solid-native/compiler",
+    "@solidnative-dev/compiler",
   );
   if (
     corePackage.version !== fabricHostPackage.version ||
     corePackage.version !== runtimePackage.version
   ) {
     throw new TypeError(
-      `Installed @solid-native/core ${corePackage.version}, @solid-native/fabric-host ${fabricHostPackage.version}, and @solid-native/runtime ${runtimePackage.version} do not match.`,
+      `Installed @solidnative-dev/core ${corePackage.version}, @solidnative-dev/fabric-host ${fabricHostPackage.version}, and @solidnative-dev/runtime ${runtimePackage.version} do not match.`,
     );
   }
   const runtime = {
@@ -636,11 +639,11 @@ export async function createNativeFingerprint(
     solidNativeCompiler: compilerPackage.version,
   };
   const common = await commonInputs(projectRoot, [
-    { ...corePackage, name: "@solid-native/core" },
-    { ...fabricHostPackage, name: "@solid-native/fabric-host" },
-    { ...runtimePackage, name: "@solid-native/runtime" },
-    { ...metroPackage, name: "@solid-native/metro" },
-    { ...compilerPackage, name: "@solid-native/compiler" },
+    { ...corePackage, name: "@solidnative-dev/core" },
+    { ...fabricHostPackage, name: "@solidnative-dev/fabric-host" },
+    { ...runtimePackage, name: "@solidnative-dev/runtime" },
+    { ...metroPackage, name: "@solidnative-dev/metro" },
+    { ...compilerPackage, name: "@solidnative-dev/compiler" },
   ]);
   const requested = options.platform ?? "all";
   const platforms: readonly Exclude<NativeFingerprintPlatform, "all">[] =

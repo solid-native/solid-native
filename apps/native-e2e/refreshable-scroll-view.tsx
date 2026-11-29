@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -8,18 +8,18 @@ import {
   Text,
   View,
   type ScrollViewHandle,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   createSignal,
   type NativeApplication,
   type NativeNode,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 import { onCleanup } from "solid-js";
 
 const READY_TEXT = "Solid Native pull to refresh ready";

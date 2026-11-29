@@ -13,7 +13,7 @@ import {
   type NativeHost,
   type SurfaceId,
   type SurfaceOptions,
-} from "@solid-native/host-contract";
+} from "@solidnative-dev/host-contract";
 
 import {
   commitNativeHostTransaction,

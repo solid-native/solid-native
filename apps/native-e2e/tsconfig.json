@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "jsx": "preserve",
-    "jsxImportSource": "@solid-native/core",
+    "jsxImportSource": "@solidnative-dev/core",
     "customConditions": ["react-native-legacy-deep-imports"],
     "noEmit": true,
     "types": ["react-native"]

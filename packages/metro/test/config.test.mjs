@@ -9,7 +9,7 @@ const {
   createSolidNativeFullReloadPattern,
   createSolidNativeMetroResolver,
   solidNativeTransformWorkerPath,
-} = require("@solid-native/metro");
+} = require("@solidnative-dev/metro");
 
 test("exports a resolvable Metro transform worker", () => {
   assert.equal(isAbsolute(solidNativeTransformWorkerPath), true);
@@ -36,13 +36,13 @@ test("canonicalizes Metro imports onto one browser Solid runtime", () => {
   resolveRequest(context, "@solidjs/signals", "android");
   resolveRequest(context, "@solidjs/signals/attribution", "android");
   resolveRequest(context, "@solidjs/universal", "android");
-  resolveRequest(context, "@solid-native/renderer", "android");
+  resolveRequest(context, "@solidnative-dev/renderer", "android");
 
   assert.match(requested[0], /solid-js\/dist\/solid\.js$/);
   assert.match(requested[1], /@solidjs\/signals\/dist\/prod\/index\.js$/);
   assert.match(requested[2], /@solidjs\/signals\/dist\/prod\/attribution\.js$/);
   assert.match(requested[3], /@solidjs\/universal\/dist\/universal\.js$/);
-  assert.equal(requested[4], "@solid-native/renderer");
+  assert.equal(requested[4], "@solidnative-dev/renderer");
 
   const developmentContext = { ...context, dev: true };
   resolveRequest(developmentContext, "solid-js", "ios");
@@ -68,19 +68,19 @@ test("loads the diagnostic root only for development bundles", () => {
   const context = {
     dev: false,
     resolveRequest(_context, moduleName) {
-      assert.equal(moduleName, "@solid-native/devtools/root");
+      assert.equal(moduleName, "@solidnative-dev/devtools/root");
       return { type: "sourceFile", filePath: productionRoot };
     },
   };
 
   assert.deepEqual(
-    resolveRequest(context, "@solid-native/devtools/root", "android"),
+    resolveRequest(context, "@solidnative-dev/devtools/root", "android"),
     { type: "sourceFile", filePath: productionRoot },
   );
   assert.deepEqual(
     resolveRequest(
       { ...context, dev: true },
-      "@solid-native/devtools/root",
+      "@solidnative-dev/devtools/root",
       "ios",
     ),
     {
@@ -95,9 +95,9 @@ test("loads the diagnostic root only for development bundles", () => {
       resolveRequest(
         {
           dev: true,
-          resolveRequest: () => "@solid-native/devtools/root",
+          resolveRequest: () => "@solidnative-dev/devtools/root",
         },
-        "@solid-native/devtools/root",
+        "@solidnative-dev/devtools/root",
         "android",
       ),
     /reviewed production shim/u,
@@ -114,7 +114,7 @@ test("loads Solid diagnostics capture only for development bundles", () => {
   const context = {
     dev: false,
     resolveRequest(_context, moduleName) {
-      assert.equal(moduleName, "@solid-native/devtools/solid-diagnostics");
+      assert.equal(moduleName, "@solidnative-dev/devtools/solid-diagnostics");
       return { type: "sourceFile", filePath: productionService };
     },
   };
@@ -122,7 +122,7 @@ test("loads Solid diagnostics capture only for development bundles", () => {
   assert.deepEqual(
     resolveRequest(
       context,
-      "@solid-native/devtools/solid-diagnostics",
+      "@solidnative-dev/devtools/solid-diagnostics",
       "android",
     ),
     { type: "sourceFile", filePath: productionService },
@@ -130,7 +130,7 @@ test("loads Solid diagnostics capture only for development bundles", () => {
   assert.deepEqual(
     resolveRequest(
       { ...context, dev: true },
-      "@solid-native/devtools/solid-diagnostics",
+      "@solidnative-dev/devtools/solid-diagnostics",
       "ios",
     ),
     {
@@ -155,19 +155,19 @@ test("instruments native networking only for development bundles", () => {
   const context = {
     dev: false,
     resolveRequest(_context, moduleName) {
-      assert.equal(moduleName, "@solid-native/devtools/network-service");
+      assert.equal(moduleName, "@solidnative-dev/devtools/network-service");
       return { type: "sourceFile", filePath: productionService };
     },
   };
 
   assert.deepEqual(
-    resolveRequest(context, "@solid-native/devtools/network-service", "ios"),
+    resolveRequest(context, "@solidnative-dev/devtools/network-service", "ios"),
     { type: "sourceFile", filePath: productionService },
   );
   assert.deepEqual(
     resolveRequest(
       { ...context, dev: true },
-      "@solid-native/devtools/network-service",
+      "@solidnative-dev/devtools/network-service",
       "android",
     ),
     {

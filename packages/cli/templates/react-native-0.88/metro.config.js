@@ -3,7 +3,7 @@ const {
   createSolidNativeFullReloadPattern,
   createSolidNativeMetroResolver,
   solidNativeTransformWorkerPath,
-} = require("@solid-native/metro");
+} = require("@solidnative-dev/metro");
 
 module.exports = mergeConfig(getDefaultConfig(__dirname), {
   transformerPath: solidNativeTransformWorkerPath,

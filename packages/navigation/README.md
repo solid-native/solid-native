@@ -1,4 +1,4 @@
-# `@solid-native/navigation`
+# `@solidnative-dev/navigation`
 
 TanStack Router owns route matching, params, loaders, redirects, and navigation
 state. `createTanStackNativeHistory` implements its pinned framework-neutral
@@ -650,7 +650,7 @@ coordinator. The changed iOS entrypoint is conservatively `native-integrated`
 until its complete signed-device process reruns.
 
 The Pixel product phase now also persists its opaque session through a
-Solid-owned `@solid-native/secure-storage` controller before navigation is
+Solid-owned `@solidnative-dev/secure-storage` controller before navigation is
 allowed to leave login. After that composed flow tears down, the runner
 force-stops the process and cold-opens `/protected` in a distinct process. Its
 async `beforeLoad` restores the exact Android Keystore-backed credential before
@@ -725,7 +725,7 @@ restoration, UIKit appearance, asynchronous image-ownership suite and a focused
 auth/link/interruption/stack/sheet composition process. The exercised Android
 and iOS screens surfaces are device-verified.
 
-`@solid-native/navigation` declares 4.27.0 as an exact peer and ships both the
+`@solidnative-dev/navigation` declares 4.27.0 as an exact peer and ships both the
 reviewed patch and a machine-readable backend contract. The supported CLI
 workflow installs both exact packages and materializes the immutable patch in
 the application:
@@ -829,7 +829,7 @@ prevents it from crossing a fresh navigation launch.
 An injected `NativeScrollRestoration` remains application-owned; dispose its
 storage observer and controller with the application shell after final flush.
 Selecting and configuring the actual platform store remains explicit
-application-shell policy; `@solid-native/storage/async-storage-3` supplies the
+application-shell policy; `@solidnative-dev/storage/async-storage-3` supplies the
 first validated wrapper-free AsyncStorage adapter for an injected generated
 native module.
 

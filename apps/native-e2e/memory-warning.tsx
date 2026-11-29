@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -9,24 +9,27 @@ import {
   Text,
   View,
   createMemoryWarningCount,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import type {
   HostCommitFrameEvent,
   HostCommitMountedEvent,
-} from "@solid-native/host-contract";
+} from "@solidnative-dev/host-contract";
 import {
   createCausalTelemetry,
   type CausalTelemetryRecord,
-} from "@solid-native/observability";
-import { createSignal, type NativeApplication } from "@solid-native/renderer";
+} from "@solidnative-dev/observability";
+import {
+  createSignal,
+  type NativeApplication,
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   type NativePlatformServices,
   waitForNativeSurface,
-} from "@solid-native/runtime";
-import { getReactNativePlatformServices } from "@solid-native/runtime/react-native";
+} from "@solidnative-dev/runtime";
+import { getReactNativePlatformServices } from "@solidnative-dev/runtime/react-native";
 import { createEffect } from "solid-js";
 
 const OUTPUT_COMPUTATION_NAME = "platform.memory-warning.output";

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createRoot, createSignal, flush } from "solid-js";
-import { createElement, mount } from "@solid-native/renderer";
-import { createNativeFabricHost } from "@solid-native/fabric-host";
+import { createElement, mount } from "@solidnative-dev/renderer";
+import { createNativeFabricHost } from "@solidnative-dev/fabric-host";
 
 import {
   UI_WORKLET_MAX_EXPRESSION_DEPTH,

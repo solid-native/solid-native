@@ -1,12 +1,12 @@
-# `@solid-native/sharing`
+# `@solidnative-dev/sharing`
 
 Validated system sharing for Solid Native applications. The package calls the
 pinned React Native 0.87 native modules directly and does not evaluate
 `Libraries/Share/Share.js`.
 
 ```ts
-import { createReactNativeShareService } from "@solid-native/sharing/react-native";
-import { createShareController } from "@solid-native/sharing/solid";
+import { createReactNativeShareService } from "@solidnative-dev/sharing/react-native";
+import { createShareController } from "@solidnative-dev/sharing/solid";
 
 const sharing = createShareController(createReactNativeShareService());
 const result = await sharing.share({
@@ -38,7 +38,7 @@ message, URL, subject, and activity type are never attached to causal metadata.
 Run the Android physical Release gate on one attached, unlocked device with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:sharing:test
+pnpm --filter @solidnative-dev/native-e2e android:sharing:test
 ```
 
 The gate opens two real Pixel sharesheets and physically selects a temporary

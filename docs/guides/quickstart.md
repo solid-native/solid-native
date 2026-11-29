@@ -30,7 +30,7 @@ pnpm ci:verify
 Try the OXC compiler and transactional renderer locally without a simulator or phone:
 
 ```sh
-pnpm --filter @solid-native/native-sandbox start
+pnpm --filter @solidnative-dev/native-sandbox start
 ```
 
 ## 3. Generate and verify a fresh standalone app

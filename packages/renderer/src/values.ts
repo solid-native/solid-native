@@ -1,4 +1,4 @@
-import type { HostProps, HostValue } from "@solid-native/host-contract";
+import type { HostProps, HostValue } from "@solidnative-dev/host-contract";
 
 export interface EventProperty {
   readonly name: string;

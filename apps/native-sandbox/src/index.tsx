@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import {
   CORE_COMPONENT_DESCRIPTORS,
   Pressable,
@@ -6,10 +6,10 @@ import {
   Text,
   View,
   type NativeNode,
-} from "@solid-native/core";
-import { NativeHistory, NativeStack } from "@solid-native/navigation";
-import { Loading, createSignal, mount } from "@solid-native/renderer";
-import { InMemoryHost } from "@solid-native/testing";
+} from "@solidnative-dev/core";
+import { NativeHistory, NativeStack } from "@solidnative-dev/navigation";
+import { Loading, createSignal, mount } from "@solidnative-dev/renderer";
+import { InMemoryHost } from "@solidnative-dev/testing";
 import { createMemo } from "solid-js";
 
 async function runSandbox(): Promise<void> {

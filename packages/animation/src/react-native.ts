@@ -2,7 +2,7 @@ import {
   nativeNodeHandle,
   nativeNodeRoot,
   type NativeNode,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 import {
   NativeFabricHost,
   supportsNativeUIWorkletAnimationCancellation,
@@ -16,7 +16,7 @@ import {
   type NativeFabricBinding,
   type NativeUIWorkletFrameStatistics,
   type NativeUIWorkletInfo,
-} from "@solid-native/fabric-host";
+} from "@solidnative-dev/fabric-host";
 
 import {
   UI_WORKLET_MAX_FRAME_INTERVAL_SAMPLES,

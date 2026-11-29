@@ -1,4 +1,4 @@
-import type { SolidNativeSchemaAudit } from "@solid-native/codegen";
+import type { SolidNativeSchemaAudit } from "@solidnative-dev/codegen";
 
 interface NativeCompatibilitySchemaAudit extends SolidNativeSchemaAudit {
   readonly inputs: readonly Readonly<{

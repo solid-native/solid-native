@@ -7,7 +7,7 @@ require Pod::Executable.execute_command('node', ['-p',
 solid_native_fabric_host_native_path = File.dirname(
   Pod::Executable.execute_command('node', ['--preserve-symlinks', '-p',
     'require.resolve(
-      "@solid-native/fabric-host/ios-podspec",
+      "@solidnative-dev/fabric-host/ios-podspec",
       {paths: [process.argv[1]]},
     )', __dir__]).strip
 )

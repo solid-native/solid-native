@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -8,20 +8,23 @@ import {
   Pressable,
   Text,
   View,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   createCausalTelemetry,
   type CausalTelemetryRecord,
-} from "@solid-native/observability";
-import { createSignal, type NativeApplication } from "@solid-native/renderer";
+} from "@solidnative-dev/observability";
+import {
+  createSignal,
+  type NativeApplication,
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
-import { createReactNativeClipboardService } from "@solid-native/clipboard/react-native";
-import { createClipboardController } from "@solid-native/clipboard/solid";
+} from "@solidnative-dev/runtime";
+import { createReactNativeClipboardService } from "@solidnative-dev/clipboard/react-native";
+import { createClipboardController } from "@solidnative-dev/clipboard/solid";
 
 const READY_TEXT = "Solid Native clipboard ready";
 const WRITE_PROOF_TEXT = "Private Solid Native clipboard write proof";

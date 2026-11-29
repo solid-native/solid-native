@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { CORE_COMPONENT_DESCRIPTORS, Text } from "@solid-native/core";
-import { createComponent } from "@solid-native/renderer";
+import { CORE_COMPONENT_DESCRIPTORS, Text } from "@solidnative-dev/core";
+import { createComponent } from "@solidnative-dev/renderer";
 import {
   createCausalTimeline,
   createSolidDiagnosticsDebugEnvelope,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 import {
   IncompatibleHostError,
   IncompatibleNativeBackendError,
@@ -41,7 +41,7 @@ import {
   startApplicationAsync,
   startNativeApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 
 import { InMemoryHost } from "../dist/index.js";
 import { createNativeDebugRequestHandler } from "../../runtime/dist/native-debug-handler.js";

@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -10,24 +10,24 @@ import {
   TextInput,
   View,
   createKeyboard,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   createSignal,
   effect,
   type NativeApplication,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
-import { getReactNativePlatformServices } from "@solid-native/runtime/react-native";
+} from "@solidnative-dev/runtime";
+import { getReactNativePlatformServices } from "@solidnative-dev/runtime/react-native";
 import {
   createSampledCausalTelemetry,
   type CausalOperationStarted,
   type CausalTelemetryRecord,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 const READY_TEXT = "Solid Native keyboard ready";
 const VISIBLE_TEXT = "Solid Native keyboard visible with positive metrics";

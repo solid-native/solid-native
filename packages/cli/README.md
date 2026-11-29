@@ -1,4 +1,4 @@
-# `@solid-native/cli`
+# `@solidnative-dev/cli`
 
 Local development CLI for project creation, native generation,
 autolinking/codegen, running, diagnostics, testing, builds, and upgrades. The
@@ -92,7 +92,7 @@ same command can be retried; an unexpected non-directory target fails closed,
 and a converted project remains available when dependency installation alone
 fails.
 
-`add navigation` installs the CLI-matched `@solid-native/navigation` release and
+`add navigation` installs the CLI-matched `@solidnative-dev/navigation` release and
 the exact verified `react-native-screens` backend. It copies the
 content-addressed patch shipped by the navigation package into the
 application, merges only its `pnpm-workspace.yaml` `patchedDependencies` entry, and reinstalls
@@ -616,7 +616,7 @@ run. A publication error rolls both artifacts back to their last good state.
 When
 `package.json` contains a `components`, `modules`, or `all` `codegenConfig`,
 successful native generation also parses that same spec through
-`@solid-native/codegen` and atomically writes
+`@solidnative-dev/codegen` and atomically writes
 `generated/<codegenConfig.name>.ts`. Component schemas produce typed Solid
 factories, props, command shims, and frozen host descriptors. Module schemas
 produce raw TurboModule ABI types, injected-registry resolvers, callable-surface
@@ -810,7 +810,7 @@ solid-native open ios dev.example.myapp 'dev.example.myapp://settings' --device 
 In this repository, build and dogfood it with:
 
 ```sh
-pnpm --filter @solid-native/cli build
+pnpm --filter @solidnative-dev/cli build
 node packages/cli/dist/bin.js doctor --cwd apps/native-e2e
 node packages/cli/dist/bin.js fingerprint --cwd apps/native-e2e
 node packages/cli/dist/bin.js start --cwd apps/native-e2e --dry-run

@@ -1,4 +1,4 @@
-# `@solid-native/core`
+# `@solidnative-dev/core`
 
 The first typed public primitives and their backend descriptors are implemented:
 View, Text, Image, Pressable, Button, ScrollView, RefreshableScrollView, TextInput,
@@ -381,7 +381,7 @@ or plain `{ uri, width?, height?, scale? }` records that are validated, copied,
 and frozen before transport; opaque numeric `require()` assets and React Native
 objects do not cross the Solid renderer boundary. Android vector resources use
 `drawableResource`; the upstream Fresco image-source path decodes raster data.
-`@solid-native/navigation` owns keyed Solid screen lifetimes and
+`@solidnative-dev/navigation` owns keyed Solid screen lifetimes and
 controlled-state reconciliation through `NativeTabs`.
 
 `Screen.preventNativeDismiss` exposes the pinned native screen container's

@@ -1,20 +1,20 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
-import { CORE_COMPONENT_DESCRIPTORS } from "@solid-native/core";
-import { createInspectableNetworkService } from "@solid-native/devtools/network-service";
-import { DevelopmentRoot } from "@solid-native/devtools/root";
-import { createDevelopmentSolidDiagnosticsController } from "@solid-native/devtools/solid-diagnostics";
-import { createReactNativeNetworkService } from "@solid-native/networking/react-native";
+import { CORE_COMPONENT_DESCRIPTORS } from "@solidnative-dev/core";
+import { createInspectableNetworkService } from "@solidnative-dev/devtools/network-service";
+import { DevelopmentRoot } from "@solidnative-dev/devtools/root";
+import { createDevelopmentSolidDiagnosticsController } from "@solidnative-dev/devtools/solid-diagnostics";
+import { createReactNativeNetworkService } from "@solidnative-dev/networking/react-native";
 import {
   createCausalTelemetry,
   createCausalTimeline,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 import {
   getNativeHostBinding,
   startNativeApplication,
-} from "@solid-native/runtime";
-import { createReactNativeCausalDebugTransport } from "@solid-native/runtime/react-native-causal-debug";
+} from "@solidnative-dev/runtime";
+import { createReactNativeCausalDebugTransport } from "@solidnative-dev/runtime/react-native-causal-debug";
 
 import { App } from "./App";
 

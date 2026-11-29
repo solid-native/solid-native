@@ -1,4 +1,4 @@
-import { createSampledCausalTelemetry } from "@solid-native/observability";
+import { createSampledCausalTelemetry } from "@solidnative-dev/observability";
 
 import { runProductWorkload } from "./product-workload-app";
 

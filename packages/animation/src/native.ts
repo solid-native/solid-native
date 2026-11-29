@@ -1,4 +1,7 @@
-import { flushNativeNodeMount, type NativeNode } from "@solid-native/renderer";
+import {
+  flushNativeNodeMount,
+  type NativeNode,
+} from "@solidnative-dev/renderer";
 import { getOwner, onCleanup, runWithOwner, type Accessor } from "solid-js";
 
 import {

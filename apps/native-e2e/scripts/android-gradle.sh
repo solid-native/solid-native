@@ -28,6 +28,6 @@ if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "$ANDROID_HOME" ]; then
   exit 1
 fi
 
-pnpm --dir "$repo_root" --filter '@solid-native/native-e2e...' build
+pnpm --dir "$repo_root" --filter '@solidnative-dev/native-e2e...' build
 cd "$android_dir"
 exec ./gradlew "$@"

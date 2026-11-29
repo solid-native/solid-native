@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -8,23 +8,23 @@ import {
   Pressable,
   Text,
   View,
-} from "@solid-native/core";
-import { createNotificationEvent } from "@solid-native/notifications/solid";
+} from "@solidnative-dev/core";
+import { createNotificationEvent } from "@solidnative-dev/notifications/solid";
 import {
   createCausalTelemetry,
   type CausalTelemetryRecord,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 import {
   createSignal,
   effect,
   type NativeApplication,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 
 import { createGeneratedNotifyKitNotificationService } from "./adapters/NotifeeApiModule";
 

@@ -1,8 +1,8 @@
 // Created from `solid-native adapter create RNAsyncStorage`, then narrowed to
 // the E2E application's reviewed storage policy. This file is app-owned.
 
-import type { KeyValueStorage } from "@solid-native/storage";
-import { createAsyncStorage3KeyValueStorage } from "@solid-native/storage/async-storage-3";
+import type { KeyValueStorage } from "@solidnative-dev/storage";
+import { createAsyncStorage3KeyValueStorage } from "@solidnative-dev/storage/async-storage-3";
 import * as TurboModuleRegistry from "react-native/Libraries/TurboModule/TurboModuleRegistry";
 
 import {

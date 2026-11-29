@@ -3,7 +3,7 @@ import {
   get,
   getEnforcing,
 } from "react-native/Libraries/TurboModule/TurboModuleRegistry";
-import { assertVerifiedReactNativePlatform } from "@solid-native/react-native-compat";
+import { assertVerifiedReactNativePlatform } from "@solidnative-dev/react-native-compat";
 
 import {
   createAccessibilityService,

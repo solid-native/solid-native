@@ -1,12 +1,12 @@
-/** @jsxImportSource @solid-native/core */
-import { createUIWorkletGraph } from "@solid-native/animation";
-import { createNativeViewAnimation } from "@solid-native/animation/native";
-import { Button, StyleSheet, Text, View } from "@solid-native/core";
+/** @jsxImportSource @solidnative-dev/core */
+import { createUIWorkletGraph } from "@solidnative-dev/animation";
+import { createNativeViewAnimation } from "@solidnative-dev/animation/native";
+import { Button, StyleSheet, Text, View } from "@solidnative-dev/core";
 import type {
   NetworkService,
   NetworkTextRequestHandle,
-} from "@solid-native/networking";
-import { createNetworkController } from "@solid-native/networking/solid";
+} from "@solidnative-dev/networking";
+import { createNetworkController } from "@solidnative-dev/networking/solid";
 import { createSignal } from "solid-js";
 
 const STARTER_NETWORK_URL = "https://example.com/";

@@ -10,7 +10,7 @@ def solidNativeAndroidGradle = file(
         commandLine(
             "node",
             "--print",
-            "require.resolve('@solid-native/fabric-host/android-gradle')"
+            "require.resolve('@solidnative-dev/fabric-host/android-gradle')"
         )
     }.standardOutput.asText.get().trim()
 )

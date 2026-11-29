@@ -1,5 +1,5 @@
-import { HOST_CONTRACT_VERSION } from "@solid-native/host-contract";
-import { REACT_NATIVE_0_88_RELEASE } from "@solid-native/react-native-compat";
+import { HOST_CONTRACT_VERSION } from "@solidnative-dev/host-contract";
+import { REACT_NATIVE_0_88_RELEASE } from "@solidnative-dev/react-native-compat";
 
 export type NativePlatform = "ios" | "android";
 export type NativeBackendProof =

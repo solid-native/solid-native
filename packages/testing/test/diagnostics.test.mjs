@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-import { Pressable, Text } from "@solid-native/core";
+import { Pressable, Text } from "@solidnative-dev/core";
 import { ARTIFACT_FORMAT_VERSION } from "@solidjs/diagnostics";
 import { DEV, createComponent, createSignal } from "solid-js";
 

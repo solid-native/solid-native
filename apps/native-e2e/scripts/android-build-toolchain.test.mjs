@@ -140,7 +140,7 @@ test("consumes the package-owned Android Fabric Host seam", () => {
 
   assert.match(
     appBuild,
-    /require\.resolve\('@solid-native\/fabric-host\/android-gradle'\)[\s\S]*apply from: solidNativeAndroidGradle/,
+    /require\.resolve\('@solidnative-dev\/fabric-host\/android-gradle'\)[\s\S]*apply from: solidNativeAndroidGradle/,
   );
   assert.doesNotMatch(appBuild, /sourceSets\.named\("main"\)/);
   assert.match(
@@ -166,7 +166,7 @@ test("consumes the package-owned Android Fabric Host seam", () => {
   );
   assert.match(
     appCmake,
-    /SOLID_NATIVE_FABRIC_HOST_DIR must point to the installed @solid-native\/fabric-host package/,
+    /SOLID_NATIVE_FABRIC_HOST_DIR must point to the installed @solidnative-dev\/fabric-host package/,
   );
   assert.match(
     appCmake,

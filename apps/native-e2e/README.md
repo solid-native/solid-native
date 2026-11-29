@@ -6,7 +6,7 @@ universal transform and committed through `NativeFabricHost` directly into an
 empty Fabric surface.
 
 Solid TSX uses the pinned `@solidjs/compiler` OXC backend exclusively.
-`@solid-native/metro` composes that compiler's source map with Metro's map
+`@solidnative-dev/metro` composes that compiler's source map with Metro's map
 before the Release bundle reaches Hermes. React Native's Babel transform still
 handles its platform and module lowering after OXC has removed JSX;
 `babel-preset-solid` is not part of the application graph. The separate React
@@ -32,8 +32,8 @@ SOLID_NATIVE_IOS_TEAM=<development-team-id> \
   pnpm ios:fabric-host:test
 ```
 
-Both Release proofs bundle only `@solid-native/fabric-host` plus
-`@solid-native/host-contract`, reject Solid and every higher framework package
+Both Release proofs bundle only `@solidnative-dev/fabric-host` plus
+`@solidnative-dev/host-contract`, reject Solid and every higher framework package
 from the generated source map, then require a physical press, native update,
 Fabric mount/frame lifecycle, exact tree teardown, and process/package cleanup.
 
@@ -64,11 +64,11 @@ scripts.
    device run is launched through the registered URL and receives that exact
    cold-start value. After the explicit intensive-proof press, the shell loads
    the external AsyncStorage 3.1.1 Codegen TurboModule through its generated
-   registry resolver and `@solid-native/storage`, proving both the callable ABI
+   registry resolver and `@solidnative-dev/storage`, proving both the callable ABI
    surface and a SQLite-backed set/get/remove round trip without rendering
    React. It then resolves the autolinked New-Architecture-only Notify Kit
    10.5.0 module through its generated application ABI and the wrapper-free
-   `@solid-native/notifications/notify-kit-10` adapter, requests the
+   `@solidnative-dev/notifications/notify-kit-10` adapter, requests the
    real platform permission, displays a local notification, and projects its
    foreground delivery event into an owner-bound Solid accessor. Delivery
    mounts visible commit 5 from the default-priority platform event, root
@@ -79,7 +79,7 @@ scripts.
    binding exactly once while forbidding Notify Kit's JavaScript facade.
    Finally, it
    autolinks VisionCamera 5.2.2 plus its Nitro dependencies, maps camera
-   permission and device metadata through `@solid-native/camera`, and opens a
+   permission and device metadata through `@solidnative-dev/camera`, and opens a
    real back-camera session plus generated native preview, then captures a JPEG,
    all owned by Solid without invoking VisionCamera's React hooks or rendering
    a React component tree.
@@ -325,7 +325,7 @@ Run the focused iPhone notification proof with:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<core-device-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-  pnpm --filter @solid-native/native-e2e ios:notifications:test
+  pnpm --filter @solidnative-dev/native-e2e ios:notifications:test
 ```
 
 The runner starts from an uninstalled app, builds and verifies the signed
@@ -355,7 +355,7 @@ verification.
 Run the bounded Android reload soak with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:reload:test
+pnpm --filter @solidnative-dev/native-e2e android:reload:test
 ```
 
 The runner builds and installs the physical-device `solidDebug` flavor, starts
@@ -378,7 +378,7 @@ Run the corresponding bounded iPhone reload and process-resource soak with:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<core-device-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-  pnpm --filter @solid-native/native-e2e ios:reload:test
+  pnpm --filter @solidnative-dev/native-e2e ios:reload:test
 ```
 
 To isolate runtime and Fabric ownership from local-network transport, run the
@@ -387,7 +387,7 @@ same soak against a signed in-app `dev-entry.tsx` bundle:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<core-device-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-  pnpm --filter @solid-native/native-e2e ios:reload:bundled:test
+  pnpm --filter @solidnative-dev/native-e2e ios:reload:bundled:test
 ```
 
 The signed Debug runner selects `dev-entry.tsx` only through explicit launch
@@ -428,10 +428,10 @@ cannot silently turn the resource run into a background-process measurement.
 Run the complete on-device development UI on either attached device with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:devtools:test
+pnpm --filter @solidnative-dev/native-e2e android:devtools:test
 SOLID_NATIVE_IOS_DESTINATION=<core-device-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-  pnpm --filter @solid-native/native-e2e ios:devtools:test
+  pnpm --filter @solidnative-dev/native-e2e ios:devtools:test
 ```
 
 Both commands use true development Solid and Signals runtimes, reject a locked
@@ -448,10 +448,10 @@ Run the demand-driven causal snapshot transport on either attached device with:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<serial> \
-  pnpm --filter @solid-native/native-e2e android:causal-debug:test
+  pnpm --filter @solidnative-dev/native-e2e android:causal-debug:test
 SOLID_NATIVE_IOS_DESTINATION=<core-device-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-  pnpm --filter @solid-native/native-e2e ios:causal-debug:test
+  pnpm --filter @solidnative-dev/native-e2e ios:causal-debug:test
 ```
 
 The Android runner leases and restores wired stay-awake state, rejects a secure
@@ -505,7 +505,7 @@ repository-relative path; no signing identity or machine path is committed.
 
 ```sh
 pnpm install
-pnpm --filter @solid-native/native-e2e ios:pods
+pnpm --filter @solidnative-dev/native-e2e ios:pods
 xcrun xctrace list devices
 ```
 
@@ -521,7 +521,7 @@ before launching when macOS Console is sustaining at least 50% CPU: a Console
 live stream from the connected phone can keep CoreDevice's log relay busy,
 thermally throttle the phone, and even destabilize Instruments export. Quit
 Console or stop its device stream, then rerun. The standalone check is
-`pnpm --filter @solid-native/native-e2e ios:preflight`; an idle open Console is
+`pnpm --filter @solidnative-dev/native-e2e ios:preflight`; an idle open Console is
 allowed.
 
 Every bounded XCTest or Instruments runner also has a 20-minute device-process
@@ -534,7 +534,7 @@ the host command remains alive but wedged. Set
 Build, install, and launch the manual proof:
 
 ```sh
-pnpm --filter @solid-native/native-e2e ios:release
+pnpm --filter @solidnative-dev/native-e2e ios:release
 ```
 
 The installed harness stays quiescent until **Start intensive device proof** is
@@ -564,8 +564,8 @@ sequence stalls. You can still stop it immediately before leaving the device
 or switching development builds:
 
 ```sh
-pnpm --filter @solid-native/native-e2e ios:status
-pnpm --filter @solid-native/native-e2e ios:stop
+pnpm --filter @solidnative-dev/native-e2e ios:status
+pnpm --filter @solidnative-dev/native-e2e ios:stop
 ```
 
 `ios:status` is read-only and maps each live Solid Native PID back to its test
@@ -625,7 +625,7 @@ update**. The lifecycle transition is part of the native-module event proof.
 Run the physical-device UI test:
 
 ```sh
-pnpm --filter @solid-native/native-e2e ios:test
+pnpm --filter @solidnative-dev/native-e2e ios:test
 ```
 
 The runner requires the synchronous, asynchronous, event-emitting, and
@@ -668,7 +668,7 @@ modules with the focused signed Release gate:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<device-udid> \
 SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-pnpm --filter @solid-native/native-e2e ios:keyboard:test
+pnpm --filter @solidnative-dev/native-e2e ios:keyboard:test
 ```
 
 The focused runner installs `dev.solidnative.keyboard`, requires XCTest to
@@ -683,7 +683,7 @@ iPhone Release build:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<device-udid> \
 SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-pnpm --filter @solid-native/native-e2e ios:keyboard-scroll:test
+pnpm --filter @solidnative-dev/native-e2e ios:keyboard-scroll:test
 ```
 
 This profile installs `dev.solidnative.keyboard.scroll` and uses the real
@@ -722,7 +722,7 @@ Run the isolated native safe-area contract with:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:safe-area:test
+pnpm --filter @solidnative-dev/native-e2e android:safe-area:test
 ```
 
 The proof mounts only `RNCSafeAreaProvider` in commit 1. Its first real native
@@ -744,7 +744,7 @@ and Apple development team:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<core-device-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-pnpm --filter @solid-native/native-e2e ios:safe-area:test
+pnpm --filter @solidnative-dev/native-e2e ios:safe-area:test
 ```
 
 The XCTest compares the reported top and bottom values with the actual UIKit
@@ -761,11 +761,11 @@ platform with:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:refresh:test
+pnpm --filter @solidnative-dev/native-e2e android:refresh:test
 
 SOLID_NATIVE_IOS_DESTINATION=<core-device-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-pnpm --filter @solid-native/native-e2e ios:refresh:test
+pnpm --filter @solidnative-dev/native-e2e ios:refresh:test
 ```
 
 The Release entry mounts `RefreshableScrollView` as the real
@@ -788,11 +788,11 @@ Run the isolated owner-bound status-bar contract with:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:status-bar:test
+pnpm --filter @solidnative-dev/native-e2e android:status-bar:test
 
 SOLID_NATIVE_IOS_DESTINATION=<core-device-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-pnpm --filter @solid-native/native-e2e ios:status-bar:test
+pnpm --filter @solidnative-dev/native-e2e ios:status-bar:test
 ```
 
 The root Solid owner requests visible dark icons. A physically tapped control
@@ -815,7 +815,7 @@ optional device modules:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:keyboard:test
+pnpm --filter @solidnative-dev/native-e2e android:keyboard:test
 ```
 
 The focused test temporarily selects Android's `adjustNothing` policy for its
@@ -832,7 +832,7 @@ Run the matching automatic focused-field scrolling profile with:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:keyboard-scroll:test
+pnpm --filter @solidnative-dev/native-e2e android:keyboard-scroll:test
 ```
 
 It also forces `adjustNothing`, then requires the first physical editor to move
@@ -848,7 +848,7 @@ Done. Both Release keyboard profiles pass on the physical Pixel.
 Build the Release APK, install it, and cold-launch the proof target:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:install
+pnpm --filter @solidnative-dev/native-e2e android:install
 ```
 
 Verify an isolated ordinary launch mounts and measures the initial tree,
@@ -857,14 +857,14 @@ resource-proof gate. The probe force-stops its exact app process on success or
 failure:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:launch:test
+pnpm --filter @solidnative-dev/native-e2e android:launch:test
 ```
 
 If multiple devices are attached, select one without committing its serial:
 
 ```sh
 export SOLID_NATIVE_ANDROID_SERIAL=YOUR_DEVICE_SERIAL
-pnpm --filter @solid-native/native-e2e android:install
+pnpm --filter @solidnative-dev/native-e2e android:install
 ```
 
 Send the app to the Home screen once, reopen it, tap **Run Solid signal
@@ -896,7 +896,7 @@ session runs, requires a streaming native preview plus the visible result of a
 real JPEG capture, and requires hardware release after root disposal:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:test
+pnpm --filter @solidnative-dev/native-e2e android:test
 ```
 
 After a passing run, the command atomically writes the ignored, machine-readable
@@ -913,7 +913,7 @@ retained receipt's strict schema and inspect its profile without touching the
 phone with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:proof:verify
+pnpm --filter @solidnative-dev/native-e2e android:proof:verify
 ```
 
 This is portable schema-1 execution evidence, not an authenticity claim. A
@@ -973,7 +973,7 @@ unlocked Android device:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:platform-reactivity:test
+pnpm --filter @solidnative-dev/native-e2e android:platform-reactivity:test
 ```
 
 The Release app renders only Solid's `createWindowDimensions` and
@@ -1001,7 +1001,7 @@ policy:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<CoreDevice-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team> \
-pnpm --filter @solid-native/native-e2e ios:platform-reactivity:test
+pnpm --filter @solidnative-dev/native-e2e ios:platform-reactivity:test
 ```
 
 XCTest rotates the live physical device to landscape and portrait, validates
@@ -1018,7 +1018,7 @@ cleanup.
 Run the Android callback-to-frame gate on one connected, unlocked device:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:memory-warning:test
+pnpm --filter @solidnative-dev/native-e2e android:memory-warning:test
 ```
 
 The Release app subscribes to the generated `SolidNativePlatformAndroid`
@@ -1039,7 +1039,7 @@ Run the owner-bound memory-pressure gate on one connected, unlocked iPhone:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<CoreDevice-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team> \
-pnpm --filter @solid-native/native-e2e ios:memory-warning:test
+pnpm --filter @solidnative-dev/native-e2e ios:memory-warning:test
 ```
 
 The signed Release app subscribes directly to the pinned `RCTAppState`
@@ -1066,11 +1066,11 @@ on an attached, unlocked physical device:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:linking:test
+pnpm --filter @solidnative-dev/native-e2e android:linking:test
 
 SOLID_NATIVE_IOS_DESTINATION=<CoreDevice-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team> \
-pnpm --filter @solid-native/native-e2e ios:linking:test
+pnpm --filter @solidnative-dev/native-e2e ios:linking:test
 ```
 
 The Release app first requires the direct native `canOpenURL` call to resolve
@@ -1101,7 +1101,7 @@ Android device:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:alert:test
+pnpm --filter @solidnative-dev/native-e2e android:alert:test
 ```
 
 Run the signed Release counterpart on an unlocked physical iPhone:
@@ -1109,7 +1109,7 @@ Run the signed Release counterpart on an unlocked physical iPhone:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<CoreDevice-identifier> \
 SOLID_NATIVE_IOS_TEAM=<development-team> \
-pnpm --filter @solid-native/native-e2e ios:alert:test
+pnpm --filter @solidnative-dev/native-e2e ios:alert:test
 ```
 
 The checked-in Release app presents a destructive operating-system dialog and
@@ -1134,7 +1134,7 @@ physical Android device:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:sharing:test
+pnpm --filter @solidnative-dev/native-e2e android:sharing:test
 ```
 
 Run its signed Release counterpart on an unlocked physical iPhone:
@@ -1142,7 +1142,7 @@ Run its signed Release counterpart on an unlocked physical iPhone:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<CoreDevice-identifier> \
 SOLID_NATIVE_IOS_TEAM=<development-team> \
-pnpm --filter @solid-native/native-e2e ios:sharing:test
+pnpm --filter @solidnative-dev/native-e2e ios:sharing:test
 ```
 
 The Release app opens Android's real sharesheet twice without evaluating React
@@ -1171,7 +1171,7 @@ physical Android device:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:clipboard:test
+pnpm --filter @solidnative-dev/native-e2e android:clipboard:test
 ```
 
 Run the signed iPhone gate with:
@@ -1179,7 +1179,7 @@ Run the signed iPhone gate with:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<core-device-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-pnpm --filter @solid-native/native-e2e ios:clipboard:test
+pnpm --filter @solidnative-dev/native-e2e ios:clipboard:test
 ```
 
 The proof is deliberately asymmetric. The Release app writes one private text
@@ -1215,11 +1215,11 @@ device:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:secure-storage:test
+pnpm --filter @solidnative-dev/native-e2e android:secure-storage:test
 ```
 
 The Release app stores and restores an opaque session canary through
-`@solid-native/secure-storage`, then deletes it and proves absence through the
+`@solidnative-dev/secure-storage`, then deletes it and proves absence through the
 same public contract. AndroidX independently requires the application service
 to exist as a non-exportable Android `SecretKey`, inspects the Keychain
 DataStore file to prove the canary is not plaintext, and requires both the
@@ -1235,7 +1235,7 @@ Run the matching signed Release gate on one attached, unlocked physical iPhone:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<core-device-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team> \
-pnpm --filter @solid-native/native-e2e ios:secure-storage:test
+pnpm --filter @solidnative-dev/native-e2e ios:secure-storage:test
 ```
 
 The iOS proof first deletes any prior record, stores the private canary, then
@@ -1261,7 +1261,7 @@ device:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:pressable:test
+pnpm --filter @solidnative-dev/native-e2e android:pressable:test
 ```
 
 AndroidX injects one continuous diagonal gesture through the visible bounds,
@@ -1300,7 +1300,7 @@ iPhone:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<core-device-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team> \
-pnpm --filter @solid-native/native-e2e ios:pressable:test
+pnpm --filter @solidnative-dev/native-e2e ios:pressable:test
 ```
 
 XCTest performs a slow diagonal drag beyond the retained region and requires
@@ -1330,7 +1330,7 @@ physical Android device:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:vibration:test
+pnpm --filter @solidnative-dev/native-e2e android:vibration:test
 ```
 
 The runner saves the device's `vibrate_on` setting, temporarily enables it so a
@@ -1352,7 +1352,7 @@ physical Android device:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:images:test
+pnpm --filter @solidnative-dev/native-e2e android:images:test
 ```
 
 The runner exposes a bounded Mac-loopback PNG server only to device port 38474
@@ -1378,7 +1378,7 @@ unlocked Android device that supports scoped application locales:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:localization:test
+pnpm --filter @solidnative-dev/native-e2e android:localization:test
 ```
 
 The runner installs one Release app, gives only that disposable package an
@@ -1402,7 +1402,7 @@ Run the matching signed iPhone gate with:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<CoreDevice-identifier> \
 SOLID_NATIVE_IOS_TEAM=<development-team> \
-pnpm --filter @solid-native/native-e2e ios:localization:test
+pnpm --filter @solidnative-dev/native-e2e ios:localization:test
 ```
 
 The Release app declares English and Arabic bundle localizations because
@@ -1422,7 +1422,7 @@ unlocked Android device:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:accessibility:test
+pnpm --filter @solidnative-dev/native-e2e android:accessibility:test
 ```
 
 The runner snapshots the device's transition-animation and high-text-contrast
@@ -1451,7 +1451,7 @@ attached, securely unlocked physical Android device:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<adb-serial> \
-pnpm --filter @solid-native/native-e2e android:networking:test
+pnpm --filter @solidnative-dev/native-e2e android:networking:test
 ```
 
 The matching iPhone runner uses the connected-device and signing settings from
@@ -1460,7 +1460,7 @@ the other iOS physical gates:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<xcode-device-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-pnpm --filter @solid-native/native-e2e ios:networking:test
+pnpm --filter @solidnative-dev/native-e2e ios:networking:test
 ```
 
 On a Mac whose `.local` name resolves to multiple active interfaces, select the
@@ -1470,7 +1470,7 @@ private address reachable from the iPhone explicitly:
 SOLID_NATIVE_IOS_DESTINATION=<xcode-device-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team-id> \
 SOLID_NATIVE_IOS_NETWORKING_HOST=<mac-private-ipv4> \
-pnpm --filter @solid-native/native-e2e ios:networking:test
+pnpm --filter @solidnative-dev/native-e2e ios:networking:test
 ```
 
 The override accepts only canonical RFC 1918 IPv4 addresses; public, loopback,
@@ -1523,12 +1523,12 @@ physically verified.
 ## Android native UI-worklet proof
 
 The dedicated `solidWorklet` Release flavor exercises the application-facing
-`@solid-native/animation/native` path and the lower-level
-`@solid-native/animation/react-native` adapter without a React component
+`@solidnative-dev/animation/native` path and the lower-level
+`@solidnative-dev/animation/react-native` adapter without a React component
 renderer:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:worklet:test
+pnpm --filter @solidnative-dev/native-e2e android:worklet:test
 ```
 
 The test first authors its production graph through typed named inputs and
@@ -1589,7 +1589,7 @@ a connected iPhone:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<device-identifier> \
 SOLID_NATIVE_IOS_TEAM=<development-team> \
-pnpm --filter @solid-native/native-e2e ios:worklet:test
+pnpm --filter @solidnative-dev/native-e2e ios:worklet:test
 ```
 
 The focused XCTest taps the accessible native controls, requires initial and
@@ -1625,11 +1625,11 @@ This focused Release proof exercises the neutral host below Solid on a
 connected Android phone:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:fabric-host:test
+pnpm --filter @solidnative-dev/native-e2e android:fabric-host:test
 ```
 
-The entry imports only `@solid-native/fabric-host` and
-`@solid-native/host-contract`. It submits raw transactions to mount 12 native
+The entry imports only `@solidnative-dev/fabric-host` and
+`@solidnative-dev/host-contract`. It submits raw transactions to mount 12 native
 nodes, receives a real touchscreen press through Fabric, commits a text update,
 and requires the exact native mount and next-frame lifecycle events. A second
 physical press removes every relationship and node before stopping the surface
@@ -1648,7 +1648,7 @@ The dedicated Release instrumentation proof drives two genuinely nested
 Dialog-backed `NativeModalStack` routes on a connected Android phone:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:navigation:modal-stack:test
+pnpm --filter @solidnative-dev/native-e2e android:navigation:modal-stack:test
 ```
 
 The first cycle opens `/first` and `/second`, then sends two real Android global
@@ -1674,7 +1674,7 @@ from the larger camera/navigation target. Run the complete proof on a connected
 Android phone with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:navigation:restoration:test
+pnpm --filter @solidnative-dev/native-e2e android:navigation:restoration:test
 ```
 
 The command builds and installs the application and instrumentation APKs once,
@@ -1762,7 +1762,7 @@ The same `navigation-restoration.tsx` application runs as a signed
 `dev.solidnative.navigation` Release bundle on the connected iPhone:
 
 ```sh
-pnpm --filter @solid-native/native-e2e ios:navigation:restoration:test
+pnpm --filter @solidnative-dev/native-e2e ios:navigation:restoration:test
 ```
 
 The runner first performs a signed `build-for-testing`, retains the composed
@@ -1813,7 +1813,7 @@ The same isolated navigation application has a focused signed Release path for
 the platform-specific sheet container:
 
 ```sh
-pnpm --filter @solid-native/native-e2e ios:navigation:sheet:test
+pnpm --filter @solidnative-dev/native-e2e ios:navigation:sheet:test
 ```
 
 XCTest opens a dedicated registered URL, physically pushes the Solid/TanStack
@@ -1838,7 +1838,7 @@ The dedicated `navigation-modal.tsx` application verifies Solid-owned history
 entries projected into React Native's real standalone Modal container:
 
 ```sh
-pnpm --filter @solid-native/native-e2e ios:navigation:modal:test
+pnpm --filter @solidnative-dev/native-e2e ios:navigation:modal:test
 ```
 
 One signed Release XCTest presents two UIKit page sheets in one app process.
@@ -1868,7 +1868,7 @@ application isolate Solid Native's locally experimental native-tabs projection f
 main camera/navigation proof. Run it on the connected Android device with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:tabs:test
+pnpm --filter @solidnative-dev/native-e2e android:tabs:test
 ```
 
 The command builds and installs the application and test APKs once, then runs
@@ -1917,7 +1917,7 @@ The fifth phase cold-launches the registered cross-tab URL through Android's
 real `ACTION_VIEW` path after writing an obsolete, Home-selected restoration
 snapshot to the community AsyncStorage 3.x SQLite backend. The application
 loads it through its generated `RNAsyncStorage` seam and the wrapper-free
-`@solid-native/storage/async-storage-3` adapter before
+`@solidnative-dev/storage/async-storage-3` adapter before
 `createNativeTabsStateFromStorage`. The accepted URL must discard that
 snapshot, select Settings, and mount its resolved detail directly with no Back
 entry before any test-authored navigation. JavaScript requires the storage key
@@ -1962,13 +1962,13 @@ The same `tabs.tsx` application runs as a signed `dev.solidnative.tabs` Release
 bundle on the connected iPhone:
 
 ```sh
-pnpm --filter @solid-native/native-e2e ios:tabs:test
+pnpm --filter @solidnative-dev/native-e2e ios:tabs:test
 ```
 
 Run the focused one-process application-shaped composition independently with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e ios:tabs:product:test
+pnpm --filter @solidnative-dev/native-e2e ios:tabs:product:test
 ```
 
 That focused runner signs and builds the test bundle first, verifies the
@@ -2043,13 +2043,13 @@ exercise the Solid-owned `VirtualizedList` without adding list work to the main
 camera/navigation proof. Build, install, and launch it with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:list:install
+pnpm --filter @solidnative-dev/native-e2e android:list:install
 ```
 
 Run the connected-device instrumentation proof with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:list:test
+pnpm --filter @solidnative-dev/native-e2e android:list:test
 ```
 
 The test finds the actual `android.widget.ScrollView` through Android
@@ -2088,7 +2088,7 @@ Collect the default one warmup plus six measured cold instrumentation runs with:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<serial> \
-  pnpm --filter @solid-native/native-e2e android:list:benchmark
+  pnpm --filter @solidnative-dev/native-e2e android:list:benchmark
 ```
 
 The runner rebuilds and installs both Release APKs, invokes only the list test
@@ -2119,7 +2119,7 @@ Android device with:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<serial> \
-  pnpm --filter @solid-native/native-e2e android:list:initial:test
+  pnpm --filter @solidnative-dev/native-e2e android:list:initial:test
 ```
 
 This is a first-mount proof, not another imperative-jump test. JavaScript
@@ -2145,7 +2145,7 @@ Android device with:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<serial> \
-  pnpm --filter @solid-native/native-e2e android:list:measured:test
+  pnpm --filter @solidnative-dev/native-e2e android:list:measured:test
 ```
 
 JavaScript requires native layout events for both row sizes, a positive
@@ -2187,7 +2187,7 @@ team as the other iOS proofs, run:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<CoreDevice identifier> \
 SOLID_NATIVE_IOS_TEAM=<Apple team identifier> \
-  pnpm --filter @solid-native/native-e2e ios:list:measured:test
+  pnpm --filter @solidnative-dev/native-e2e ios:list:measured:test
 ```
 
 XCTest waits for native measurement to replace the 56-point estimate, then
@@ -2212,7 +2212,7 @@ The same `list.tsx` application runs as a signed `dev.solidnative.list` Release
 bundle on the connected iPhone:
 
 ```sh
-pnpm --filter @solid-native/native-e2e ios:list:test
+pnpm --filter @solidnative-dev/native-e2e ios:list:test
 ```
 
 XCTest requires the identified 392-point Fabric container and its real nested
@@ -2251,7 +2251,7 @@ The first-mount counterpart is checked in as a cleanup-guarded Release runner:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<CoreDevice identifier> \
 SOLID_NATIVE_IOS_TEAM=<Apple team identifier> \
-  pnpm --filter @solid-native/native-e2e ios:list:initial:test
+  pnpm --filter @solidnative-dev/native-e2e ios:list:initial:test
 ```
 
 It runs the same `list-initial.tsx` entry as Android. XCUITest requires the
@@ -2274,7 +2274,7 @@ Run the matched React Native 0.87 `FlatList` control and Solid Native
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<serial> \
-  pnpm --filter @solid-native/native-e2e android:list:matched
+  pnpm --filter @solidnative-dev/native-e2e android:list:matched
 ```
 
 The runner builds and installs isolated Release application and instrumentation
@@ -2321,7 +2321,7 @@ Run its one-shot proof with:
 
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<serial> \
-  pnpm --filter @solid-native/native-e2e android:list:recycling:test
+  pnpm --filter @solidnative-dev/native-e2e android:list:recycling:test
 ```
 
 In addition to every ordinary Solid list assertion, instrumentation records
@@ -2333,7 +2333,7 @@ from timing. Run a paired off/on distribution with:
 ```sh
 SOLID_NATIVE_ANDROID_SERIAL=<serial> \
 SOLID_NATIVE_ANDROID_LIST_SAMPLES=12 \
-  pnpm --filter @solid-native/native-e2e android:list:recycling:benchmark
+  pnpm --filter @solidnative-dev/native-e2e android:list:recycling:benchmark
 ```
 
 The runner alternates identical Solid list variants, requires the native
@@ -2355,13 +2355,13 @@ maintaining a separate project.
 Build, install, and launch the Android Release control:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:control
+pnpm --filter @solidnative-dev/native-e2e android:control
 ```
 
 Run its physical-device accessibility and state-update test:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:control:test
+pnpm --filter @solidnative-dev/native-e2e android:control:test
 ```
 
 The Android control uses the `reactControl` product flavor and bundle ID
@@ -2372,13 +2372,13 @@ Build, sign, install, and launch the iOS Release control with the same device
 and team variables used by the Solid proof:
 
 ```sh
-pnpm --filter @solid-native/native-e2e ios:control
+pnpm --filter @solidnative-dev/native-e2e ios:control
 ```
 
 Run its physical-device accessibility and state-update test:
 
 ```sh
-pnpm --filter @solid-native/native-e2e ios:control:test
+pnpm --filter @solidnative-dev/native-e2e ios:control:test
 ```
 
 The iPhone must be unlocked for `devicectl` to launch the installed app. Set
@@ -2407,17 +2407,17 @@ from the interactive proof applications, so a benchmark run cannot accidentally
 measure the proof tree or overwrite it:
 
 ```sh
-pnpm --filter @solid-native/native-e2e ios:memory:install:solid
-pnpm --filter @solid-native/native-e2e ios:memory:install:control
+pnpm --filter @solidnative-dev/native-e2e ios:memory:install:solid
+pnpm --filter @solidnative-dev/native-e2e ios:memory:install:control
 ```
 
 Then capture the same Activity Monitor sample for each application:
 
 ```sh
 SOLID_NATIVE_IOS_MEMORY_DURATION=60 \
-  pnpm --filter @solid-native/native-e2e ios:memory:solid
+  pnpm --filter @solidnative-dev/native-e2e ios:memory:solid
 SOLID_NATIVE_IOS_MEMORY_DURATION=60 \
-  pnpm --filter @solid-native/native-e2e ios:memory:control
+  pnpm --filter @solidnative-dev/native-e2e ios:memory:control
 ```
 
 The sampler cold-launches the selected target, waits five seconds, and records
@@ -2456,17 +2456,17 @@ Install the two dedicated Android Release flavors, which use the same matched
 tree and separate application IDs:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:memory:install:solid
-pnpm --filter @solid-native/native-e2e android:memory:install:control
+pnpm --filter @solidnative-dev/native-e2e android:memory:install:solid
+pnpm --filter @solidnative-dev/native-e2e android:memory:install:control
 ```
 
 Then run the equivalent paired `dumpsys meminfo --local` sampler:
 
 ```sh
 SOLID_NATIVE_ANDROID_MEMORY_DURATION=60 \
-  pnpm --filter @solid-native/native-e2e android:memory:solid
+  pnpm --filter @solidnative-dev/native-e2e android:memory:solid
 SOLID_NATIVE_ANDROID_MEMORY_DURATION=60 \
-  pnpm --filter @solid-native/native-e2e android:memory:control
+  pnpm --filter @solidnative-dev/native-e2e android:memory:control
 ```
 
 It cold-launches each target, samples process CPU time, main-thread context
@@ -2490,7 +2490,7 @@ idle at the same native tree.
 Run the seed-balanced Solid Native/React Native order-dashboard diagnostic with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:workload:matched
+pnpm --filter @solidnative-dev/native-e2e android:workload:matched
 ```
 
 Both Release applications render the same summaries, progress state, 12
@@ -2522,7 +2522,7 @@ Run the observed Solid Release entry through the same physical order-dashboard
 instrumentation with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:product:telemetry:test
+pnpm --filter @solidnative-dev/native-e2e android:product:telemetry:test
 ```
 
 The dashboard marks its screen as one named `CausalOwner` and separates
@@ -2551,7 +2551,7 @@ Run the same dashboard with a seed-balanced, telemetry-disabled/telemetry-enable
 Solid Native pair using:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:product:telemetry:matched
+pnpm --filter @solidnative-dev/native-e2e android:product:telemetry:matched
 ```
 
 Both dedicated Release flavors use the same product component, Solid owner and
@@ -2593,14 +2593,14 @@ Install the two dedicated Android Release flavors. They have separate
 application IDs so both remain available for a seed-balanced run:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:telemetry:install:baseline
-pnpm --filter @solid-native/native-e2e android:telemetry:install:observed
+pnpm --filter @solidnative-dev/native-e2e android:telemetry:install:baseline
+pnpm --filter @solidnative-dev/native-e2e android:telemetry:install:observed
 ```
 
 Then run the default six samples per variant:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:telemetry:benchmark
+pnpm --filter @solidnative-dev/native-e2e android:telemetry:benchmark
 ```
 
 Each run records its shuffled balanced variant plan and unsigned 32-bit seed.
@@ -2632,7 +2632,7 @@ shadow-commit diagnostic, not a UI-frame or product-performance claim.
 Run the matched native-event path with the same installed applications:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:telemetry:event
+pnpm --filter @solidnative-dev/native-e2e android:telemetry:event
 ```
 
 For each cold launch, the app completes the same warmup, waits for the

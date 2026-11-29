@@ -235,7 +235,7 @@ test("uses a bundled development runtime only in the signed iOS proof build", as
 
   assert.equal(
     manifest.scripts["ios:causal-debug:test"],
-    "pnpm --filter @solid-native/cli build && sh scripts/ios-causal-debug-test.sh",
+    "pnpm --filter @solidnative-dev/cli build && sh scripts/ios-causal-debug-test.sh",
   );
   assert.match(runner, /-configuration Debug/u);
   assert.match(runner, /ENTRY_FILE=diagnostics\.tsx/u);

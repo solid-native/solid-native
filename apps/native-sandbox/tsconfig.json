@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "jsx": "preserve",
-    "jsxImportSource": "@solid-native/core",
+    "jsxImportSource": "@solidnative-dev/core",
     "noEmit": true,
     "types": ["node"]
   },

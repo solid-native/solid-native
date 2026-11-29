@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -8,20 +8,23 @@ import {
   Pressable,
   Text,
   View,
-} from "@solid-native/core";
-import { createReactNativeAlertService } from "@solid-native/dialogs/react-native";
-import { createAlertController } from "@solid-native/dialogs/solid";
+} from "@solidnative-dev/core";
+import { createReactNativeAlertService } from "@solidnative-dev/dialogs/react-native";
+import { createAlertController } from "@solidnative-dev/dialogs/solid";
 import {
   createCausalTelemetry,
   type CausalTelemetryRecord,
-} from "@solid-native/observability";
-import { createSignal, type NativeApplication } from "@solid-native/renderer";
+} from "@solidnative-dev/observability";
+import {
+  createSignal,
+  type NativeApplication,
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 
 const READY_TEXT = "Solid Native alert ready";
 const SHOW_BUTTON_LABEL = "Show destructive native alert";

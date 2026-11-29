@@ -1,4 +1,4 @@
-# `@solid-native/camera`
+# `@solidnative-dev/camera`
 
 This package exposes bounded camera permissions, device metadata, session
 lifecycle, native-session events, serialized photo capture, and a Solid-owned
@@ -13,11 +13,11 @@ import {
   CAMERA_PREVIEW_DESCRIPTOR,
   CameraPreview,
   createReactNativeCameraService,
-} from "@solid-native/camera/react-native";
+} from "@solidnative-dev/camera/react-native";
 import {
   createCameraSessionEvent,
   createOwnedCameraSession,
-} from "@solid-native/camera/solid";
+} from "@solidnative-dev/camera/solid";
 
 const camera = createReactNativeCameraService();
 await camera.requestPermission();

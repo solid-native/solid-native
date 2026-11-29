@@ -2,7 +2,7 @@ import {
   NATIVE_HOST_GLOBAL,
   supportsNativeStatusBarControl,
   type NativeFabricBinding,
-} from "@solid-native/fabric-host";
+} from "@solidnative-dev/fabric-host";
 import NativeEventEmitterModule from "react-native/Libraries/EventEmitter/NativeEventEmitter";
 import KeyboardModule from "react-native/Libraries/Components/Keyboard/Keyboard";
 import BackHandlerModule from "react-native/Libraries/Utilities/BackHandler";

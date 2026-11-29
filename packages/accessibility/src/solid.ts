@@ -2,7 +2,7 @@ import {
   createCausalPlatformEventHandler,
   type AppStateSource,
   type AppStateStatus,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   action,
   createMemo,
@@ -408,4 +408,4 @@ export type {
   IOSAccessibilityPreferences,
 } from "./index.js";
 
-export type { AppStateSource, AppStateStatus } from "@solid-native/core";
+export type { AppStateSource, AppStateStatus } from "@solidnative-dev/core";

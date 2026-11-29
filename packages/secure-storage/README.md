@@ -1,12 +1,12 @@
-# `@solid-native/secure-storage`
+# `@solidnative-dev/secure-storage`
 
 Bounded credential storage for Solid Native applications. The React Native
 adapter targets the exact native ABI published by `react-native-keychain` 10
 without evaluating its React-facing wrapper or runtime enums.
 
 ```ts
-import { createReactNativeSecureStorage } from "@solid-native/secure-storage/react-native";
-import { createSecureStorageController } from "@solid-native/secure-storage/solid";
+import { createReactNativeSecureStorage } from "@solidnative-dev/secure-storage/react-native";
+import { createSecureStorageController } from "@solidnative-dev/secure-storage/solid";
 
 const storage = createSecureStorageController(
   createReactNativeSecureStorage({ servicePrefix: "com.example.session" }),

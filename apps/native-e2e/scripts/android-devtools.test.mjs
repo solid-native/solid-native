@@ -58,7 +58,10 @@ test("physical Android development overlay keeps its cross-layer contract aligne
     manifest.scripts["android:devtools:test"],
     "sh scripts/android-devtools-test.sh && node scripts/verify-devtools-sourcemap.mjs build/devtools/index.android.bundle.map",
   );
-  assert.equal(manifest.dependencies["@solid-native/devtools"], "workspace:^");
+  assert.equal(
+    manifest.dependencies["@solidnative-dev/devtools"],
+    "workspace:^",
+  );
   assert.match(
     application,
     /installReactNativeDevelopmentErrorBridge\(errors\)/u,

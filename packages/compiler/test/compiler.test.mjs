@@ -6,11 +6,11 @@ import {
   compileSolidNativeModule,
   solidNativeCompilerCacheKey,
   transformSolidNativeJsx,
-} from "@solid-native/compiler";
+} from "@solidnative-dev/compiler";
 
 const filename = "/fixture/Counter.tsx";
 const source = `
-  import { Text } from "@solid-native/core";
+  import { Text } from "@solidnative-dev/core";
   type Props = { count: number };
   export function Counter(props: Props) {
     return <Text accessibilityLabel="Count">{props.count}</Text>;
@@ -23,7 +23,7 @@ test("shares the Solid universal OXC transform across build integrations", () =>
 
   assert.equal(Object.isFrozen(SOLID_NATIVE_BUILT_INS), true);
   assert.match(solidNativeCompilerCacheKey, /^[a-f0-9]{64}$/u);
-  assert.match(solid.code, /from "@solid-native\/renderer"/u);
+  assert.match(solid.code, /from "@solidnative-dev\/renderer"/u);
   assert.match(compiled.code, /createComponent as _\$createComponent/u);
   assert.doesNotMatch(compiled.code, /<Text/u);
   assert.doesNotMatch(compiled.code, /props: Props/u);

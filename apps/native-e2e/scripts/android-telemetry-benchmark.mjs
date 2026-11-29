@@ -510,7 +510,7 @@ async function main() {
     if (!packagePath.startsWith("package:")) {
       throw new Error(
         `The ${variant} telemetry benchmark is not installed. Run ` +
-          `pnpm --filter @solid-native/native-e2e android:telemetry:install:${variant}.`,
+          `pnpm --filter @solidnative-dev/native-e2e android:telemetry:install:${variant}.`,
       );
     }
   }

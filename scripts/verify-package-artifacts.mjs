@@ -18,40 +18,43 @@ const packagesRoot = join(workspaceRoot, "packages");
 const supportedNodeRange = "^22.13.0 || ^24.3.0 || >=26.0.0";
 
 const solidPeerPackages = new Set([
-  "@solid-native/accessibility",
-  "@solid-native/animation",
-  "@solid-native/camera",
-  "@solid-native/clipboard",
-  "@solid-native/core",
-  "@solid-native/dialogs",
-  "@solid-native/devtools",
-  "@solid-native/images",
-  "@solid-native/navigation",
-  "@solid-native/networking",
-  "@solid-native/notifications",
-  "@solid-native/renderer",
-  "@solid-native/runtime",
-  "@solid-native/secure-storage",
-  "@solid-native/sharing",
-  "@solid-native/testing",
-  "@solid-native/vibration",
+  "@solidnative-dev/accessibility",
+  "@solidnative-dev/animation",
+  "@solidnative-dev/camera",
+  "@solidnative-dev/clipboard",
+  "@solidnative-dev/core",
+  "@solidnative-dev/dialogs",
+  "@solidnative-dev/devtools",
+  "@solidnative-dev/images",
+  "@solidnative-dev/navigation",
+  "@solidnative-dev/networking",
+  "@solidnative-dev/notifications",
+  "@solidnative-dev/renderer",
+  "@solidnative-dev/runtime",
+  "@solidnative-dev/secure-storage",
+  "@solidnative-dev/sharing",
+  "@solidnative-dev/testing",
+  "@solidnative-dev/vibration",
 ]);
 
 const requiredPackageFiles = new Map([
   [
-    "@solid-native/navigation",
+    "@solidnative-dev/navigation",
     [
       "backend/react-native-screens-4.27.0.json",
       "patches/react-native-screens@4.27.0.patch",
     ],
   ],
   [
-    "@solid-native/devtools",
+    "@solidnative-dev/devtools",
     ["dist/network-service-development.js", "dist/root-development.js"],
   ],
-  ["@solid-native/react-native-compat", ["dist/index.d.ts", "dist/index.js"]],
   [
-    "@solid-native/fabric-host",
+    "@solidnative-dev/react-native-compat",
+    ["dist/index.d.ts", "dist/index.js"],
+  ],
+  [
+    "@solidnative-dev/fabric-host",
     [
       "dist/native-binding.d.ts",
       "dist/native-binding.js",
@@ -95,7 +98,7 @@ const requiredPackageFiles = new Map([
     ],
   ],
   [
-    "@solid-native/cli",
+    "@solidnative-dev/cli",
     [
       "templates/react-native-0.88/README.md",
       "templates/react-native-0.88/android/CMakeLists.txt",
@@ -114,7 +117,7 @@ const requiredPackageFiles = new Map([
 
 const forbiddenPackageFiles = new Map([
   [
-    "@solid-native/runtime",
+    "@solidnative-dev/runtime",
     [
       "dist/native-binding.d.ts",
       "dist/native-binding.js",
@@ -432,7 +435,9 @@ async function verifyConsumerInstallation(destination, packages) {
     "Isolated package installation failed",
   );
 
-  const cliPackage = packages.find(({ name }) => name === "@solid-native/cli");
+  const cliPackage = packages.find(
+    ({ name }) => name === "@solidnative-dev/cli",
+  );
   invariant(
     cliPackage !== undefined,
     "The packed package set omitted the CLI.",
@@ -454,7 +459,7 @@ async function verifyConsumerInstallation(destination, packages) {
     [
       "--input-type=module",
       "--eval",
-      `import { runDoctor } from "@solid-native/cli";
+      `import { runDoctor } from "@solidnative-dev/cli";
 const report = await runDoctor({
   cwd: process.cwd(),
   platform: "android",
@@ -509,32 +514,32 @@ if (backend?.status !== "pass") throw new Error(JSON.stringify(backend));`,
 
   const entrypoints = packages.map(({ name }) => name);
   entrypoints.push(
-    "@solid-native/accessibility/solid",
-    "@solid-native/animation/solid",
-    "@solid-native/animation/react-native",
-    "@solid-native/camera/solid",
-    "@solid-native/core/jsx-runtime",
-    "@solid-native/core/jsx-dev-runtime",
-    "@solid-native/devtools/solid",
-    "@solid-native/devtools/root",
-    "@solid-native/devtools/network",
-    "@solid-native/devtools/network-service",
-    "@solid-native/dialogs/solid",
-    "@solid-native/images/solid",
-    "@solid-native/networking/json",
-    "@solid-native/networking/server-events",
-    "@solid-native/networking/solid",
-    "@solid-native/notifications/solid",
-    "@solid-native/notifications/notify-kit-10",
-    "@solid-native/secure-storage/keychain-10",
-    "@solid-native/secure-storage/solid",
-    "@solid-native/storage/async-storage-3",
-    "@solid-native/metro/transform-worker",
-    "@solid-native/renderer/jsx-runtime",
-    "@solid-native/renderer/jsx-dev-runtime",
-    "@solid-native/clipboard/solid",
-    "@solid-native/sharing/solid",
-    "@solid-native/vibration/solid",
+    "@solidnative-dev/accessibility/solid",
+    "@solidnative-dev/animation/solid",
+    "@solidnative-dev/animation/react-native",
+    "@solidnative-dev/camera/solid",
+    "@solidnative-dev/core/jsx-runtime",
+    "@solidnative-dev/core/jsx-dev-runtime",
+    "@solidnative-dev/devtools/solid",
+    "@solidnative-dev/devtools/root",
+    "@solidnative-dev/devtools/network",
+    "@solidnative-dev/devtools/network-service",
+    "@solidnative-dev/dialogs/solid",
+    "@solidnative-dev/images/solid",
+    "@solidnative-dev/networking/json",
+    "@solidnative-dev/networking/server-events",
+    "@solidnative-dev/networking/solid",
+    "@solidnative-dev/notifications/solid",
+    "@solidnative-dev/notifications/notify-kit-10",
+    "@solidnative-dev/secure-storage/keychain-10",
+    "@solidnative-dev/secure-storage/solid",
+    "@solidnative-dev/storage/async-storage-3",
+    "@solidnative-dev/metro/transform-worker",
+    "@solidnative-dev/renderer/jsx-runtime",
+    "@solidnative-dev/renderer/jsx-dev-runtime",
+    "@solidnative-dev/clipboard/solid",
+    "@solidnative-dev/sharing/solid",
+    "@solidnative-dev/vibration/solid",
   );
   const importProgram = `await Promise.all(${JSON.stringify(entrypoints)}.map((specifier) => import(specifier)));`;
   runCommand(
@@ -564,7 +569,7 @@ import {
   createSolidNativeFullReloadPattern,
   createSolidNativeMetroResolver,
   solidNativeTransformWorkerPath,
-} from "@solid-native/metro";
+} from "@solidnative-dev/metro";
 
 const metroResolver = createSolidNativeMetroResolver(process.cwd());
 const fullReloadPattern = createSolidNativeFullReloadPattern(process.cwd());
@@ -614,11 +619,11 @@ void solidNativeTransformWorkerPath;
 
   await writeFile(
     join(consumerDirectory, "consumer.test.tsx"),
-    `/** @jsxImportSource @solid-native/core */
+    `/** @jsxImportSource @solidnative-dev/core */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Pressable, Text, View } from "@solid-native/core";
-import { renderNative } from "@solid-native/testing";
+import { Pressable, Text, View } from "@solidnative-dev/core";
+import { renderNative } from "@solidnative-dev/testing";
 import { createSignal } from "solid-js";
 
 function Counter() {
@@ -666,10 +671,10 @@ test("runs packed Solid Native TSX", async () => {
     const { createRequire } = await import("node:module");
     const { join, resolve } = await import("node:path");
     const require = createRequire(import.meta.url);
-    const fabricHostRoot = resolve(require.resolve("@solid-native/fabric-host"), "../..");
-    const androidGradle = require.resolve("@solid-native/fabric-host/android-gradle");
-    const iosPodspec = require.resolve("@solid-native/fabric-host/ios-podspec");
-    const reactNativeBoundary = require.resolve("@solid-native/fabric-host/react-native-boundary");
+    const fabricHostRoot = resolve(require.resolve("@solidnative-dev/fabric-host"), "../..");
+    const androidGradle = require.resolve("@solidnative-dev/fabric-host/android-gradle");
+    const iosPodspec = require.resolve("@solidnative-dev/fabric-host/ios-podspec");
+    const reactNativeBoundary = require.resolve("@solidnative-dev/fabric-host/react-native-boundary");
     await Promise.all([
       "native/android/SolidNativeRuntime.cmake",
       "native/android/java/dev/solidnative/runtime/SolidNativeBindingsInstaller.kt",
@@ -706,7 +711,7 @@ test("runs packed Solid Native TSX", async () => {
     process.execPath,
     ["--input-type=module", "--eval", nativeLayoutProgram],
     { cwd: consumerDirectory },
-    "Installed @solid-native/fabric-host native layout is not resolvable",
+    "Installed @solidnative-dev/fabric-host native layout is not resolvable",
   );
 }
 
@@ -714,8 +719,16 @@ async function verifyPackage(packageDirectory, destination) {
   const manifestPath = join(packageDirectory, "package.json");
   const sourceManifest = JSON.parse(await readFile(manifestPath, "utf8"));
   invariant(
-    sourceManifest.private === true,
-    `${sourceManifest.name} must remain private until naming and licensing are settled.`,
+    sourceManifest.private !== true,
+    `${sourceManifest.name} must not set private: true for public release.`,
+  );
+  invariant(
+    sourceManifest.license === "MIT",
+    `${sourceManifest.name} must declare license: "MIT".`,
+  );
+  invariant(
+    sourceManifest.publishConfig?.access === "public",
+    `${sourceManifest.name} must declare publishConfig.access: "public".`,
   );
   invariant(
     sourceManifest.exports !== undefined,
@@ -824,8 +837,16 @@ async function verifyPackage(packageDirectory, destination) {
   const archive = await readFile(packed.filename);
   const packedManifest = readPackedManifest(archive);
   invariant(
-    packedManifest.private === true,
-    `${sourceManifest.name} lost its private publication guard while packing.`,
+    packedManifest.private !== true,
+    `${sourceManifest.name} unexpectedly packed with private: true.`,
+  );
+  invariant(
+    packedManifest.license === "MIT",
+    `${sourceManifest.name} lost its MIT license while packing.`,
+  );
+  invariant(
+    packedManifest.publishConfig?.access === "public",
+    `${sourceManifest.name} lost its public publishConfig while packing.`,
   );
   invariant(
     packedManifest.engines?.node === supportedNodeRange,
@@ -888,5 +909,5 @@ try {
 }
 
 process.stdout.write(
-  `Verified ${packageDirectories.length} private package artifacts (${fileCount} files) through an isolated runtime, type, and CLI consumer.\n`,
+  `Verified ${packageDirectories.length} public package artifacts (${fileCount} files) through an isolated runtime, type, and CLI consumer.\n`,
 );

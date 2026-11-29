@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { Pressable, Text, View } from "@solid-native/core";
+import { Pressable, Text, View } from "@solidnative-dev/core";
 import {
   createCausalTelemetry,
   createCausalTimeline,
   createTreeDebugSnapshot,
-} from "@solid-native/observability";
-import { renderNative } from "@solid-native/testing";
+} from "@solidnative-dev/observability";
+import { renderNative } from "@solidnative-dev/testing";
 import { createComponent } from "solid-js";
 
 import { DevelopmentRoot as DevelopmentImplementation } from "../dist/root-development.js";

@@ -8,7 +8,7 @@ import {
   type TreeDebugElementNode,
   type TreeDebugNode,
   type TreeDebugSnapshot,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 export const NATIVE_TREE_DEBUG_CONTROL_KIND =
   "solid-native.tree-debug-control" as const;

@@ -69,7 +69,7 @@ if [ "$(plutil -extract result.apps raw "$INITIAL_INVENTORY_PATH")" -ne 0 ]; the
   exit 1
 fi
 
-pnpm --dir "$REPO_ROOT" --filter '@solid-native/native-e2e...' build
+pnpm --dir "$REPO_ROOT" --filter '@solidnative-dev/native-e2e...' build
 ensure_solid_native_ios_pods
 mkdir -p "$RESULTS_DIRECTORY"
 

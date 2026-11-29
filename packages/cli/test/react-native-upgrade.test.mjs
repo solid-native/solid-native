@@ -53,7 +53,7 @@ async function writeUpgradeProject(
   await writeJson(path.join(project, "package.json"), {
     name: `fixture-${runtimeVersion.replaceAll(".", "-")}`,
     dependencies: {
-      "@solid-native/fabric-host": "0.0.0",
+      "@solidnative-dev/fabric-host": "0.0.0",
       react: "19.2.3",
       "react-native": reactNativeVersion,
     },
@@ -134,7 +134,7 @@ async function writeUpgradeProject(
 
   const fabricHost = await installManifest(
     project,
-    "@solid-native/fabric-host",
+    "@solidnative-dev/fabric-host",
     {
       version: "0.0.0",
       exports: {

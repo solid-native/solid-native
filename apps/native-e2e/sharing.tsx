@@ -1,4 +1,4 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
@@ -8,21 +8,24 @@ import {
   Pressable,
   Text,
   View,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   createCausalTelemetry,
   type CausalTelemetryRecord,
-} from "@solid-native/observability";
-import { createReactNativeShareService } from "@solid-native/sharing/react-native";
-import { createShareController } from "@solid-native/sharing/solid";
-import type { ShareResult } from "@solid-native/sharing";
-import { createSignal, type NativeApplication } from "@solid-native/renderer";
+} from "@solidnative-dev/observability";
+import { createReactNativeShareService } from "@solidnative-dev/sharing/react-native";
+import { createShareController } from "@solidnative-dev/sharing/solid";
+import type { ShareResult } from "@solidnative-dev/sharing";
+import {
+  createSignal,
+  type NativeApplication,
+} from "@solidnative-dev/renderer";
 import {
   createNativeFabricHost,
   getNativeHostBinding,
   startApplication,
   waitForNativeSurface,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 
 const READY_TEXT = "Solid Native sharing ready";
 const SHARE_COMBINED_LABEL = "Share message and URL";

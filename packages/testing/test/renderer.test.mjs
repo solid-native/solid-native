@@ -57,33 +57,33 @@ import {
   retainCausalPlatformEvent,
   useSafeAreaFrame,
   useSafeAreaInsets,
-} from "@solid-native/core";
-import { createCameraService } from "@solid-native/camera";
-import { createCameraSessionEvent } from "@solid-native/camera/solid";
-import { createClipboardService } from "@solid-native/clipboard";
+} from "@solidnative-dev/core";
+import { createCameraService } from "@solidnative-dev/camera";
+import { createCameraSessionEvent } from "@solidnative-dev/camera/solid";
+import { createClipboardService } from "@solidnative-dev/clipboard";
 import {
   ClipboardOwnerDisposedError,
   createClipboardController,
-} from "@solid-native/clipboard/solid";
-import { createImageService } from "@solid-native/images";
+} from "@solidnative-dev/clipboard/solid";
+import { createImageService } from "@solidnative-dev/images";
 import {
   ImageOwnerDisposedError,
   createImageController,
-} from "@solid-native/images/solid";
-import { createNetworkService } from "@solid-native/networking";
-import { requestJSON } from "@solid-native/networking/json";
-import { requestServerEvents } from "@solid-native/networking/server-events";
+} from "@solidnative-dev/images/solid";
+import { createNetworkService } from "@solidnative-dev/networking";
+import { requestJSON } from "@solidnative-dev/networking/json";
+import { requestServerEvents } from "@solidnative-dev/networking/server-events";
 import {
   NetworkOwnerDisposedError,
   createNetworkController,
-} from "@solid-native/networking/solid";
-import { createJSONResource } from "@solid-native/networking/solid-json";
-import { createServerEventStream } from "@solid-native/networking/solid-server-events";
-import { createSecureStorage } from "@solid-native/secure-storage";
+} from "@solidnative-dev/networking/solid";
+import { createJSONResource } from "@solidnative-dev/networking/solid-json";
+import { createServerEventStream } from "@solidnative-dev/networking/solid-server-events";
+import { createSecureStorage } from "@solidnative-dev/secure-storage";
 import {
   SecureStorageOwnerDisposedError,
   createSecureStorageController,
-} from "@solid-native/secure-storage/solid";
+} from "@solidnative-dev/secure-storage/solid";
 import {
   NativeHistory,
   NativeModalStack,
@@ -112,7 +112,7 @@ import {
   useTanStackNativeMatch,
   useTanStackNativeNavigate,
   useTanStackNativeScreen,
-} from "@solid-native/navigation";
+} from "@solidnative-dev/navigation";
 import {
   Errored,
   For,
@@ -126,24 +126,24 @@ import {
   insertNode,
   mount,
   mountAsync,
-} from "@solid-native/renderer";
-import { createCausalTelemetry } from "@solid-native/observability";
-import { createNotificationService } from "@solid-native/notifications";
-import { createNotificationEvent } from "@solid-native/notifications/solid";
+} from "@solidnative-dev/renderer";
+import { createCausalTelemetry } from "@solidnative-dev/observability";
+import { createNotificationService } from "@solidnative-dev/notifications";
+import { createNotificationEvent } from "@solidnative-dev/notifications/solid";
 import {
   AlertOwnerDisposedError,
   createAlertController,
-} from "@solid-native/dialogs/solid";
+} from "@solidnative-dev/dialogs/solid";
 import {
   ShareOwnerDisposedError,
   createShareController,
-} from "@solid-native/sharing/solid";
+} from "@solidnative-dev/sharing/solid";
 import {
   VibrationOwnerDisposedError,
   createVibrationController,
-} from "@solid-native/vibration/solid";
-import { createVibrationService } from "@solid-native/vibration";
-import { createAccessibilityPreferences } from "@solid-native/accessibility/solid";
+} from "@solidnative-dev/vibration/solid";
+import { createVibrationService } from "@solidnative-dev/vibration";
+import { createAccessibilityPreferences } from "@solidnative-dev/accessibility/solid";
 
 import { InMemoryHost } from "../dist/index.js";
 

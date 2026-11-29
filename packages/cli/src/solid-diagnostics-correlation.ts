@@ -6,7 +6,7 @@ import {
   correlateNativeSolidDiagnostics,
   type CorrelateNativeSolidDiagnosticsOptions,
   type NativeSolidDiagnosticsCorrelation,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 import { readNativeCausalDebugSnapshotFile } from "./causal-debug.js";
 import { parseNativeSolidDiagnosticsDebugBytes } from "./solid-diagnostics-debug.js";
@@ -20,7 +20,7 @@ export {
   type CorrelateNativeSolidDiagnosticsOptions,
   type NativeSolidDiagnosticsCorrelatedOutput,
   type NativeSolidDiagnosticsCorrelation,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 export interface CorrelateNativeSolidDiagnosticsFilesOptions extends CorrelateNativeSolidDiagnosticsOptions {
   readonly diagnosticsPath: string;

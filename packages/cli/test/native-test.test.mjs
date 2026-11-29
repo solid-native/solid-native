@@ -186,6 +186,6 @@ test("rejects missing, external, empty, and unresolved test selections", async (
         },
       },
     }),
-    /Install @solid-native\/testing/u,
+    /Install @solidnative-dev\/testing/u,
   );
 });

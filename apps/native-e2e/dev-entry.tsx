@@ -1,30 +1,30 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
 import {
   UI_WORKLET_PROTOCOL_VERSION,
   createUIWorkletGraph,
   createUIWorkletSession,
-} from "@solid-native/animation";
-import { createNativeViewUIWorkletHost } from "@solid-native/animation/react-native";
+} from "@solidnative-dev/animation";
+import { createNativeViewUIWorkletHost } from "@solidnative-dev/animation/react-native";
 import {
   CORE_COMPONENT_DESCRIPTORS,
   Pressable,
   Text,
   View,
   type NativeNode,
-} from "@solid-native/core";
-import { createDevelopmentSolidDiagnosticsController } from "@solid-native/devtools/solid-diagnostics";
+} from "@solidnative-dev/core";
+import { createDevelopmentSolidDiagnosticsController } from "@solidnative-dev/devtools/solid-diagnostics";
 import {
   getNativeHostBinding,
   readNativeSurfaceInfo,
   startNativeApplication,
-} from "@solid-native/runtime";
+} from "@solidnative-dev/runtime";
 import {
   createCausalTelemetry,
   createCausalTimeline,
-} from "@solid-native/observability";
-import { createReactNativeCausalDebugTransport } from "@solid-native/runtime/react-native-causal-debug";
+} from "@solidnative-dev/observability";
+import { createReactNativeCausalDebugTransport } from "@solidnative-dev/runtime/react-native-causal-debug";
 import { createSignal } from "solid-js";
 
 const RELOAD_SETTLE_TIMEOUT_MS = 10_000;

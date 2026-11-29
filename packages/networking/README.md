@@ -1,4 +1,4 @@
-# `@solid-native/networking`
+# `@solidnative-dev/networking`
 
 Bounded incremental HTTP(S) text transport for Solid Native. The React Native
 adapter resolves the pinned 0.87 `Networking` TurboModule directly and listens
@@ -7,8 +7,8 @@ to its native event channel without importing or routing requests through
 generated JavaScript specs.
 
 ```ts
-import { createReactNativeNetworkService } from "@solid-native/networking/react-native";
-import { createNetworkController } from "@solid-native/networking/solid";
+import { createReactNativeNetworkService } from "@solidnative-dev/networking/react-native";
+import { createNetworkController } from "@solidnative-dev/networking/solid";
 
 const network = createNetworkController(createReactNativeNetworkService());
 const request = network.requestText(
@@ -35,7 +35,7 @@ For a finite JSON response, the optional document layer owns buffering and
 validation instead of leaving each application to rebuild it:
 
 ```ts
-import { requestJSON } from "@solid-native/networking/json";
+import { requestJSON } from "@solidnative-dev/networking/json";
 
 const document = requestJSON(
   network,
@@ -57,7 +57,7 @@ For screen state, `createJSONResource` removes the imperative request-handle
 bookkeeping while retaining the bounded native transport:
 
 ```ts
-import { createJSONResource } from "@solid-native/networking/solid-json";
+import { createJSONResource } from "@solidnative-dev/networking/solid-json";
 import { createSignal } from "solid-js";
 
 const [accountId, setAccountId] = createSignal("42");
@@ -108,7 +108,7 @@ For Server-Sent Events, the optional protocol layer preserves those same native
 chunk and completion causes through event parsing:
 
 ```ts
-import { requestServerEvents } from "@solid-native/networking/server-events";
+import { requestServerEvents } from "@solidnative-dev/networking/server-events";
 
 const stream = requestServerEvents(
   network,
@@ -129,7 +129,7 @@ const { eventCount, lastEventId, retryMilliseconds } = await stream.result;
 Long-lived screens can project the same connection into reactive state:
 
 ```ts
-import { createServerEventStream } from "@solid-native/networking/solid-server-events";
+import { createServerEventStream } from "@solidnative-dev/networking/solid-server-events";
 
 const assistant = createServerEventStream(
   network,
@@ -258,11 +258,11 @@ The dedicated Release proofs can be run on attached, securely unlocked physical
 devices with:
 
 ```sh
-pnpm --filter @solid-native/native-e2e android:networking:test
+pnpm --filter @solidnative-dev/native-e2e android:networking:test
 
 SOLID_NATIVE_IOS_DESTINATION=<xcode-device-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-pnpm --filter @solid-native/native-e2e ios:networking:test
+pnpm --filter @solidnative-dev/native-e2e ios:networking:test
 ```
 
 The Android runner serves split SSE and JSON responses from a bounded local

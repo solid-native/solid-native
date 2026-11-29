@@ -16,13 +16,13 @@ import {
   Pressable,
   type AccessibilityState,
   type PressableProps,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   type NativeCausalScope,
   type NativeCausalScopeFactory,
   type NativeNode,
   useNativeCausalScopeFactory,
-} from "@solid-native/renderer";
+} from "@solidnative-dev/renderer";
 import type { RouterHistory } from "@tanstack/history";
 import {
   Show,

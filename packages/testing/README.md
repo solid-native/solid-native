@@ -1,4 +1,4 @@
-# `@solid-native/testing`
+# `@solidnative-dev/testing`
 
 The package supplies a deterministic application test renderer over a strict
 in-memory implementation of `NativeHost`. It renders ordinary Solid Native
@@ -6,7 +6,7 @@ components, records commits, exposes semantic queries, injects native events,
 and verifies exact surface cleanup without a simulator.
 
 ```tsx
-import { renderNative } from "@solid-native/testing";
+import { renderNative } from "@solidnative-dev/testing";
 
 const screen = await renderNative(() => <App />);
 
@@ -124,7 +124,7 @@ import {
   expectNoDiagnostics,
   expectNoWaste,
   parseNativeDiagnosticsBudgetFile,
-} from "@solid-native/testing/diagnostics";
+} from "@solidnative-dev/testing/diagnostics";
 import { readFile } from "node:fs/promises";
 
 const { artifact } = await captureNativeDiagnostics(

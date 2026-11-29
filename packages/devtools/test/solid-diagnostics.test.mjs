@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { SOLID_DIAGNOSTICS_DEBUG_MAX_RECORDS } from "@solid-native/observability";
+import { SOLID_DIAGNOSTICS_DEBUG_MAX_RECORDS } from "@solidnative-dev/observability";
 
 import { createDevelopmentSolidDiagnosticsController as createProductionController } from "../dist/solid-diagnostics.js";
 import { createDevelopmentSolidDiagnosticsControllerWithDependencies } from "../dist/solid-diagnostics-development.js";

@@ -5,7 +5,7 @@ import {
   type CausalDebugSnapshot,
   type CausalOperationName,
   type CausalTimelineOperation,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 import { readNativeCausalDebugSnapshotFile } from "./causal-debug.js";
 

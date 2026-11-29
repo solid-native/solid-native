@@ -14,7 +14,7 @@ test("leases and restores wired stay-awake state around the physical Android pro
   assert.equal(manifest.scripts["android:test"], "sh scripts/android-test.sh");
   assert.equal(
     manifest.scripts["android:proof:verify"],
-    "pnpm --filter @solid-native/cli build && node ../../packages/cli/dist/bin.js device-proof profile build/device-proofs/android-solid-release.json",
+    "pnpm --filter @solidnative-dev/cli build && node ../../packages/cli/dist/bin.js device-proof profile build/device-proofs/android-solid-release.json",
   );
   assert.match(
     runner,

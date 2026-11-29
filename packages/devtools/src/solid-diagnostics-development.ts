@@ -2,7 +2,7 @@ import {
   SOLID_DIAGNOSTICS_DEBUG_MAX_RECORDS,
   createSolidDiagnosticsDebugEnvelope,
   type SolidDiagnosticsDebugEnvelope,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 import { OBSERVE, flush } from "solid-js";
 import { attribution, costs } from "solid-js/attribution";
 

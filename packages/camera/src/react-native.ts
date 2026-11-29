@@ -9,12 +9,12 @@ import {
   createNativeComponent,
   createNativeComponentDescriptor,
   type NativeElementProps,
-} from "@solid-native/core";
+} from "@solidnative-dev/core";
 import {
   getNativeHostBinding,
   retainNativeResource,
   type NativeResourceReference,
-} from "@solid-native/fabric-host";
+} from "@solidnative-dev/fabric-host";
 import { createMemo, onCleanup } from "solid-js";
 
 import {

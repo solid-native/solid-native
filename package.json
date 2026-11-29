@@ -12,19 +12,26 @@
     "check": "pnpm -r --if-present check",
     "ci:verify": "pnpm format:check && pnpm licenses:verify && pnpm boundaries:verify && pnpm build && pnpm packages:verify && pnpm check && pnpm test",
     "test": "node --test scripts/*.test.mjs && pnpm -r --if-present test",
-    "benchmark": "pnpm --filter @solid-native/testing benchmark",
+    "benchmark": "pnpm --filter @solidnative-dev/testing benchmark",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "licenses:inventory": "node scripts/verify-dependency-licenses.mjs --json",
     "licenses:verify": "node scripts/verify-dependency-licenses.mjs",
-    "boundaries:verify": "node scripts/verify-architecture-boundaries.mjs && pnpm --filter @solid-native/fabric-host boundary:verify",
+    "boundaries:verify": "node scripts/verify-architecture-boundaries.mjs && pnpm --filter @solidnative-dev/fabric-host boundary:verify",
     "packages:verify": "node scripts/verify-package-artifacts.mjs",
     "packages:release-plan": "node scripts/package-release-plan.mjs",
+    "packages:publish": "node scripts/publish-packages.mjs",
     "starter:verify": "node scripts/verify-external-starter.mjs",
     "docs:build": "node scripts/build-docs-site.mjs"
   },
   "devDependencies": {
     "prettier": "^3.6.2",
     "typescript": "^5.9.2"
+  },
+  "license": "MIT",
+  "homepage": "https://solidnative.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/solid-native/solid-native.git"
   }
 }

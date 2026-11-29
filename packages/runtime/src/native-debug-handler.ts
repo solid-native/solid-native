@@ -5,7 +5,7 @@ import {
   type CausalTimeline,
   type SolidDiagnosticsDebugEnvelope,
   type TreeDebugSnapshot,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 export const NATIVE_DEBUG_OPERATION_CAUSAL_SNAPSHOT =
   "causal-snapshot" as const;

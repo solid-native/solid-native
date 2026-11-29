@@ -6,7 +6,7 @@ import {
   TREE_DEBUG_SNAPSHOT_MAX_SERIALIZED_BYTES,
   type CausalDebugSnapshot,
   type TreeDebugSnapshot,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 import {
   NATIVE_CAUSAL_DEBUG_MAX_INPUT_BYTES,
@@ -374,7 +374,7 @@ export async function captureNativeAndroidTreeDebugSnapshot(
 export async function captureNativeAndroidSolidDiagnostics(
   options: CaptureNativeAndroidSolidDiagnosticsOptions,
 ): Promise<
-  import("@solid-native/observability").SolidDiagnosticsDebugEnvelope
+  import("@solidnative-dev/observability").SolidDiagnosticsDebugEnvelope
 > {
   if (typeof options !== "object" || options === null) {
     throw new TypeError(

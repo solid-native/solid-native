@@ -4,7 +4,7 @@ import test from "node:test";
 import {
   IncompatibleNativeHostBindingError,
   installReactNativeFatalErrorHandler,
-} from "@solid-native/fabric-host";
+} from "@solidnative-dev/fabric-host";
 
 test("routes fatal Hermes errors to the native shell and restores its predecessor", () => {
   const nativeReports = [];

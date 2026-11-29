@@ -1,9 +1,18 @@
 {
-  "name": "@solid-native/testing",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@solidnative-dev/testing",
+  "version": "0.1.0-alpha.0",
   "type": "module",
   "description": "Deterministic renderer and native device testing tools.",
+  "license": "MIT",
+  "homepage": "https://solidnative.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/solid-native/solid-native.git",
+    "directory": "packages/testing"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
   },
@@ -27,27 +36,27 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit && node --check benchmark/*.mjs && node --check test/strict-solid-diagnostics.mjs",
-    "benchmark": "pnpm --filter '@solid-native/testing...' build && node --conditions=browser --expose-gc benchmark/causal-overhead.mjs && node --conditions=browser --expose-gc benchmark/native-navigation.mjs && node --conditions=browser --expose-gc benchmark/virtualized-list.mjs && node --conditions=browser --expose-gc benchmark/renderer-scaling.mjs",
-    "test": "pnpm --filter '@solid-native/testing...' build && node --conditions=browser --test test/*.test.mjs && node --conditions=browser --conditions=development --import ./test/strict-solid-diagnostics.mjs --test test/*.test.mjs"
+    "benchmark": "pnpm --filter '@solidnative-dev/testing...' build && node --conditions=browser --expose-gc benchmark/causal-overhead.mjs && node --conditions=browser --expose-gc benchmark/native-navigation.mjs && node --conditions=browser --expose-gc benchmark/virtualized-list.mjs && node --conditions=browser --expose-gc benchmark/renderer-scaling.mjs",
+    "test": "pnpm --filter '@solidnative-dev/testing...' build && node --conditions=browser --test test/*.test.mjs && node --conditions=browser --conditions=development --import ./test/strict-solid-diagnostics.mjs --test test/*.test.mjs"
   },
   "dependencies": {
-    "@solid-native/accessibility": "workspace:*",
-    "@solid-native/camera": "workspace:*",
-    "@solid-native/clipboard": "workspace:*",
-    "@solid-native/compiler": "workspace:^",
-    "@solid-native/core": "workspace:*",
-    "@solid-native/dialogs": "workspace:*",
-    "@solid-native/host-contract": "workspace:*",
-    "@solid-native/images": "workspace:*",
-    "@solid-native/navigation": "workspace:*",
-    "@solid-native/networking": "workspace:*",
-    "@solid-native/notifications": "workspace:*",
-    "@solid-native/observability": "workspace:*",
-    "@solid-native/renderer": "workspace:*",
-    "@solid-native/runtime": "workspace:*",
-    "@solid-native/secure-storage": "workspace:*",
-    "@solid-native/sharing": "workspace:*",
-    "@solid-native/vibration": "workspace:*",
+    "@solidnative-dev/accessibility": "workspace:*",
+    "@solidnative-dev/camera": "workspace:*",
+    "@solidnative-dev/clipboard": "workspace:*",
+    "@solidnative-dev/compiler": "workspace:^",
+    "@solidnative-dev/core": "workspace:*",
+    "@solidnative-dev/dialogs": "workspace:*",
+    "@solidnative-dev/host-contract": "workspace:*",
+    "@solidnative-dev/images": "workspace:*",
+    "@solidnative-dev/navigation": "workspace:*",
+    "@solidnative-dev/networking": "workspace:*",
+    "@solidnative-dev/notifications": "workspace:*",
+    "@solidnative-dev/observability": "workspace:*",
+    "@solidnative-dev/renderer": "workspace:*",
+    "@solidnative-dev/runtime": "workspace:*",
+    "@solidnative-dev/secure-storage": "workspace:*",
+    "@solidnative-dev/sharing": "workspace:*",
+    "@solidnative-dev/vibration": "workspace:*",
     "@solidjs/diagnostics": "2.0.4"
   },
   "peerDependencies": {

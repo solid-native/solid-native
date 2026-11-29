@@ -1,7 +1,7 @@
 import {
   REACT_NATIVE_0_88_RELEASE,
   assertVerifiedReactNativePlatform,
-} from "@solid-native/react-native-compat";
+} from "@solidnative-dev/react-native-compat";
 
 export type NativeAppState =
   "active" | "background" | "extension" | "inactive" | "unknown";

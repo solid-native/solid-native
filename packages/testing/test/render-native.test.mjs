@@ -7,9 +7,9 @@ import {
   Pressable,
   Text,
   View,
-} from "@solid-native/core";
-import { createCausalTelemetry } from "@solid-native/observability";
-import { createComponent } from "@solid-native/renderer";
+} from "@solidnative-dev/core";
+import { createCausalTelemetry } from "@solidnative-dev/observability";
+import { createComponent } from "@solidnative-dev/renderer";
 import { createMemo, createSignal, OBSERVE } from "solid-js";
 import { attribution, costs, why } from "solid-js/attribution";
 

@@ -1,4 +1,4 @@
-# `@solid-native/notifications`
+# `@solidnative-dev/notifications`
 
 This package owns a bounded, portable local-notification contract. Native
 permission values, displayed IDs, and foreground events are validated before
@@ -12,8 +12,8 @@ accepts both by injection and never imports React Native or Notify Kit's
 JavaScript facade:
 
 ```ts
-import { createNotifyKit10NotificationService } from "@solid-native/notifications/notify-kit-10";
-import { createNotificationEvent } from "@solid-native/notifications/solid";
+import { createNotifyKit10NotificationService } from "@solidnative-dev/notifications/notify-kit-10";
+import { createNotificationEvent } from "@solidnative-dev/notifications/solid";
 
 const notifications = createNotifyKit10NotificationService(
   generatedNotifeeModule,
@@ -76,7 +76,7 @@ focused signed iPhone Release proof with a connected, unlocked device:
 ```sh
 SOLID_NATIVE_IOS_DESTINATION=<core-device-id> \
 SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-  pnpm --filter @solid-native/native-e2e ios:notifications:test
+  pnpm --filter @solidnative-dev/native-e2e ios:notifications:test
 ```
 
 Its source-map gate requires the application adapter, generated ABI, and this

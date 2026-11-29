@@ -41,7 +41,7 @@ Solid 2 TSX + OXC compiler
      @solidjs/universal
             │
             ▼
-  @solid-native/renderer
+  @solidnative-dev/renderer
             │
             ▼
   versioned host contract
@@ -114,7 +114,7 @@ pnpm ci:verify
 Run the deterministic Solid renderer sandbox:
 
 ```sh
-pnpm --filter @solid-native/native-sandbox start
+pnpm --filter @solidnative-dev/native-sandbox start
 ```
 
 The sandbox compiles Solid TSX with OXC, mounts it through the transactional

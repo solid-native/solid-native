@@ -34,7 +34,7 @@ Recent milestones (2026-11-29):
   - **On-device UI Tree visual node highlight overlay**: added
     `NativeRoot.measureNodeByHandle(handle)` (measuring mounted elements
     without recording `solid-native.measure` causal self-observation) and
-    `measureTreeNode` + `TreeHighlightOverlay` in `@solid-native/devtools`, the
+    `measureTreeNode` + `TreeHighlightOverlay` in `@solidnative-dev/devtools`, the
     `0.88` CLI starter template, and `apps/native-e2e/devtools.tsx`, with unit
     tests (`38/38` devtools tests, `286/286` native-e2e tests, `229/229` CLI
     tests) and compiled Android instrumentation APK
@@ -53,7 +53,7 @@ Recent milestones (2026-11-29):
     client-side search (`search-index.json`), canonical `https://solidnative.dev`
     URLs, `sitemap.xml`, `robots.txt`, `404.html`, and Cloudflare Pages
     `_headers`.
-- Added an on-device **Live UI Tree Inspector** in `@solid-native/devtools`
+- Added an on-device **Live UI Tree Inspector** in `@solidnative-dev/devtools`
   (`tree-solid.ts`, `UI tree` mode inside `DevelopmentCausalPanel`, standalone
   `DevelopmentTreePanel`, and `snapshotTree` forwarding in `DevelopmentRoot`
   and the `0.88` starter template), validated through
@@ -64,7 +64,7 @@ Recent milestones (2026-11-29):
   retention, and bidirectional causal ↔ UI tree cross-linking (`Selected UI
 node` ↔ `Linked causal operations` and `Selected operation` ↔ `Linked UI
 nodes`). Also fixed a Solid `2.0.4` retained-detached subtree bug in
-  `@solid-native/renderer` (`NativeRoot`) caught during physical render-error
+  `@solidnative-dev/renderer` (`NativeRoot`) caught during physical render-error
   recovery where text, prop, event, or child mutations on a subtree kept alive
   behind an `<Errored>` or `<Loading>` fallback threw before rematerialization.
   Physically verified end-to-end on **iPhone 17 Pro (iOS 27.2.1)** via
@@ -161,15 +161,15 @@ license or name.
   only the dependent native props or structures; application components are
   not rendered through React or Fiber.
 - `@solidjs/compiler`'s OXC backend (`2.0.3`) performs the universal Solid JSX
-  transform. `@solid-native/compiler` owns the shared transform contract, and
-  `@solid-native/metro` composes its source maps with Metro's output.
+  transform. `@solidnative-dev/compiler` owns the shared transform contract, and
+  `@solidnative-dev/metro` composes its source maps with Metro's output.
 - A transactional universal renderer batches mutations behind an explicit,
   versioned host contract. It supports creation, updates, moves, removal,
   deletion, events, commands, measurement, refs, rollback, and deterministic
   owner cleanup. The dependency-free contract now also owns deterministic
   capability/component inspection and structured incompatibility errors, so
   backend qualification does not require the Solid runtime.
-- The separately packaged `@solid-native/fabric-host` targets React Native's
+- The separately packaged `@solidnative-dev/fabric-host` targets React Native's
   lower Fabric/Yoga/Hermes/JSI layer without importing Solid. A framework-free
   Release proof now passes on both a physical Pixel and a signed physical
   iPhone: each mounts and updates Fabric directly from raw host transactions,
@@ -295,7 +295,7 @@ cleanup, and non-terminating surface teardown.
 
 ### Native ecosystem integration
 
-- `@solid-native/codegen` consumes React Native Codegen schemas and emits typed,
+- `@solidnative-dev/codegen` consumes React Native Codegen schemas and emits typed,
   React-free component and raw TurboModule bindings.
 - A fail-closed compatibility catalog distinguishes schema discovery,
   generated bindings, native integration, and device verification instead of
@@ -318,7 +318,7 @@ cleanup, and non-terminating surface teardown.
 
 ### Animation and async ownership
 
-- `@solid-native/animation` defines a bounded, serializable UI-worklet graph
+- `@solidnative-dev/animation` defines a bounded, serializable UI-worklet graph
   rather than evaluating arbitrary JavaScript on the UI thread.
 - Native Android `Choreographer` and iOS `CADisplayLink` executors apply owned
   opacity, translation, scale, and rotation updates directly to Fabric views.
@@ -345,7 +345,7 @@ cleanup, and non-terminating surface teardown.
   the same stable name, forwarded directly through `@solidjs/universal@2.0.4`'s
   native `RendererEffectOptions` on `effect`, `insert`, and `spread`, while the
   testing host independently proves the resulting native commit.
-  `@solid-native/testing/diagnostics` captures the official `@solidjs/diagnostics`
+  `@solidnative-dev/testing/diagnostics` captures the official `@solidjs/diagnostics`
   `2.0.4` artifact and exact value-free native commit summaries through one
   bounded scenario, automatically including reverse-order owner cleanup. One
   bounded checked-in policy applies Solid's official diagnostic/rerun/waste
@@ -457,7 +457,7 @@ cleanup, and non-terminating surface teardown.
   live Metro-backed physical variant remains to be promoted independently.
 - The deterministic in-memory host runs renderer and navigation conformance in
   both production and strict Solid development modes.
-- `@solid-native/testing` now exposes a deterministic application renderer with
+- `@solidnative-dev/testing` now exposes a deterministic application renderer with
   live text/role/label/test-ID/component queries, native event delivery,
   explicit commit boundaries, scoped commit history, exact surface cleanup, and
   a bounded deterministic formatter for inspecting the committed native tree.
@@ -598,7 +598,7 @@ supported.
   runtime pairing hazard in the supported CLI. This is a forward canary, not a
   supported 0.88 backend.
 - Package, normalized runtime, Hermes compiler, and HBC identities now live in
-  one dependency-free `@solid-native/react-native-compat` contract consumed by
+  one dependency-free `@solidnative-dev/react-native-compat` contract consumed by
   the CLI, Fabric host, runtime services, and direct TurboModule adapters. The
   native integration gate checks both JSI bindings and pod pins against it.
 - The reviewed Fabric boundary manifest is now the native build source of

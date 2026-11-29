@@ -2,7 +2,7 @@ import type { Element as SolidElement } from "solid-js";
 import type {
   CausalTimeline,
   TreeDebugSnapshot,
-} from "@solid-native/observability";
+} from "@solidnative-dev/observability";
 
 import type {
   DevelopmentErrorController,
@@ -53,7 +53,7 @@ export interface DevelopmentRootProps {
 }
 
 /**
- * Production pass-through selected by `@solid-native/metro`. Development
+ * Production pass-through selected by `@solidnative-dev/metro`. Development
  * builds resolve the same public entry point to the full diagnostic root.
  */
 export function DevelopmentRoot(props: DevelopmentRootProps): SolidElement {

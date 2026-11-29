@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
-import { compileSolidNativeModule } from "@solid-native/compiler";
+import { compileSolidNativeModule } from "@solidnative-dev/compiler";
 
 const TEST_MODULE_EXTENSIONS = new Set([".ts", ".tsx", ".mts"]);
 const TEST_MODULE_MAX_BYTES = 8 * 1_024 * 1_024;

@@ -58,7 +58,7 @@ pnpm run starter:verify -- --platform all --native-build
 
 ## Engineering principles
 
-- **Keep Solid APIs backend-neutral:** never leak React or a single React Native version into public `@solid-native/*` APIs.
-- **Prove deterministically first:** cover renderer and lifecycle contracts in `@solid-native/testing` before qualifying on physical hardware.
+- **Keep Solid APIs backend-neutral:** never leak React or a single React Native version into public `@solidnative-dev/*` APIs.
+- **Prove deterministically first:** cover renderer and lifecycle contracts in `@solidnative-dev/testing` before qualifying on physical hardware.
 - **Treat cleanup and accessibility as core:** every native resource binds to a Solid owner (`onCleanup`), and accessibility roles/states are first-class.
 - **Keep dependencies lean:** every new dependency requires license review (`pnpm licenses:verify`).

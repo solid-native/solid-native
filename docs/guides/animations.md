@@ -1,15 +1,15 @@
 # Animations & Worklets
 
-`@solid-native/animation` compiles declarative animation graphs into bounded native worklets that execute directly on the platform UI thread (`CADisplayLink` on iOS, `Choreographer` on Android)—never crossing the JS bridge per frame.
+`@solidnative-dev/animation` compiles declarative animation graphs into bounded native worklets that execute directly on the platform UI thread (`CADisplayLink` on iOS, `Choreographer` on Android)—never crossing the JS bridge per frame.
 
 ## Define and attach a UI-thread animation
 
 ```tsx
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import { createSignal } from "solid-js";
-import { Button, View } from "@solid-native/core";
-import { createUIWorkletGraph } from "@solid-native/animation";
-import { createNativeViewAnimation } from "@solid-native/animation/native";
+import { Button, View } from "@solidnative-dev/core";
+import { createUIWorkletGraph } from "@solidnative-dev/animation";
+import { createNativeViewAnimation } from "@solidnative-dev/animation/native";
 
 const cardGraph = createUIWorkletGraph(
   { progress: 0 },

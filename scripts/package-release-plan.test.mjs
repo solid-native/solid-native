@@ -27,21 +27,21 @@ function record(name, dependencies = {}, manifest = {}) {
 
 test("orders publishable packages into deterministic dependency waves", () => {
   const plan = createPackageReleasePlan([
-    record("@solid-native/app", {
-      "@solid-native/core": "workspace:^",
-      "@solid-native/runtime": "workspace:*",
+    record("@solidnative-dev/app", {
+      "@solidnative-dev/core": "workspace:^",
+      "@solidnative-dev/runtime": "workspace:*",
     }),
-    record("@solid-native/runtime", {
-      "@solid-native/core": "workspace:*",
+    record("@solidnative-dev/runtime", {
+      "@solidnative-dev/core": "workspace:*",
     }),
-    record("@solid-native/core"),
+    record("@solidnative-dev/core"),
   ]);
 
   assert.equal(plan.ready, true);
   assert.deepEqual(plan.releaseWaves, [
-    ["@solid-native/core"],
-    ["@solid-native/runtime"],
-    ["@solid-native/app"],
+    ["@solidnative-dev/core"],
+    ["@solidnative-dev/runtime"],
+    ["@solidnative-dev/app"],
   ]);
   assert.deepEqual(plan.decisionBlockers, []);
   assert.deepEqual(plan.structuralBlockers, []);
@@ -50,7 +50,7 @@ test("orders publishable packages into deterministic dependency waves", () => {
 test("reports guarded metadata separately from structural failures", () => {
   const plan = createPackageReleasePlan([
     record(
-      "@solid-native/core",
+      "@solidnative-dev/core",
       {},
       {
         version: "0.0.0",
@@ -61,9 +61,9 @@ test("reports guarded metadata separately from structural failures", () => {
       },
     ),
     {
-      ...record("@solid-native/runtime", {
-        "@solid-native/core": "^1.0.0",
-        "@solid-native/missing": "^1.0.0",
+      ...record("@solidnative-dev/runtime", {
+        "@solidnative-dev/core": "^1.0.0",
+        "@solidnative-dev/missing": "^1.0.0",
       }),
       readmePresent: false,
     },
@@ -92,11 +92,11 @@ test("reports guarded metadata separately from structural failures", () => {
 
 test("fails closed when runtime packages form a publication cycle", () => {
   const plan = createPackageReleasePlan([
-    record("@solid-native/left", {
-      "@solid-native/right": "workspace:*",
+    record("@solidnative-dev/left", {
+      "@solidnative-dev/right": "workspace:*",
     }),
-    record("@solid-native/right", {
-      "@solid-native/left": "workspace:*",
+    record("@solidnative-dev/right", {
+      "@solidnative-dev/left": "workspace:*",
     }),
   ]);
 
@@ -107,26 +107,17 @@ test("fails closed when runtime packages form a publication cycle", () => {
       id: "dependency.cycle",
       message:
         "Runtime package dependencies contain a publication-order cycle.",
-      packages: ["@solid-native/left", "@solid-native/right"],
+      packages: ["@solidnative-dev/left", "@solidnative-dev/right"],
     },
   ]);
 });
 
-test("the repository plan keeps publication guarded but structurally sound", async () => {
+test("the repository plan is structurally sound and ready for public release", async () => {
   const plan = await readPackageReleasePlan();
   assert.equal(plan.packageCount, 27);
-  assert.equal(plan.ready, false);
+  assert.equal(plan.ready, true);
   assert.equal(plan.releaseWaves.flat().length, plan.packageCount);
   assert.deepEqual(plan.structuralBlockers, []);
-  assert.deepEqual(
-    plan.decisionBlockers.map(({ id }) => id),
-    [
-      "publication.private",
-      "publication.placeholder-version",
-      "publication.license",
-      "publication.repository",
-      "publication.access",
-    ],
-  );
+  assert.deepEqual(plan.decisionBlockers, []);
   assert.match(renderPackageReleasePlan(plan), /27 candidate packages/u);
 });

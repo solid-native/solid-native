@@ -1,9 +1,18 @@
 {
-  "name": "@solid-native/camera",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@solidnative-dev/camera",
+  "version": "0.1.0-alpha.0",
   "type": "module",
   "description": "Validated camera sessions, photo capture, and Solid-owned native previews.",
+  "license": "MIT",
+  "homepage": "https://solidnative.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/solid-native/solid-native.git",
+    "directory": "packages/camera"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
   },
@@ -25,8 +34,8 @@
     "dist"
   ],
   "dependencies": {
-    "@solid-native/core": "workspace:*",
-    "@solid-native/fabric-host": "workspace:*"
+    "@solidnative-dev/core": "workspace:*",
+    "@solidnative-dev/fabric-host": "workspace:*"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

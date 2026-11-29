@@ -1,15 +1,15 @@
-/** @jsxImportSource @solid-native/core */
+/** @jsxImportSource @solidnative-dev/core */
 import "react-native/setup-env";
 
-import { CORE_COMPONENT_DESCRIPTORS, Text, View } from "@solid-native/core";
-import { createDevelopmentSolidDiagnosticsController } from "@solid-native/devtools/solid-diagnostics";
+import { CORE_COMPONENT_DESCRIPTORS, Text, View } from "@solidnative-dev/core";
+import { createDevelopmentSolidDiagnosticsController } from "@solidnative-dev/devtools/solid-diagnostics";
 import {
   createCausalTelemetry,
   createCausalTimeline,
-} from "@solid-native/observability";
-import { CausalComputation } from "@solid-native/renderer";
-import { createReactNativeCausalDebugTransport } from "@solid-native/runtime/react-native-causal-debug";
-import { startNativeApplication } from "@solid-native/runtime";
+} from "@solidnative-dev/observability";
+import { CausalComputation } from "@solidnative-dev/renderer";
+import { createReactNativeCausalDebugTransport } from "@solidnative-dev/runtime/react-native-causal-debug";
+import { startNativeApplication } from "@solidnative-dev/runtime";
 import { createSignal, onCleanup } from "solid-js";
 
 export const DIAGNOSTICS_COUNTER_NAME = "solid-native.diagnostics.counter";

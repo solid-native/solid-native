@@ -93,8 +93,8 @@ assert.deepEqual(
 
 const allowedFabricHostDependencies = new Set([
   "@react-native/normalize-colors",
-  "@solid-native/host-contract",
-  "@solid-native/react-native-compat",
+  "@solidnative-dev/host-contract",
+  "@solidnative-dev/react-native-compat",
 ]);
 for (const dependency of declaredDependencies(fabricHost)) {
   assert.ok(
@@ -112,16 +112,16 @@ for (const { path, specifier } of await importedSpecifiers("fabric-host")) {
 }
 
 const rendererDependencies = declaredDependencies(renderer);
-assert.ok(rendererDependencies.has("@solid-native/host-contract"));
+assert.ok(rendererDependencies.has("@solidnative-dev/host-contract"));
 assert.ok(
-  !rendererDependencies.has("@solid-native/fabric-host"),
+  !rendererDependencies.has("@solidnative-dev/fabric-host"),
   "The Solid renderer must target the host contract, not the Fabric implementation.",
 );
 
 const runtimeDependencies = declaredDependencies(runtime);
 assert.ok(
-  runtimeDependencies.has("@solid-native/fabric-host") &&
-    runtimeDependencies.has("@solid-native/renderer"),
+  runtimeDependencies.has("@solidnative-dev/fabric-host") &&
+    runtimeDependencies.has("@solidnative-dev/renderer"),
   "The Solid runtime facade must compose the renderer with Fabric Host.",
 );
 

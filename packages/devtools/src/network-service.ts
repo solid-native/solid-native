@@ -1,4 +1,4 @@
-import type { NetworkService } from "@solid-native/networking";
+import type { NetworkService } from "@solidnative-dev/networking";
 
 import type {
   DevelopmentNetworkInspector,
@@ -53,7 +53,7 @@ function validateOptions(options: DevelopmentNetworkInspectorOptions): void {
 }
 
 /**
- * Production pass-through selected by `@solid-native/metro`. Development
+ * Production pass-through selected by `@solidnative-dev/metro`. Development
  * builds resolve this entry point to the bounded local inspector implementation.
  */
 export function createInspectableNetworkService(
