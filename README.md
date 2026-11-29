@@ -178,7 +178,7 @@ proofs and their cleanup guarantees.
 - [Causal observability](docs/observability.md)
 - [Developer platform](docs/developer-platform.md)
 - [Benchmark methodology](docs/benchmarks.md)
-- [Package publication readiness](docs/package-publication.md)
+- [Package publication](docs/package-publication.md)
 - [Roadmap](docs/roadmap.md)
 - [Risks and open questions](docs/risks-and-open-questions.md)
 - [Architecture decisions](docs/adr/README.md)
@@ -189,6 +189,6 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a change. Keep platform
 boundaries explicit, add deterministic coverage for new contracts, and avoid
 claiming physical behavior without a corresponding device proof.
 
-Do not publish packages from this repository until the project has selected a
-license, verified naming and trademarks, and replaced provisional contracts
-with reviewed public APIs.
+Public `@solidnative-dev/*` packages are published through GitHub Actions using
+tokenless npm Trusted Publishing (OIDC); see
+[docs/package-publication.md](docs/package-publication.md).

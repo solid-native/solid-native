@@ -29,6 +29,7 @@ jobs:
   publish:
     name: Verify and publish @solidnative-dev packages
     runs-on: ubuntu-latest
+    environment: npm
     timeout-minutes: 20
 
     steps:
@@ -44,7 +45,6 @@ jobs:
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version: 24
-          registry-url: "https://registry.npmjs.org"
           cache: pnpm
 
       - name: Ensure npm CLI supports OIDC Trusted Publishing
@@ -71,8 +71,8 @@ jobs:
               *) TAG="latest" ;;
             esac
           fi
-          ARGS="--tag $TAG --provenance"
+          ARGS=(--tag "$TAG" --provenance)
           if [ "$INPUT_DRY_RUN" = "true" ]; then
-            ARGS="$ARGS --dry-run"
+            ARGS+=(--dry-run)
           fi
-          node scripts/publish-packages.mjs $ARGS
+          node scripts/publish-packages.mjs "${ARGS[@]}"
