@@ -9,6 +9,7 @@ import {
   verifyNativeSolidDiagnosticsCorrelationPhysicalProof,
   verifyNativeSolidDiagnosticsPhysicalProof,
   verifyNativeSolidDiagnosticsReportPhysicalProof,
+  verifyNativeTreeDebugPhysicalProof,
 } from "./solid-diagnostics-physical-proof.mjs";
 
 function operation(operationId, name, causes, startedAt, startAttributes = {}) {
@@ -275,9 +276,85 @@ test("the Android causal runner leases wakefulness and rejects a secure lock", a
   );
   assert.match(runner, /installSolidDiagnosticsDebug/u);
   assert.match(runner, /captureNativeAndroidSolidDiagnostics/u);
+  assert.match(runner, /captureNativeAndroidTreeDebugSnapshot/u);
   assert.match(runner, /verifyNativeSolidDiagnosticsPhysicalProof/u);
   assert.match(runner, /verifyNativeSolidDiagnosticsCorrelationPhysicalProof/u);
+  assert.match(runner, /verifyNativeTreeDebugPhysicalProof/u);
   assert.match(runner, /debug["'],\s*["']report-android/u);
   assert.match(runner, /["']--output["'],\s*reportPath/u);
   assert.match(runner, /verifyNativeSolidDiagnosticsReportPhysicalProof/u);
+});
+
+test("verifies the privacy-safe physical UI tree snapshot and embedded report tree", () => {
+  const tree = {
+    schemaVersion: 0,
+    kind: "solid-native.tree-debug-snapshot",
+    capturedAt: "2026-11-29T00:30:00.000Z",
+    platform: "android",
+    surfaceId: 1,
+    committedSequence: 2,
+    pendingMutationCount: 0,
+    truncated: false,
+    nodeCount: 4,
+    elementCount: 3,
+    textCount: 1,
+    sentinelCount: 0,
+    omittedChildCount: 0,
+    maxDepth: 3,
+    root: {
+      kind: "element",
+      handle: 1,
+      component: "RootView",
+      propNames: [],
+      eventNames: [],
+      children: [
+        {
+          kind: "element",
+          handle: 2,
+          component: "View",
+          propNames: ["accessibilityLabel", "accessible", "style"],
+          eventNames: [],
+          children: [
+            {
+              kind: "element",
+              handle: 3,
+              component: "Text",
+              propNames: ["accessibilityRole", "style"],
+              eventNames: [],
+              role: "header",
+              causalComputation: "solid-native.diagnostics.output",
+              children: [
+                {
+                  kind: "text",
+                  handle: 4,
+                  textLength: 20,
+                  causalComputation: "solid-native.diagnostics.output",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  };
+  assert.deepEqual(verifyNativeTreeDebugPhysicalProof(tree), {
+    platform: "android",
+    committedSequence: 2,
+    nodeCount: 4,
+    elementCount: 3,
+    textCount: 1,
+    causalComputations: ["solid-native.diagnostics.output"],
+  });
+  const report = createNativeCausalDebugReport(correlatedSnapshot(), {
+    diagnostics: diagnosticsEnvelope(),
+    tree,
+  });
+  assert.deepEqual(verifyNativeSolidDiagnosticsReportPhysicalProof(report), {
+    operationCount: 5,
+    rerunCount: 1,
+    correlatedOutputCount: 1,
+    completeNativeFrameChainCount: 1,
+    attributesIncluded: false,
+    treeNodeCount: 4,
+  });
 });

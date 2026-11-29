@@ -465,6 +465,7 @@ export {
   parseNativeTreeDebugControlBytes,
   parseNativeTreeDebugDeviceResponseBytes,
   parseNativeTreeDebugSnapshotBytes,
+  readNativeTreeDebugSnapshotFile,
   type InspectNativeTreeDebugFileOptions,
   type NativeTreeDebugControl,
   type NativeTreeDebugInputStream,

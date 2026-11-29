@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   captureNativeAndroidCausalDebugSnapshot,
   captureNativeAndroidSolidDiagnostics,
+  captureNativeAndroidTreeDebugSnapshot,
 } from "../../../packages/cli/dist/index.js";
 
 import { stopAndroidProcesses } from "./android-process-cleanup.mjs";
@@ -16,6 +17,7 @@ import {
   verifyNativeSolidDiagnosticsCorrelationPhysicalProof,
   verifyNativeSolidDiagnosticsPhysicalProof,
   verifyNativeSolidDiagnosticsReportPhysicalProof,
+  verifyNativeTreeDebugPhysicalProof,
 } from "./solid-diagnostics-physical-proof.mjs";
 
 const APP_ID = "dev.solidnative.diagnostics";
@@ -256,6 +258,12 @@ async function main() {
         diagnostics,
         snapshot,
       );
+    const tree = await captureNativeAndroidTreeDebugSnapshot({
+      packageName: APP_ID,
+      serial,
+      timeoutMs: 10_000,
+    });
+    const treeProof = verifyNativeTreeDebugPhysicalProof(tree);
     reportDirectory = await mkdtemp(
       path.join(tmpdir(), "solid-native-live-report-"),
     );
@@ -280,6 +288,14 @@ async function main() {
     const liveReport = await readFile(reportPath, "utf8");
     const liveReportProof =
       verifyNativeSolidDiagnosticsReportPhysicalProof(liveReport);
+    if (
+      liveReportProof.treeNodeCount === undefined ||
+      liveReportProof.treeNodeCount <= 0
+    ) {
+      throw new Error(
+        "The live Android debug report omitted its embedded UI tree snapshot.",
+      );
+    }
     const remainingResponses = adb(
       "exec-out",
       "run-as",
@@ -299,6 +315,7 @@ async function main() {
         ...proof,
         diagnostics: diagnosticsProof,
         correlation: correlationProof,
+        tree: treeProof,
         liveReport: liveReportProof,
       })}`,
     );

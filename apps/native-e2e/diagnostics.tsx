@@ -48,10 +48,16 @@ function DiagnosticsProof() {
 
 const timeline = createCausalTimeline();
 const telemetry = createCausalTelemetry({ sink: timeline.sink });
+let activeApplication:
+  Awaited<ReturnType<typeof startNativeApplication>> | undefined;
 createReactNativeCausalDebugTransport(timeline, {
   reportError: (error) =>
     console.error("SOLID_NATIVE_DIAGNOSTICS_TRANSPORT_FAILED", error),
   solidDiagnostics: createDevelopmentSolidDiagnosticsController(),
+  snapshotTree: () =>
+    activeApplication === undefined || activeApplication.root.disposed
+      ? undefined
+      : activeApplication.root.snapshotTree(),
 });
 
 void startNativeApplication(() => <DiagnosticsProof />, {
@@ -59,7 +65,10 @@ void startNativeApplication(() => <DiagnosticsProof />, {
   surface: { name: "solid-diagnostics-physical-proof" },
   telemetry,
 })
-  .then(() => console.log("SOLID_NATIVE_DIAGNOSTICS_READY"))
+  .then((application) => {
+    activeApplication = application;
+    console.log("SOLID_NATIVE_DIAGNOSTICS_READY");
+  })
   .catch((error: unknown) => {
     console.error("SOLID_NATIVE_DIAGNOSTICS_FAILED", error);
     void Promise.resolve().then(() => {

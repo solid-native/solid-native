@@ -10,6 +10,7 @@ BUNDLE_IDENTIFIER=${SOLID_NATIVE_IOS_BUNDLE_ID:-dev.solidnative.e2e}
 SNAPSHOT_DIRECTORY="$APP_DIR/build/device-proofs"
 SNAPSHOT_PATH="$SNAPSHOT_DIRECTORY/ios-causal-debug-snapshot.json"
 DIAGNOSTICS_PATH="$SNAPSHOT_DIRECTORY/ios-solid-diagnostics.json"
+TREE_PATH="$SNAPSHOT_DIRECTORY/ios-ui-tree.json"
 REPORT_PATH="$SNAPSHOT_DIRECTORY/ios-solid-diagnostics-report.html"
 
 cleanup() {
@@ -53,7 +54,7 @@ xcrun devicectl device install app \
   "$APP_PATH"
 start_solid_native_ios_process_guard
 mkdir -p "$SNAPSHOT_DIRECTORY"
-rm -f "$SNAPSHOT_PATH" "$DIAGNOSTICS_PATH" "$REPORT_PATH"
+rm -f "$SNAPSHOT_PATH" "$DIAGNOSTICS_PATH" "$TREE_PATH" "$REPORT_PATH"
 xcrun devicectl device process launch \
   --device "$SOLID_NATIVE_IOS_DESTINATION" \
   --terminate-existing \
@@ -113,6 +114,15 @@ if [ "$correlated" != true ]; then
   echo "The iOS app did not retain a correlated Solid-to-native frame chain within 20 bounded captures." >&2
   exit 1
 fi
+
+node "$REPO_ROOT/packages/cli/dist/bin.js" debug tree-ios \
+  "$BUNDLE_IDENTIFIER" \
+  --device "$SOLID_NATIVE_IOS_DESTINATION" \
+  --timeout 5000 >"$TREE_PATH"
+node "$APP_DIR/scripts/solid-diagnostics-physical-proof.mjs" \
+  --tree "$TREE_PATH"
+node "$REPO_ROOT/packages/cli/dist/bin.js" debug tree-inspect \
+  "$TREE_PATH" >/dev/null
 
 node "$REPO_ROOT/packages/cli/dist/bin.js" debug report-ios \
   "$BUNDLE_IDENTIFIER" --device "$SOLID_NATIVE_IOS_DESTINATION" \

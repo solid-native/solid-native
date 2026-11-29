@@ -269,26 +269,29 @@ async function readBoundedTreeFile(filePath: string): Promise<Uint8Array> {
   }
 }
 
+export async function readNativeTreeDebugSnapshotFile(
+  snapshotPath: string,
+  cwd: string = process.cwd(),
+): Promise<TreeDebugSnapshot> {
+  if (typeof snapshotPath !== "string" || snapshotPath.length === 0) {
+    throw new TypeError("Tree debug snapshotPath must be a non-empty string.");
+  }
+  if (typeof cwd !== "string" || cwd.length === 0) {
+    throw new TypeError("Tree debug inspection cwd must be a path.");
+  }
+  return parseNativeTreeDebugSnapshotBytes(
+    await readBoundedTreeFile(path.resolve(cwd, snapshotPath)),
+  );
+}
+
 export async function inspectNativeTreeDebugFile(
   options: InspectNativeTreeDebugFileOptions,
 ): Promise<NativeTreeDebugInspection> {
   if (typeof options !== "object" || options === null) {
     throw new TypeError("Tree debug inspection options are required.");
   }
-  if (
-    typeof options.snapshotPath !== "string" ||
-    options.snapshotPath.length === 0
-  ) {
-    throw new TypeError("Tree debug snapshotPath must be a non-empty string.");
-  }
-  const cwd = options.cwd ?? process.cwd();
-  if (typeof cwd !== "string" || cwd.length === 0) {
-    throw new TypeError("Tree debug inspection cwd must be a path.");
-  }
   return inspectNativeTreeDebugSnapshot(
-    parseNativeTreeDebugSnapshotBytes(
-      await readBoundedTreeFile(path.resolve(cwd, options.snapshotPath)),
-    ),
+    await readNativeTreeDebugSnapshotFile(options.snapshotPath, options.cwd),
   );
 }
 

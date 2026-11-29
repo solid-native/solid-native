@@ -5,8 +5,11 @@ import path from "node:path";
 import {
   correlateNativeSolidDiagnostics,
   parseCausalDebugSnapshot,
+  parseTreeDebugSnapshot,
   type CausalDebugSnapshot,
   type TelemetryAttributes,
+  type TreeDebugNode,
+  type TreeDebugSnapshot,
 } from "@solid-native/observability";
 
 import {
@@ -17,18 +20,22 @@ import {
   type NativeCausalDebugInputStream,
 } from "./causal-debug.js";
 import { readNativeSolidDiagnosticsDebugFile } from "./solid-diagnostics-correlation.js";
+import { readNativeTreeDebugSnapshotFile } from "./tree-debug.js";
 
 export const NATIVE_CAUSAL_DEBUG_MAX_REPORT_BYTES = 33_554_432;
 
 export interface CreateNativeCausalDebugReportOptions {
   /** Optional value-free Solid diagnostics artifact to correlate locally. */
   readonly diagnostics?: unknown;
+  /** Optional value-free UI tree snapshot to embed and cross-link locally. */
+  readonly tree?: unknown;
   readonly includeAttributes?: boolean;
   readonly operationId?: string;
 }
 
 export interface CreateNativeCausalDebugReportFileOptions extends CreateNativeCausalDebugReportOptions {
   readonly diagnosticsPath?: string;
+  readonly treePath?: string;
   readonly snapshotPath: string;
   readonly cwd?: string;
 }
@@ -50,6 +57,9 @@ interface NativeCausalDebugReportOperation {
   readonly unresolvedCauseIds: readonly string[];
   readonly offset: number;
   readonly duration: number;
+  readonly targetNodeHandle?: number;
+  readonly treeOwnerName?: string;
+  readonly treeComputationName?: string;
   readonly attributes?: Readonly<{
     readonly start: TelemetryAttributes;
     readonly finish?: TelemetryAttributes;
@@ -108,6 +118,22 @@ h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.4rem); letter-spacing: -.045em; 
 .diagnostics-output h3 { margin: 0 0 .4rem; color: var(--accent-strong); font-size: .86rem; overflow-wrap: anywhere; }
 .diagnostics-output p { margin: .3rem 0; color: var(--muted); font-size: .76rem; line-height: 1.4; }
 .diagnostics-frames { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .55rem; }
+.tree-panel { margin: 0 clamp(1rem, 4vw, 4rem) 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: .85rem; background: var(--panel); }
+.tree-header { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; margin-bottom: .65rem; }
+.tree-header h2 { margin: 0; font-size: 1rem; }
+.tree-toolbar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.tree-toolbar input { min-height: 2.2rem; width: min(20rem, 68vw); color: inherit; background: var(--panel-strong); border: 1px solid var(--line); border-radius: .5rem; padding: .35rem .65rem; font-size: .82rem; }
+.tree-count { color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.tree-list { list-style: none; margin: 0; padding: 0; max-height: 18rem; overflow: auto; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: .6rem; background: #07110f; }
+.tree-row { border-bottom: 1px solid color-mix(in srgb, var(--line) 35%, transparent); }
+.tree-row:last-child { border-bottom: 0; }
+.tree-node-button { width: 100%; border: 0; color: inherit; background: transparent; display: flex; gap: .45rem; align-items: baseline; text-align: left; padding: .42rem .75rem; cursor: pointer; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .77rem; }
+.tree-node-button:hover, .tree-node-button:focus-visible { background: var(--panel-strong); outline: none; }
+.tree-node-button[aria-pressed="true"] { background: #18382f; box-shadow: inset .22rem 0 var(--accent); }
+.tree-prefix { color: var(--line); white-space: pre; flex: none; }
+.tree-label { color: var(--accent-strong); font-weight: 650; flex: none; }
+.tree-meta { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-omitted { padding: .35rem .75rem; color: var(--cancelled); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .75rem; }
 .controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; padding: 0 clamp(1rem, 4vw, 4rem) 1rem; }
 .controls label { display: grid; gap: .35rem; color: var(--muted); font-size: .76rem; text-transform: uppercase; letter-spacing: .08em; }
 .controls input, .controls select { min-height: 2.6rem; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: .55rem; padding: .55rem .7rem; text-transform: none; letter-spacing: normal; }
@@ -242,6 +268,126 @@ const REPORT_SCRIPT = `
     diagnosticsPanel.append(diagnosticsList);
   }
 
+  var treeNodeByHandle = new Map();
+  var treeRows = new Map();
+  var treeNodesByOwner = new Map();
+  var treeNodesByComputation = new Map();
+  var operationsByNodeHandle = new Map();
+  function addIndexEntry(map, key, value) {
+    var list = map.get(key) || [];
+    if (list.indexOf(value) === -1) list.push(value);
+    map.set(key, list);
+  }
+  function formatTreeNodeSummary(node) {
+    if (node.kind === "text") {
+      return "#text #" + node.handle + " (" + node.textLength + (node.textLength === 1 ? " char)" : " chars)");
+    }
+    return node.component + " #" + node.handle;
+  }
+  function formatTreeNodeMeta(node) {
+    var parts = [];
+    if (node.kind === "element") {
+      if (node.role) parts.push("role=" + node.role);
+      if (node.eventNames.length > 0) parts.push("events=" + node.eventNames.join(","));
+      if (node.propNames.length > 0) parts.push("props=" + node.propNames.join(","));
+    }
+    if (node.causalOwner) parts.push("owner=" + node.causalOwner);
+    if (node.causalComputation) parts.push("computation=" + node.causalComputation);
+    return parts.join(" · ");
+  }
+  if (report.tree) {
+    var tree = report.tree;
+    metric("UI tree nodes", tree.truncated ? tree.nodeCount + " (truncated)" : tree.nodeCount);
+    metric("Tree sequence", tree.committedSequence);
+    var treePanel = document.getElementById("ui-tree-panel");
+    treePanel.hidden = false;
+    var treeHeader = element("div", "tree-header");
+    treeHeader.append(element("h2", "", "UI tree · surface " + tree.surfaceId + " (" + tree.platform + ")"));
+    var treeToolbar = element("div", "tree-toolbar");
+    var treeSearch = element("input");
+    treeSearch.id = "tree-search";
+    treeSearch.type = "search";
+    treeSearch.autocomplete = "off";
+    treeSearch.placeholder = "Filter component, #handle, role, event, or owner";
+    var treeCount = element("span", "tree-count", tree.nodeCount + " of " + tree.nodeCount + " nodes");
+    treeToolbar.append(treeSearch, treeCount);
+    treeHeader.append(treeToolbar);
+    treePanel.append(treeHeader);
+    treePanel.append(
+      element(
+        "p",
+        "diagnostics-copy",
+        "Value-free structural snapshot captured at " + tree.capturedAt + " (committed sequence " + tree.committedSequence + ", " + tree.elementCount + " elements, " + tree.textCount + " text, " + tree.sentinelCount + " sentinels). Select any node to jump to linked causal operations."
+      )
+    );
+    var treeList = element("ol", "tree-list");
+    var flatTreeEntries = [];
+    function visitTreeNode(node, parentHandle, prefix, connector) {
+      var entry = {
+        node: node,
+        parentHandle: parentHandle,
+        childrenHandles: node.kind === "element" ? node.children.map(function (child) { return child.handle; }) : [],
+        searchText: (formatTreeNodeSummary(node) + " " + formatTreeNodeMeta(node)).toLocaleLowerCase()
+      };
+      treeNodeByHandle.set(node.handle, entry);
+      if (node.causalOwner) addIndexEntry(treeNodesByOwner, node.causalOwner, node.handle);
+      if (node.causalComputation) addIndexEntry(treeNodesByComputation, node.causalComputation, node.handle);
+      var row = element("li", "tree-row");
+      var button = element("button", "tree-node-button");
+      button.type = "button";
+      button.dataset.nodeHandle = String(node.handle);
+      button.setAttribute("aria-pressed", "false");
+      button.append(
+        element("span", "tree-prefix", prefix + connector),
+        element("span", "tree-label", formatTreeNodeSummary(node)),
+        element("span", "tree-meta", formatTreeNodeMeta(node))
+      );
+      button.addEventListener("click", function () { selectNode(node.handle, true); });
+      row.append(button);
+      treeList.append(row);
+      treeRows.set(node.handle, { row: row, button: button });
+      flatTreeEntries.push({ entry: entry, row: row });
+      if (node.kind === "element") {
+        var childPrefix = connector === "" ? "" : prefix + (connector === "├── " ? "│   " : "    ");
+        var total = node.children.length + (node.omittedChildCount ? 1 : 0);
+        node.children.forEach(function (child, idx) {
+          visitTreeNode(child, node.handle, childPrefix, idx === total - 1 ? "└── " : "├── ");
+        });
+        if (node.omittedChildCount) {
+          var omittedRow = element("li", "tree-row tree-omitted", childPrefix + "└── ... (" + node.omittedChildCount + (node.omittedChildCount === 1 ? " omitted child)" : " omitted children)"));
+          treeList.append(omittedRow);
+        }
+      }
+    }
+    visitTreeNode(tree.root, undefined, "", "");
+    treePanel.append(treeList);
+    treeSearch.addEventListener("input", function () {
+      var query = treeSearch.value.trim().toLocaleLowerCase();
+      var visible = 0;
+      flatTreeEntries.forEach(function (item) {
+        var matches = query === "" || item.entry.searchText.includes(query);
+        item.row.hidden = !matches;
+        if (matches) visible += 1;
+      });
+      treeCount.textContent = visible + " of " + flatTreeEntries.length + " nodes";
+    });
+    report.operations.forEach(function (operation) {
+      if (typeof operation.targetNodeHandle === "number" && treeNodeByHandle.has(operation.targetNodeHandle)) {
+        addIndexEntry(operationsByNodeHandle, operation.targetNodeHandle, operation.operationId);
+      }
+      if (operation.treeOwnerName && treeNodesByOwner.has(operation.treeOwnerName)) {
+        treeNodesByOwner.get(operation.treeOwnerName).forEach(function (handle) {
+          addIndexEntry(operationsByNodeHandle, handle, operation.operationId);
+        });
+      }
+      if (operation.treeComputationName && treeNodesByComputation.has(operation.treeComputationName)) {
+        treeNodesByComputation.get(operation.treeComputationName).forEach(function (handle) {
+          addIndexEntry(operationsByNodeHandle, handle, operation.operationId);
+        });
+      }
+    });
+  }
+
   var span = report.span === 0 ? 1 : report.span;
 
   function timeline(offset, duration, kind, label) {
@@ -369,6 +515,36 @@ const REPORT_SCRIPT = `
     linkSection(detail, "Retained group", [operation.groupId], function (id) { selectGroup(id, true); });
     linkSection(detail, "Direct causes", operation.causes.filter(function (id) { return byId.has(id); }), function (id) { select(id, true); });
     linkSection(detail, "Direct effects", effects.get(operation.operationId) || [], function (id) { select(id, true); });
+    if (report.tree) {
+      var linkedHandles = [];
+      if (typeof operation.targetNodeHandle === "number" && treeNodeByHandle.has(operation.targetNodeHandle)) {
+        linkedHandles.push(operation.targetNodeHandle);
+      }
+      if (operation.treeOwnerName && treeNodesByOwner.has(operation.treeOwnerName)) {
+        treeNodesByOwner.get(operation.treeOwnerName).forEach(function (handle) {
+          if (linkedHandles.indexOf(handle) === -1) linkedHandles.push(handle);
+        });
+      }
+      if (operation.treeComputationName && treeNodesByComputation.has(operation.treeComputationName)) {
+        treeNodesByComputation.get(operation.treeComputationName).forEach(function (handle) {
+          if (linkedHandles.indexOf(handle) === -1) linkedHandles.push(handle);
+        });
+      }
+      if (linkedHandles.length > 0) {
+        var nodeSection = element("section", "link-section");
+        nodeSection.append(element("h3", "", "Linked UI tree nodes"));
+        var nodeLinks = element("div", "link-list");
+        linkedHandles.forEach(function (handle) {
+          var nodeEntry = treeNodeByHandle.get(handle);
+          var button = element("button", "causal-link", formatTreeNodeSummary(nodeEntry.node));
+          button.type = "button";
+          button.addEventListener("click", function () { selectNode(handle, true); });
+          nodeLinks.append(button);
+        });
+        nodeSection.append(nodeLinks);
+        detail.append(nodeSection);
+      }
+    }
     if (operation.unresolvedCauseIds.length > 0) {
       detail.append(element("p", "warning", operation.unresolvedCauseIds.length + " direct cause ID(s) were evicted or came from another process: " + operation.unresolvedCauseIds.join(", ")));
     }
@@ -403,14 +579,77 @@ const REPORT_SCRIPT = `
     detail.append(element("p", "empty", "The group ID is the earliest retained operation ID. It can change after eviction and is not a distributed trace ID."));
   }
 
+  function renderNodeDetail(entry) {
+    var node = entry.node;
+    var detail = document.getElementById("detail");
+    detail.replaceChildren();
+    detail.append(
+      element("h2", "", node.kind === "element" ? node.component : "#text"),
+      element("code", "", "node #" + node.handle + " · " + node.kind)
+    );
+    var values = element("dl", "detail-grid");
+    detailValue(values, "Handle", "#" + node.handle);
+    detailValue(values, "Kind", node.kind);
+    if (node.kind === "text") {
+      detailValue(values, "Text length", node.textLength + (node.textLength === 1 ? " char" : " chars"));
+    } else {
+      if (node.role) detailValue(values, "Role", node.role);
+      detailValue(values, "Events", node.eventNames.length === 0 ? "None" : node.eventNames.join(", "));
+      detailValue(values, "Props", node.propNames.length === 0 ? "None" : node.propNames.join(", "));
+      detailValue(values, "Children", node.children.length);
+      if (node.omittedChildCount) detailValue(values, "Omitted children", node.omittedChildCount);
+    }
+    if (node.causalOwner) detailValue(values, "Causal owner", node.causalOwner);
+    if (node.causalComputation) detailValue(values, "Causal computation", node.causalComputation);
+    detail.append(values);
+    if (entry.parentHandle !== undefined && treeNodeByHandle.has(entry.parentHandle)) {
+      var parentNode = treeNodeByHandle.get(entry.parentHandle).node;
+      var parentSection = element("section", "link-section");
+      parentSection.append(element("h3", "", "Parent node"));
+      var parentLinks = element("div", "link-list");
+      var parentBtn = element("button", "causal-link", formatTreeNodeSummary(parentNode));
+      parentBtn.type = "button";
+      parentBtn.addEventListener("click", function () { selectNode(entry.parentHandle, true); });
+      parentLinks.append(parentBtn);
+      parentSection.append(parentLinks);
+      detail.append(parentSection);
+    }
+    if (entry.childrenHandles.length > 0) {
+      var childrenSection = element("section", "link-section");
+      childrenSection.append(element("h3", "", "Child nodes"));
+      var childLinks = element("div", "link-list");
+      entry.childrenHandles.forEach(function (childHandle) {
+        var childNode = treeNodeByHandle.get(childHandle).node;
+        var childBtn = element("button", "causal-link", formatTreeNodeSummary(childNode));
+        childBtn.type = "button";
+        childBtn.addEventListener("click", function () { selectNode(childHandle, true); });
+        childLinks.append(childBtn);
+      });
+      childrenSection.append(childLinks);
+      detail.append(childrenSection);
+    }
+    linkSection(detail, "Linked causal operations", operationsByNodeHandle.get(node.handle) || [], function (id) {
+      view.value = "operations";
+      select(id, true);
+      filter();
+    });
+  }
+
   var selectedId;
   var selectedGroupId;
+  var selectedNodeHandle;
+  function clearSelectionHighlight() {
+    if (selectedId && rows.has(selectedId)) rows.get(selectedId).button.setAttribute("aria-pressed", "false");
+    if (selectedGroupId && groupRows.has(selectedGroupId)) groupRows.get(selectedGroupId).button.setAttribute("aria-pressed", "false");
+    if (selectedNodeHandle !== undefined && treeRows.has(selectedNodeHandle)) treeRows.get(selectedNodeHandle).button.setAttribute("aria-pressed", "false");
+    selectedId = undefined;
+    selectedGroupId = undefined;
+    selectedNodeHandle = undefined;
+  }
   function select(operationId, updateHash) {
     var operation = byId.get(operationId);
     if (!operation) return;
-    if (selectedId && rows.has(selectedId)) rows.get(selectedId).button.setAttribute("aria-pressed", "false");
-    if (selectedGroupId && groupRows.has(selectedGroupId)) groupRows.get(selectedGroupId).button.setAttribute("aria-pressed", "false");
-    selectedGroupId = undefined;
+    clearSelectionHighlight();
     selectedId = operationId;
     rows.get(operationId).button.setAttribute("aria-pressed", "true");
     renderDetail(operation);
@@ -422,14 +661,31 @@ const REPORT_SCRIPT = `
   function selectGroup(groupId, updateHash) {
     var group = groupById.get(groupId);
     if (!group) return;
-    if (selectedId && rows.has(selectedId)) rows.get(selectedId).button.setAttribute("aria-pressed", "false");
-    selectedId = undefined;
-    if (selectedGroupId && groupRows.has(selectedGroupId)) groupRows.get(selectedGroupId).button.setAttribute("aria-pressed", "false");
+    clearSelectionHighlight();
     selectedGroupId = groupId;
     groupRows.get(groupId).button.setAttribute("aria-pressed", "true");
     renderGroupDetail(group);
     if (updateHash) {
       try { history.replaceState(null, "", "#group=" + encodeURIComponent(groupId)); } catch (_) {}
+    }
+  }
+
+  function selectNode(handle, updateHash) {
+    var entry = treeNodeByHandle.get(handle);
+    if (!entry) return;
+    clearSelectionHighlight();
+    selectedNodeHandle = handle;
+    var rowRef = treeRows.get(handle);
+    if (rowRef) {
+      rowRef.row.hidden = false;
+      rowRef.button.setAttribute("aria-pressed", "true");
+      if (typeof rowRef.button.scrollIntoView === "function") {
+        rowRef.button.scrollIntoView({ block: "nearest" });
+      }
+    }
+    renderNodeDetail(entry);
+    if (updateHash) {
+      try { history.replaceState(null, "", "#node=" + encodeURIComponent(String(handle))); } catch (_) {}
     }
   }
 
@@ -475,17 +731,22 @@ const REPORT_SCRIPT = `
     var values = new URLSearchParams(location.hash.slice(1));
     var operationId = values.get("operation");
     var groupId = values.get("group");
+    var nodeParam = values.get("node");
     if (operationId) { view.value = "operations"; select(operationId, false); filter(); }
     else if (groupId) { view.value = "groups"; selectGroup(groupId, false); filter(); }
+    else if (nodeParam !== null && /^\\d+$/.test(nodeParam)) { selectNode(Number(nodeParam), false); }
   });
   var hashValues = new URLSearchParams(location.hash.slice(1));
   var hashOperationId = hashValues.get("operation");
   var hashGroupId = hashValues.get("group");
+  var hashNodeParam = hashValues.get("node");
   if (hashOperationId && byId.has(hashOperationId)) {
     view.value = "operations";
     select(hashOperationId, false);
   } else if (hashGroupId && groupById.has(hashGroupId)) {
     selectGroup(hashGroupId, false);
+  } else if (hashNodeParam !== null && /^\\d+$/.test(hashNodeParam) && treeNodeByHandle.has(Number(hashNodeParam))) {
+    selectNode(Number(hashNodeParam), false);
   } else if (report.selectedOperationId && byId.has(report.selectedOperationId)) {
     view.value = "operations";
     select(report.selectedOperationId, false);
@@ -515,6 +776,28 @@ function operationTiming(
   return { duration, end };
 }
 
+function indexTreeSnapshot(tree: TreeDebugSnapshot): Readonly<{
+  handles: ReadonlySet<number>;
+  owners: ReadonlySet<string>;
+  computations: ReadonlySet<string>;
+}> {
+  const handles = new Set<number>();
+  const owners = new Set<string>();
+  const computations = new Set<string>();
+  const walk = (node: TreeDebugNode): void => {
+    handles.add(node.handle);
+    if (node.causalOwner !== undefined) owners.add(node.causalOwner);
+    if (node.causalComputation !== undefined) {
+      computations.add(node.causalComputation);
+    }
+    if (node.kind === "element") {
+      for (const child of node.children) walk(child);
+    }
+  };
+  walk(tree.root);
+  return { handles, owners, computations };
+}
+
 /** Creates one offline, content-security-policy-locked causal debugger. */
 export function createNativeCausalDebugReport(
   value: unknown,
@@ -525,6 +808,11 @@ export function createNativeCausalDebugReport(
     options.diagnostics === undefined
       ? undefined
       : correlateNativeSolidDiagnostics(options.diagnostics, snapshot);
+  const tree =
+    options.tree === undefined
+      ? undefined
+      : parseTreeDebugSnapshot(options.tree);
+  const treeIndex = tree === undefined ? undefined : indexTreeSnapshot(tree);
   const inspection = inspectNativeCausalDebugSnapshot(snapshot, options);
   const retainedIds = new Set(
     snapshot.operations.map((operation) => operation.operationId),
@@ -581,6 +869,28 @@ export function createNativeCausalDebugReport(
           `Causal operation ${JSON.stringify(operation.operationId)} has no retained report group.`,
         );
       }
+      const rawTargetNode = operation.startAttributes["target.node"];
+      const targetNodeHandle =
+        treeIndex !== undefined &&
+        typeof rawTargetNode === "number" &&
+        Number.isSafeInteger(rawTargetNode) &&
+        treeIndex.handles.has(rawTargetNode)
+          ? rawTargetNode
+          : undefined;
+      const rawOwnerName = operation.startAttributes["owner.name"];
+      const treeOwnerName =
+        treeIndex !== undefined &&
+        typeof rawOwnerName === "string" &&
+        treeIndex.owners.has(rawOwnerName)
+          ? rawOwnerName
+          : undefined;
+      const rawComputationName = operation.startAttributes["computation.name"];
+      const treeComputationName =
+        treeIndex !== undefined &&
+        typeof rawComputationName === "string" &&
+        treeIndex.computations.has(rawComputationName)
+          ? rawComputationName
+          : undefined;
       return {
         operationId: operation.operationId,
         groupId,
@@ -592,6 +902,9 @@ export function createNativeCausalDebugReport(
         ),
         offset,
         duration: timing.duration,
+        ...(targetNodeHandle === undefined ? {} : { targetNodeHandle }),
+        ...(treeOwnerName === undefined ? {} : { treeOwnerName }),
+        ...(treeComputationName === undefined ? {} : { treeComputationName }),
         ...(options.includeAttributes === true
           ? {
               attributes: {
@@ -655,6 +968,7 @@ export function createNativeCausalDebugReport(
       ? {}
       : { selectedOperationId: options.operationId }),
     ...(diagnosticsCorrelation === undefined ? {} : { diagnosticsCorrelation }),
+    ...(tree === undefined ? {} : { tree }),
     operations,
     groups,
   };
@@ -688,6 +1002,7 @@ export function createNativeCausalDebugReport(
 </header>
 <dl class="summary" id="summary"></dl>
 <section class="diagnostics-panel" id="diagnostics-correlation" aria-label="Solid to native diagnostics correlation" hidden></section>
+<section class="tree-panel" id="ui-tree-panel" aria-label="UI tree snapshot" hidden></section>
 <section class="controls" aria-label="Operation filters">
   <label>View<select id="view-filter"><option value="groups">Causal groups</option><option value="operations">Operations</option></select></label>
   <label>Search<input id="search" type="search" autocomplete="off" placeholder="Group, operation ID, or kind" aria-keyshortcuts="/"></label>
@@ -698,7 +1013,7 @@ export function createNativeCausalDebugReport(
   <section class="panel" aria-label="Causal timeline"><div class="panel-heading">Timeline</div><ol id="groups"></ol><ol id="operations" hidden></ol></section>
   <aside class="panel" id="detail" aria-live="polite"><p class="empty">Select an operation to inspect its causal neighborhood.</p></aside>
 </main>
-<footer>${options.includeAttributes === true ? "Application-authored attributes were explicitly included." : "Application-authored attributes were excluded. Regenerate with --show-attributes only when their disclosure is intended."}${diagnosticsCorrelation === undefined ? "" : " Bounded static Solid diagnostics names were explicitly included; reactive values remain excluded."}</footer>
+<footer>${options.includeAttributes === true ? "Application-authored attributes were explicitly included." : "Application-authored attributes were excluded. Regenerate with --show-attributes only when their disclosure is intended."}${diagnosticsCorrelation === undefined ? "" : " Bounded static Solid diagnostics names were explicitly included; reactive values remain excluded."}${tree === undefined ? "" : " Bounded value-free UI tree structure was included; rendered text and prop values remain excluded."}</footer>
 <div id="report-data" hidden>${encoded}</div>
 <script>${REPORT_SCRIPT}</script>
 </body>
@@ -726,7 +1041,12 @@ export async function createNativeCausalDebugReportFile(
       "Causal debug report diagnostics and diagnosticsPath are mutually exclusive.",
     );
   }
-  const [snapshot, fileDiagnostics] = await Promise.all([
+  if (options.tree !== undefined && options.treePath !== undefined) {
+    throw new TypeError(
+      "Causal debug report tree and treePath are mutually exclusive.",
+    );
+  }
+  const [snapshot, fileDiagnostics, fileTree] = await Promise.all([
     readNativeCausalDebugSnapshotFile(options.snapshotPath, options.cwd),
     options.diagnosticsPath === undefined
       ? undefined
@@ -734,6 +1054,9 @@ export async function createNativeCausalDebugReportFile(
           options.diagnosticsPath,
           options.cwd,
         ),
+    options.treePath === undefined
+      ? undefined
+      : readNativeTreeDebugSnapshotFile(options.treePath, options.cwd),
   ]);
   return createNativeCausalDebugReport(snapshot, {
     ...(options.includeAttributes === undefined
@@ -745,6 +1068,9 @@ export async function createNativeCausalDebugReportFile(
     ...(options.diagnostics === undefined && fileDiagnostics === undefined
       ? {}
       : { diagnostics: options.diagnostics ?? fileDiagnostics }),
+    ...(options.tree === undefined && fileTree === undefined
+      ? {}
+      : { tree: options.tree ?? fileTree }),
   });
 }
 

@@ -95,6 +95,8 @@ function ReloadProof(props: { readonly onTarget: (node: NativeNode) => void }) {
 }
 
 let target: NativeNode | undefined;
+let activeApplication:
+  Awaited<ReturnType<typeof startNativeApplication>> | undefined;
 const binding = getNativeHostBinding();
 const timeline = createCausalTimeline();
 const telemetry = createCausalTelemetry({ sink: timeline.sink });
@@ -102,6 +104,10 @@ createReactNativeCausalDebugTransport(timeline, {
   reportError: (error) =>
     console.error("SOLID_NATIVE_CAUSAL_DEBUG_TRANSPORT_FAILED", error),
   solidDiagnostics: createDevelopmentSolidDiagnosticsController(),
+  snapshotTree: () =>
+    activeApplication === undefined || activeApplication.root.disposed
+      ? undefined
+      : activeApplication.root.snapshotTree(),
 });
 
 void startNativeApplication(
@@ -120,6 +126,7 @@ void startNativeApplication(
   },
 )
   .then(async (application) => {
+    activeApplication = application;
     const commit = await application.root.flush();
     if (commit?.sequence !== 1 || target === undefined) {
       throw new Error(

@@ -1,11 +1,13 @@
 import {
   type CausalDebugSnapshot,
   type SolidDiagnosticsDebugEnvelope,
+  type TreeDebugSnapshot,
 } from "@solid-native/observability";
 
 import {
   captureNativeAndroidCausalDebugSnapshot,
   captureNativeAndroidSolidDiagnostics,
+  captureNativeAndroidTreeDebugSnapshot,
   type CaptureNativeAndroidCausalDebugSnapshotOptions,
   type CaptureNativeAndroidSolidDiagnosticsOptions,
 } from "./android-causal-debug.js";
@@ -16,6 +18,7 @@ import {
 import {
   captureNativeIosCausalDebugSnapshot,
   captureNativeIosSolidDiagnostics,
+  captureNativeIosTreeDebugSnapshot,
   type CaptureNativeIosCausalDebugSnapshotOptions,
   type CaptureNativeIosSolidDiagnosticsOptions,
 } from "./ios-causal-debug.js";
@@ -28,6 +31,10 @@ type AndroidSnapshotCapture = (
   options: CaptureNativeAndroidCausalDebugSnapshotOptions,
 ) => Promise<CausalDebugSnapshot>;
 
+type AndroidTreeCapture = (
+  options: CaptureNativeAndroidCausalDebugSnapshotOptions,
+) => Promise<TreeDebugSnapshot>;
+
 type IosDiagnosticsCapture = (
   options: CaptureNativeIosSolidDiagnosticsOptions,
 ) => Promise<SolidDiagnosticsDebugEnvelope>;
@@ -35,6 +42,10 @@ type IosDiagnosticsCapture = (
 type IosSnapshotCapture = (
   options: CaptureNativeIosCausalDebugSnapshotOptions,
 ) => Promise<CausalDebugSnapshot>;
+
+type IosTreeCapture = (
+  options: CaptureNativeIosCausalDebugSnapshotOptions,
+) => Promise<TreeDebugSnapshot>;
 
 type ReportCreator = (
   snapshot: unknown,
@@ -44,12 +55,14 @@ type ReportCreator = (
 export interface NativeAndroidLiveCausalDebugReportDependencies {
   readonly captureDiagnostics: AndroidDiagnosticsCapture;
   readonly captureSnapshot: AndroidSnapshotCapture;
+  readonly captureTree?: AndroidTreeCapture;
   readonly createReport: ReportCreator;
 }
 
 export interface NativeIosLiveCausalDebugReportDependencies {
   readonly captureDiagnostics: IosDiagnosticsCapture;
   readonly captureSnapshot: IosSnapshotCapture;
+  readonly captureTree?: IosTreeCapture;
   readonly createReport: ReportCreator;
 }
 
@@ -122,6 +135,7 @@ function resolveDependencies<T extends object>(
   }
   const resolved = { ...defaults, ...overrides };
   for (const [name, dependency] of Object.entries(resolved)) {
+    if (dependency === undefined && name === "captureTree") continue;
     if (typeof dependency !== "function") {
       throw new TypeError(
         `${platform} causal debug report dependency ${name} must be a function.`,
@@ -131,9 +145,28 @@ function resolveDependencies<T extends object>(
   return resolved;
 }
 
+async function captureOptionalTree<TOptions>(
+  captureTree: ((options: TOptions) => Promise<TreeDebugSnapshot>) | undefined,
+  options: TOptions,
+): Promise<TreeDebugSnapshot | undefined> {
+  if (captureTree === undefined) return undefined;
+  try {
+    return await captureTree(options);
+  } catch (error) {
+    if (
+      error instanceof TypeError &&
+      /rejected UI tree snapshot capture \(unavailable\)/u.test(error.message)
+    ) {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
 /**
  * Captures one Solid attribution window followed by the containing Android
- * causal timeline, then returns a validated self-contained offline report.
+ * causal timeline and optional UI tree snapshot, then returns a validated
+ * self-contained offline report.
  */
 export async function captureNativeAndroidCausalDebugReport(
   options: CaptureNativeAndroidCausalDebugReportOptions,
@@ -144,6 +177,10 @@ export async function captureNativeAndroidCausalDebugReport(
     options.dependencies,
     "Android",
   );
+  const captureTree =
+    options.dependencies === undefined
+      ? captureNativeAndroidTreeDebugSnapshot
+      : dependency.captureTree;
   const captureOptions = {
     packageName: options.packageName,
     serial: options.serial,
@@ -158,8 +195,10 @@ export async function captureNativeAndroidCausalDebugReport(
       : { durationMs: options.durationMs }),
   });
   const snapshot = await dependency.captureSnapshot(captureOptions);
+  const tree = await captureOptionalTree(captureTree, captureOptions);
   return dependency.createReport(snapshot, {
     diagnostics,
+    ...(tree === undefined ? {} : { tree }),
     ...(options.includeAttributes === undefined
       ? {}
       : { includeAttributes: options.includeAttributes }),
@@ -168,7 +207,8 @@ export async function captureNativeAndroidCausalDebugReport(
 
 /**
  * Captures one Solid attribution window followed by the containing iOS causal
- * timeline, then returns a validated self-contained offline report.
+ * timeline and optional UI tree snapshot, then returns a validated
+ * self-contained offline report.
  */
 export async function captureNativeIosCausalDebugReport(
   options: CaptureNativeIosCausalDebugReportOptions,
@@ -179,6 +219,10 @@ export async function captureNativeIosCausalDebugReport(
     options.dependencies,
     "iOS",
   );
+  const captureTree =
+    options.dependencies === undefined
+      ? captureNativeIosTreeDebugSnapshot
+      : dependency.captureTree;
   const captureOptions = {
     bundleIdentifier: options.bundleIdentifier,
     device: options.device,
@@ -193,8 +237,10 @@ export async function captureNativeIosCausalDebugReport(
       : { durationMs: options.durationMs }),
   });
   const snapshot = await dependency.captureSnapshot(captureOptions);
+  const tree = await captureOptionalTree(captureTree, captureOptions);
   return dependency.createReport(snapshot, {
     diagnostics,
+    ...(tree === undefined ? {} : { tree }),
     ...(options.includeAttributes === undefined
       ? {}
       : { includeAttributes: options.includeAttributes }),

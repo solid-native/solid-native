@@ -3334,3 +3334,109 @@ test("captures a value-free UI tree snapshot and acknowledges deletion on iOS", 
     /iOS application rejected UI tree snapshot capture \(capture-failed\)/u,
   );
 });
+
+test("embeds and cross-links a value-free UI tree snapshot inside the offline HTML report", async (t) => {
+  const causal = snapshot();
+  causal.operations[0].startAttributes["target.node"] = 4;
+  causal.operations[1].startAttributes["computation.name"] = "home.cta";
+  const tree = treeSnapshot();
+
+  const report = createNativeCausalDebugReport(causal, { tree });
+  assert.match(report, /id="ui-tree-panel"/u);
+  assert.match(report, /connect-src 'none'/u);
+  assert.match(
+    report,
+    /Bounded value-free UI tree structure was included; rendered text and prop values remain excluded\./u,
+  );
+  assert.doesNotMatch(report, /do-not-print-by-default/u);
+
+  const payload = reportPayload(report);
+  assert.deepEqual(payload.tree, tree);
+  assert.equal(payload.operations[0].targetNodeHandle, 4);
+  assert.equal(payload.operations[0].attributes, undefined);
+  assert.equal(payload.operations[1].treeComputationName, "home.cta");
+  assert.equal(payload.operations[2].targetNodeHandle, undefined);
+
+  const directory = await mkdtemp(
+    path.join(tmpdir(), "solid-native-report-tree-"),
+  );
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  await writeFile(path.join(directory, "causal.json"), JSON.stringify(causal));
+  await writeFile(path.join(directory, "tree.json"), JSON.stringify(tree));
+
+  const fromFile = await createNativeCausalDebugReportFile({
+    snapshotPath: "causal.json",
+    treePath: "tree.json",
+    cwd: directory,
+  });
+  assert.deepEqual(reportPayload(fromFile), payload);
+
+  const cli = await runCLIWithInput(
+    [
+      "debug",
+      "report",
+      "causal.json",
+      "--tree",
+      "tree.json",
+      "--cwd",
+      directory,
+    ],
+    "",
+  );
+  assert.equal(cli.code, 0);
+  assert.equal(cli.stderr, "");
+  assert.deepEqual(reportPayload(cli.stdout), payload);
+
+  const rejectStdinTree = await runCLIWithInput(
+    ["debug", "report", "causal.json", "--tree", "-"],
+    "",
+  );
+  assert.equal(rejectStdinTree.code, 2);
+  assert.match(rejectStdinTree.stderr, /requires a file path, not stdin/u);
+});
+
+test("captures an optional live UI tree in report-android and degrades cleanly when unavailable", async () => {
+  const order = [];
+  const diagnostics = solidDiagnosticsArtifact();
+  diagnostics.capturedAt = "2023-11-14T22:13:20.000Z";
+  const causal = snapshot();
+  const tree = treeSnapshot();
+
+  const report = await captureNativeAndroidCausalDebugReport({
+    packageName: "dev.solidnative.demo",
+    serial: "pixel-1",
+    durationMs: 25,
+    timeoutMs: 500,
+    dependencies: {
+      captureDiagnostics: async () => {
+        order.push("diagnostics");
+        return diagnostics;
+      },
+      captureSnapshot: async () => {
+        order.push("snapshot");
+        return causal;
+      },
+      captureTree: async () => {
+        order.push("tree");
+        return tree;
+      },
+    },
+  });
+  assert.deepEqual(order, ["diagnostics", "snapshot", "tree"]);
+  assert.deepEqual(reportPayload(report).tree, tree);
+
+  const fallbackReport = await captureNativeAndroidCausalDebugReport({
+    packageName: "dev.solidnative.demo",
+    serial: "pixel-1",
+    dependencies: {
+      captureDiagnostics: async () => diagnostics,
+      captureSnapshot: async () => causal,
+      captureTree: async () => {
+        throw new TypeError(
+          "The Android application rejected UI tree snapshot capture (unavailable).",
+        );
+      },
+    },
+  });
+  assert.equal(reportPayload(fallbackReport).tree, undefined);
+});

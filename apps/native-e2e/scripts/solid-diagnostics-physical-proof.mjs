@@ -5,8 +5,10 @@ import { fileURLToPath } from "node:url";
 import {
   correlateNativeSolidDiagnostics,
   inspectNativeSolidDiagnostics,
+  inspectNativeTreeDebugSnapshot,
   parseNativeCausalDebugSnapshotBytes,
   parseNativeSolidDiagnosticsDebugBytes,
+  parseNativeTreeDebugSnapshotBytes,
 } from "../../../packages/cli/dist/index.js";
 
 const EXPECTED_WRITE_NAME = "solid-native.diagnostics.counter";
@@ -95,6 +97,54 @@ export function verifyNativeSolidDiagnosticsCorrelationPhysicalProof(
   });
 }
 
+function findTreeNode(node, predicate) {
+  if (predicate(node)) return node;
+  if (node.kind === "element") {
+    for (const child of node.children) {
+      const match = findTreeNode(child, predicate);
+      if (match !== undefined) return match;
+    }
+  }
+  return undefined;
+}
+
+export function verifyNativeTreeDebugPhysicalProof(snapshot) {
+  const inspection = inspectNativeTreeDebugSnapshot(snapshot);
+  const wire = JSON.stringify(snapshot);
+  const header = findTreeNode(
+    snapshot.root,
+    (node) =>
+      node.kind === "element" &&
+      node.component === "Text" &&
+      node.role === "header" &&
+      node.causalComputation === EXPECTED_SCOPE_NAME,
+  );
+  if (
+    snapshot.truncated ||
+    snapshot.committedSequence <= 0 ||
+    snapshot.root.component !== "RootView" ||
+    header === undefined ||
+    header.children.length === 0 ||
+    !header.children.some(
+      (child) => child.kind === "text" && child.textLength > 0,
+    ) ||
+    wire.includes("Diagnostics count:") ||
+    wire.includes("Solid Native diagnostics physical proof")
+  ) {
+    throw new Error(
+      `The physical UI tree snapshot omitted its privacy-safe diagnostics view structure: ${JSON.stringify(inspection)}.`,
+    );
+  }
+  return Object.freeze({
+    platform: inspection.platform,
+    committedSequence: inspection.committedSequence,
+    nodeCount: inspection.nodeCount,
+    elementCount: inspection.elementCount,
+    textCount: inspection.textCount,
+    causalComputations: inspection.causalComputations,
+  });
+}
+
 export function verifyNativeSolidDiagnosticsReportPhysicalProof(report) {
   if (
     typeof report !== "string" ||
@@ -149,16 +199,30 @@ export function verifyNativeSolidDiagnosticsReportPhysicalProof(report) {
       `The physical Solid diagnostics report omitted its private native-frame correlation: ${JSON.stringify(correlation)}.`,
     );
   }
+  const treeProof =
+    payload?.tree === undefined
+      ? undefined
+      : verifyNativeTreeDebugPhysicalProof(payload.tree);
   return Object.freeze({
     operationCount: payload.operations.length,
     rerunCount: correlation.rerunCount,
     correlatedOutputCount: correlation.correlatedOutputCount,
     completeNativeFrameChainCount: output.completeNativeFrameChainCount,
     attributesIncluded: false,
+    ...(treeProof === undefined ? {} : { treeNodeCount: treeProof.nodeCount }),
   });
 }
 
 async function main() {
+  if (process.argv.length === 4 && process.argv[2] === "--tree") {
+    const tree = verifyNativeTreeDebugPhysicalProof(
+      parseNativeTreeDebugSnapshotBytes(
+        await readFile(path.resolve(process.argv[3])),
+      ),
+    );
+    console.log(`SOLID_NATIVE_TREE_DEBUG_PROOF ${JSON.stringify(tree)}`);
+    return;
+  }
   if (process.argv.length === 4 && process.argv[2] === "--report") {
     const report = verifyNativeSolidDiagnosticsReportPhysicalProof(
       await readFile(path.resolve(process.argv[3]), "utf8"),

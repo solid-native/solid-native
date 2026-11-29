@@ -106,6 +106,7 @@ import {
   inspectNativeTreeDebugStream,
   inspectNativeDeviceProofProfile,
   readNativeSolidDiagnosticsDebugFile,
+  readNativeTreeDebugSnapshotFile,
   readNativeDeviceProofReceipt,
   readNativeIosApplicationProcessStatus,
   runDoctor,
@@ -155,7 +156,7 @@ Usage:
   solid-native debug watch-ios BUNDLE --device ID [--interval MS] [--count N] [--max-failures N] [--timeout MS] [--json]
   solid-native debug compare BASELINE CANDIDATE [--max-p95-regression PERCENT] [--json]
   solid-native debug inspect SNAPSHOT|- [--operation ID] [--show-attributes] [--json]
-  solid-native debug report SNAPSHOT|- [--diagnostics ARTIFACT] [--operation ID] [--show-attributes] [--output FILE]
+  solid-native debug report SNAPSHOT|- [--diagnostics ARTIFACT] [--tree SNAPSHOT] [--operation ID] [--show-attributes] [--output FILE]
   solid-native debug trace SNAPSHOT|- [--show-attributes]
   solid-native debug symbolicate MAP (--at LINE:COLUMN... | --stack STACK|-) [--json]
   solid-native bundle ios|android [--cwd PATH] [--output PATH] [--dry-run]
@@ -249,7 +250,7 @@ const CAUSAL_DEBUG_HELP = `Usage:
                              [--cwd PATH] [--json]
   solid-native debug inspect SNAPSHOT|- [--operation ID] [--show-attributes]
                                         [--cwd PATH] [--json]
-  solid-native debug report SNAPSHOT|- [--diagnostics ARTIFACT]
+  solid-native debug report SNAPSHOT|- [--diagnostics ARTIFACT] [--tree SNAPSHOT]
                                        [--operation ID] [--show-attributes]
                                        [--output FILE] [--cwd PATH]
   solid-native debug trace SNAPSHOT|- [--show-attributes] [--cwd PATH]
@@ -780,6 +781,7 @@ interface CausalDebugReportArguments {
   readonly operation: "report";
   readonly cwd?: string;
   readonly diagnosticsPath?: string;
+  readonly treePath?: string;
   readonly includeAttributes: boolean;
   readonly operationId?: string;
   readonly outputPath?: string;
@@ -1601,6 +1603,7 @@ function parseCausalDebugArguments(
   let json = false;
   let device: string | undefined;
   let diagnosticsPath: string | undefined;
+  let treePath: string | undefined;
   let durationMs: number | undefined;
   let intervalMs: number | undefined;
   let maxConsecutiveFailures: number | undefined;
@@ -1665,6 +1668,23 @@ function parseCausalDebugArguments(
         throw new TypeError("debug report accepts --diagnostics only once.");
       }
       diagnosticsPath = value;
+      index += 1;
+      continue;
+    }
+    if (argument === "--tree") {
+      if (operation !== "report") {
+        throw new TypeError(`debug ${operation} does not support --tree.`);
+      }
+      if (args[index + 1] === "-") {
+        throw new TypeError(
+          "debug report --tree requires a file path, not stdin.",
+        );
+      }
+      const value = argumentValue(args, index, argument);
+      if (treePath !== undefined) {
+        throw new TypeError("debug report accepts --tree only once.");
+      }
+      treePath = value;
       index += 1;
       continue;
     }
@@ -1993,6 +2013,7 @@ function parseCausalDebugArguments(
       ...(outputPath === undefined ? {} : { outputPath }),
       ...(cwd === undefined ? {} : { cwd }),
       ...(diagnosticsPath === undefined ? {} : { diagnosticsPath }),
+      ...(treePath === undefined ? {} : { treePath }),
       ...(operationId === undefined ? {} : { operationId }),
     };
   }
@@ -4580,9 +4601,17 @@ async function main(args: readonly string[]): Promise<void> {
               options.diagnosticsPath,
               options.cwd,
             );
+      const tree =
+        options.treePath === undefined
+          ? undefined
+          : await readNativeTreeDebugSnapshotFile(
+              options.treePath,
+              options.cwd,
+            );
       const reportOptions = {
         includeAttributes: options.includeAttributes,
         ...(diagnostics === undefined ? {} : { diagnostics }),
+        ...(tree === undefined ? {} : { tree }),
         ...(options.operationId === undefined
           ? {}
           : { operationId: options.operationId }),
