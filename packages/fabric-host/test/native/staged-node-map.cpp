@@ -139,7 +139,13 @@ int main() {
   {
     Stage::Map empty;
     Stage stage(empty);
-    assert(stage.insert(1, Record(1)));
+    // libstdc++ starts an empty unordered_map with a 1-bucket inline array,
+    // whereas libc++ starts with 0 buckets. Exceed the initial capacity so
+    // preparePublish() always allocates across standard libraries.
+    const int requiredGrowth = static_cast<int>(empty.bucket_count()) + 16;
+    for (int index = 1; index <= requiredGrowth; ++index) {
+      assert(stage.insert(index, Record(index)));
+    }
     bool rejected = false;
     failAllocations = true;
     try {
@@ -150,9 +156,10 @@ int main() {
     failAllocations = false;
     assert(rejected && empty.empty());
     assert(stage.get(1)->value == 1);
+    assert(stage.get(requiredGrowth)->value == requiredGrowth);
     stage.preparePublish();
     stage.publish();
-    assert(empty.size() == 1);
+    assert(empty.size() == static_cast<std::size_t>(requiredGrowth));
   }
 
   // Exercise the production invalidation helper with a wide tree: only the
