@@ -69,46 +69,6 @@ function createSolidReadonlyStore<TValue>(
   return { get: createMemo(read) };
 }
 
-/**
- * Solid 2 store implementation for TanStack Router's framework extension
- * point. `flush(fn)` is the Solid 2 atomic publication boundary replacing the
- * Solid 1 `batch(fn)` primitive used by the published Solid router binding.
- */
-export const getSolidNativeRouterStoreConfig: GetStoreConfig = () => ({
-  createMutableStore: createSolidMutableStore,
-  createReadonlyStore: createSolidReadonlyStore,
-  batch(fn) {
-    flush(fn);
-  },
-});
-
-/**
- * Creates the framework-neutral TanStack routing engine with Solid 2-owned
- * reactive stores. Native runtimes are always clients, even though they do not
- * expose a DOM.
- */
-export const createTanStackNativeRouter: CreateRouterFn = (options) => {
-  if (options.isServer === true) {
-    throw new Error("A Solid Native TanStack router must use isServer: false.");
-  }
-  const router = new RouterCore(
-    { ...options, isServer: false, scrollRestoration: false },
-    getSolidNativeRouterStoreConfig,
-  );
-  // Core installs a browser-oriented onRendered reset even when restoration is
-  // disabled. A false predicate keeps that listener inert without enabling its
-  // document/sessionStorage setup during construction. Native scroll state is
-  // owned by native scroll containers, not globalThis.scrollTo.
-  router.options.scrollRestoration = () => false;
-  return router;
-};
-
-const TanStackNativeRouterContext = createContext<AnyRouter>();
-const TanStackNativeRouterContextProvider =
-  TanStackNativeRouterContext as Component<{
-    readonly value: AnyRouter;
-    readonly children: NativeNode;
-  }>;
 const boundRouters = new WeakSet<object>();
 const routerCausalScopeFactories = new WeakMap<
   object,
@@ -152,6 +112,56 @@ function settleRouterCausalScope(
   if (status === "finished") scope.finish();
   else scope.fail(error);
 }
+
+/**
+ * Solid 2 store implementation for TanStack Router's framework extension
+ * point. `flush(fn)` is the Solid 2 atomic publication boundary replacing the
+ * Solid 1 `batch(fn)` primitive used by the published Solid router binding.
+ * When TanStack publishes settled router state (`resolvedLocation` and `status`)
+ * via `router.batch(...)` after `startTransition`, running the flush inside the
+ * router's active causal scope keeps every resulting native commit attributed
+ * to the navigation task that triggered it.
+ */
+export const getSolidNativeRouterStoreConfig: GetStoreConfig = (opts) => ({
+  createMutableStore: createSolidMutableStore,
+  createReadonlyStore: createSolidReadonlyStore,
+  batch(fn) {
+    runRouterCausalScope(
+      typeof opts === "object" && opts !== null
+        ? activeRouterCausalScopes.get(opts)
+        : undefined,
+      () => flush(fn),
+    );
+  },
+});
+
+/**
+ * Creates the framework-neutral TanStack routing engine with Solid 2-owned
+ * reactive stores. Native runtimes are always clients, even though they do not
+ * expose a DOM.
+ */
+export const createTanStackNativeRouter: CreateRouterFn = (options) => {
+  if (options.isServer === true) {
+    throw new Error("A Solid Native TanStack router must use isServer: false.");
+  }
+  const router = new RouterCore(
+    { ...options, isServer: false, scrollRestoration: false },
+    getSolidNativeRouterStoreConfig,
+  );
+  // Core installs a browser-oriented onRendered reset even when restoration is
+  // disabled. A false predicate keeps that listener inert without enabling its
+  // document/sessionStorage setup during construction. Native scroll state is
+  // owned by native scroll containers, not globalThis.scrollTo.
+  router.options.scrollRestoration = () => false;
+  return router;
+};
+
+const TanStackNativeRouterContext = createContext<AnyRouter>();
+const TanStackNativeRouterContextProvider =
+  TanStackNativeRouterContext as Component<{
+    readonly value: AnyRouter;
+    readonly children: NativeNode;
+  }>;
 
 export interface TanStackNativeRouterProviderProps<
   TRouter extends AnyRouter = AnyRouter,
@@ -208,6 +218,7 @@ export function TanStackNativeRouterProvider<
     let active = true;
     let settleCurrent: ((rendered: boolean) => void) | undefined;
     const previousStartTransition = router.startTransition;
+    const previousBatch = router.batch;
     const startTransition: typeof router.startTransition = (publish) => {
       settleCurrent?.(false);
       return new Promise<boolean>((resolve, reject) => {
@@ -237,7 +248,13 @@ export function TanStackNativeRouterProvider<
         }
       });
     };
+    const batch: typeof router.batch = (publish) => {
+      runRouterCausalScope(activeRouterCausalScopes.get(router), () =>
+        previousBatch(publish),
+      );
+    };
     router.startTransition = startTransition;
+    router.batch = batch;
 
     let unsubscribe: (() => void) | undefined;
     try {
@@ -250,6 +267,7 @@ export function TanStackNativeRouterProvider<
     } catch (error) {
       active = false;
       router.startTransition = previousStartTransition;
+      router.batch = previousBatch;
       boundRouters.delete(router);
       if (routerCausalScopeFactories.get(router) === createCausalScope) {
         routerCausalScopeFactories.delete(router);
@@ -283,6 +301,9 @@ export function TanStackNativeRouterProvider<
       unsubscribe?.();
       if (router.startTransition === startTransition) {
         router.startTransition = previousStartTransition;
+      }
+      if (router.batch === batch) {
+        router.batch = previousBatch;
       }
       const causalScope = activeRouterCausalScopes.get(router);
       if (causalScope !== undefined) {
