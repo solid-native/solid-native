@@ -50,6 +50,6 @@ The compatibility check confirms that:
 Common mobile capabilities already ship as owner-safe Solid adapters with zero React runtime imports:
 
 - **Storage & secrets:** `@solidnative-dev/storage`, `@solidnative-dev/secure-storage`
-- **Networking & links:** `@solidnative-dev/networking`, `@solidnative-dev/linking`, `@solidnative-dev/sharing`
+- **Networking & sharing:** `@solidnative-dev/networking`, `@solidnative-dev/sharing` (outgoing deep links live in `@solidnative-dev/core` / `@solidnative-dev/runtime`)
 - **Media & device:** `@solidnative-dev/camera`, `@solidnative-dev/images`, `@solidnative-dev/notifications`, `@solidnative-dev/vibration`
 - **UI & system:** `@solidnative-dev/navigation`, `@solidnative-dev/dialogs`, `@solidnative-dev/clipboard`, `@solidnative-dev/localization`, `@solidnative-dev/accessibility`

@@ -80,7 +80,7 @@ kind mismatches, nested use, and native-only transactions fail closed. Solid
 owner cleanup releases entries, and surface teardown rejects any leak before
 the binding's final defensive reclamation.
 
-To include the compatibility target in a React Native 0.87 Podfile, resolve its
+To include the compatibility target in a React Native 0.88.1 Podfile, resolve its
 exported podspec through the application installation instead of assuming a
 node_modules or monorepo layout:
 
@@ -166,7 +166,7 @@ apply from: solidNativeAndroidGradle
 
 The helper adds the package-owned Kotlin installer to `main` using either AGP
 9's built-in Kotlin source-set API or the external Kotlin Android plugin used
-by the exact upstream React Native 0.87 template. It also passes the installed
+by the exact upstream React Native 0.88.1 template. It also passes the installed
 Fabric Host directory to CMake. Include the reviewed CMake integration after React
 Native creates its application target:
 

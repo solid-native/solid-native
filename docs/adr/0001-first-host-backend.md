@@ -1,7 +1,7 @@
 # ADR 0001: React Native lower half as the first host backend
 
-- Status: Proposed
-- Date: 2026-08-19
+- Status: Accepted
+- Date: 2026-08-19 (accepted 2026-11-30)
 
 ## Context
 
@@ -36,4 +36,12 @@ Costs:
 
 ## Validation
 
-Before accepting this ADR, complete a spike that creates, lays out, commits, mounts, updates, and deletes native nodes without React rendering the application. Then port the adapter across at least one small React Native revision or inspect the changes required well enough to estimate upgrade cost.
+Completed (2026-11-29):
+
+- `@solidnative-dev/fabric-host` mounts, updates, reorders, receives events,
+  measures, and tears down native Fabric trees without React or Solid in the
+  bundle, verified in Release builds on both physical iPhone 17 Pro (iOS 27.2.1)
+  and physical Pixel 9a (Android 17).
+- The entire backend upgraded from React Native `0.87.0` (Hermes HBC 98) to
+  `0.88.1` (Hermes HBC 99) behind the 36-header `react-native-boundary.json`
+  seam with zero behavioral C++, Objective-C++, Swift, Kotlin, or CMake changes.
