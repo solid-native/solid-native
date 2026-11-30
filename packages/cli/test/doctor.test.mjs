@@ -1685,7 +1685,7 @@ test("exposes stable help and version entry points", async () => {
   assert.match(help, /solid-native compatibility evidence/u);
   assert.match(help, /solid-native release/u);
   assert.match(help, /solid-native start/u);
-  assert.equal(version, "0.1.0-alpha.0\n");
+  assert.equal(version, "0.1.0-beta.0\n");
 });
 
 test("builds a fail-closed React Native 0.87 create plan", async (t) => {
@@ -1782,39 +1782,36 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
   assert.equal(manifest.dependencies["react-native"], "0.88.1");
   assert.equal(
     manifest.dependencies["@solidnative-dev/accessibility"],
-    "^0.1.0-alpha.0",
+    "^0.1.0-beta.0",
   );
   assert.equal(
     manifest.dependencies["@solidnative-dev/animation"],
-    "^0.1.0-alpha.0",
+    "^0.1.0-beta.0",
   );
-  assert.equal(
-    manifest.dependencies["@solidnative-dev/core"],
-    "^0.1.0-alpha.0",
-  );
+  assert.equal(manifest.dependencies["@solidnative-dev/core"], "^0.1.0-beta.0");
   assert.equal(
     manifest.dependencies["@solidnative-dev/devtools"],
-    "^0.1.0-alpha.0",
+    "^0.1.0-beta.0",
   );
   assert.equal(
     manifest.dependencies["@solidnative-dev/dialogs"],
-    "^0.1.0-alpha.0",
+    "^0.1.0-beta.0",
   );
   assert.equal(
     manifest.dependencies["@solidnative-dev/fabric-host"],
-    "^0.1.0-alpha.0",
+    "^0.1.0-beta.0",
   );
   assert.equal(
     manifest.dependencies["@solidnative-dev/networking"],
-    "^0.1.0-alpha.0",
+    "^0.1.0-beta.0",
   );
   assert.equal(
     manifest.dependencies["@solidnative-dev/observability"],
-    "^0.1.0-alpha.0",
+    "^0.1.0-beta.0",
   );
   assert.equal(
     manifest.dependencies["@solidnative-dev/sharing"],
-    "^0.1.0-alpha.0",
+    "^0.1.0-beta.0",
   );
   assert.equal(
     manifest.dependencies["react-native-safe-area-context"],
@@ -1829,7 +1826,7 @@ test("replaces the upstream React root with an inspectable Solid Native shell", 
   assert.equal(manifest.devDependencies["hermes-compiler"], "260318099.0.5");
   assert.equal(
     manifest.devDependencies["@solidnative-dev/testing"],
-    "^0.1.0-alpha.0",
+    "^0.1.0-beta.0",
   );
   assert.equal(manifest.devDependencies["@types/node"], "^22.10.0");
   assert.equal(

@@ -1,6 +1,6 @@
 {
   "name": "@solidnative-dev/secure-storage",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-beta.0",
   "type": "module",
   "description": "Bounded device credential storage with Solid-owned asynchronous settlements.",
   "license": "MIT",

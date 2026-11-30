@@ -1,6 +1,6 @@
 {
   "name": "@solidnative-dev/devtools",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-beta.0",
   "type": "module",
   "description": "Bounded local diagnostics for Solid Native errors, network activity, and causal traces.",
   "license": "MIT",

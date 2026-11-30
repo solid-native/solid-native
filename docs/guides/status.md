@@ -1,6 +1,6 @@
 # Status & Benchmarks
 
-Solid Native is in **Technical Preview**. The full stack—compiler, transactional renderer, Fabric host, TanStack native navigation, 120 Hz worklets, DevTools, and CLI—runs end-to-end on physical iOS and Android hardware.
+Solid Native is in **Beta**. The full stack—compiler, transactional renderer, Fabric host, TanStack native navigation, 120 Hz worklets, DevTools, and CLI—runs end-to-end on physical iOS and Android hardware.
 
 ## Current toolchain pins
 
@@ -24,5 +24,5 @@ Solid Native is in **Technical Preview**. The full stack—compiler, transaction
 ## What's ready vs. what's next
 
 - **Working today:** Core UI primitives, OXC Metro compiler, Fabric JSI host, TanStack native stacks/tabs/sheets, 120 Hz worklets & gestures, 11 platform API packages, on-device DevTools & causal tracing, and CLI (`create`, `add navigation`, `doctor`, `build`, `run`, `bundle verify`).
-- **Published on npm (`0.1.0-alpha.0`, MIT):** All 27 `@solidnative-dev/*` packages are publicly installable via `@solidnative-dev/cli@alpha` (`sn create`, `add navigation`, `doctor`, `test`, `build`, `run`, `bundle`).
+- **Published on npm (`0.1.0-beta.0`, MIT):** All 27 `@solidnative-dev/*` packages are publicly installable via `@solidnative-dev/cli` (`sn create`, `add navigation`, `doctor`, `test`, `build`, `run`, `bundle`) with tokenless OIDC Trusted Publishing and Sigstore provenance.
 - **Up next:** Expanding Pixel 9a `0.88.1` requalification parity alongside iPhone 17 Pro, adding `create-solid-native`, vector icons/SVG, permissions, biometrics/auth, and Expo Modules Core interop evaluation.

@@ -1,6 +1,6 @@
 {
   "name": "@solidnative-dev/host-contract",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-beta.0",
   "type": "module",
   "description": "Provisional backend-neutral host contract for Solid Native.",
   "license": "MIT",

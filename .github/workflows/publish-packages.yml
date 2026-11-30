@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "npm dist-tag (e.g. alpha, next, latest)"
+        description: "npm dist-tag (e.g. latest, beta, next, alpha)"
         required: true
-        default: "alpha"
+        default: "latest"
         type: string
       dry_run:
         description: "Run publish in --dry-run mode without uploading"
