@@ -1,6 +1,6 @@
 # Quickstart
 
-Solid Native **`0.1.0-alpha.0`** is published on npm under `@solidnative-dev/*` (MIT license, Technical Preview).
+Solid Native **`0.1.0-beta.0`** is published on npm under `@solidnative-dev/*` (MIT license, Beta).
 
 ## Requirements
 
@@ -14,7 +14,7 @@ Solid Native **`0.1.0-alpha.0`** is published on npm under `@solidnative-dev/*` 
 ## 1. Create a new app
 
 ```sh
-pnpm dlx --package=@solidnative-dev/cli@alpha sn create MyApp
+pnpm dlx --package=@solidnative-dev/cli sn create MyApp
 cd MyApp
 pnpm install
 ```

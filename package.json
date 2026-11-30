@@ -11,7 +11,7 @@
     "build": "pnpm -r --if-present build",
     "check": "pnpm -r --if-present check",
     "ci:verify": "pnpm format:check && pnpm licenses:verify && pnpm boundaries:verify && pnpm build && pnpm packages:verify && pnpm check && pnpm test",
-    "test": "node --test scripts/*.test.mjs && pnpm -r --if-present test",
+    "test": "node --test scripts/*.test.mjs && pnpm -r --workspace-concurrency=1 --if-present test",
     "benchmark": "pnpm --filter @solidnative-dev/testing benchmark",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

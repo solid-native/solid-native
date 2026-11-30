@@ -1,6 +1,6 @@
 {
   "name": "@solidnative-dev/networking",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-beta.0",
   "type": "module",
   "description": "Bounded incremental native text transport with Solid-owned request lifetimes and causal chunks.",
   "license": "MIT",

@@ -8,10 +8,10 @@ The first backend reuses the lower half of React Native—Fabric, Yoga, Hermes,
 JSI, native views, and native-module infrastructure—without using React or
 Fiber as the application renderer.
 
-> [!WARNING]
-> Solid Native is an advanced technical preview, not a published production
-> SDK. Package names, versions, licensing, branding, and public APIs remain
-> provisional.
+> [!NOTE]
+> Solid Native is in **Beta** (`0.1.0-beta.0`, MIT license) and published under
+> `@solidnative-dev/*` on npm. The full stack runs on physical iOS and Android
+> hardware, while public APIs may still evolve before `1.0.0`.
 
 ## Why this exists
 

@@ -1,6 +1,6 @@
 {
   "name": "@solidnative-dev/fabric-host",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-beta.0",
   "type": "module",
   "description": "Framework-neutral host adapter for the pinned React Native Fabric runtime.",
   "license": "MIT",

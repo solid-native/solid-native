@@ -11,7 +11,7 @@ const workspaceRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 function parseArgs(argv) {
   let dryRun = false;
   let stage = false;
-  let tag = "alpha";
+  let tag = "beta";
   let provenance = false;
   let npmBin = "npm";
   for (let i = 0; i < argv.length; i += 1) {

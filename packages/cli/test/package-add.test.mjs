@@ -38,7 +38,7 @@ async function temporaryProject(t, manifest = {}) {
         private: true,
         packageManager: "pnpm@12.23.0",
         dependencies: {
-          "@solidnative-dev/core": "0.1.0-alpha.0",
+          "@solidnative-dev/core": "0.1.0-beta.0",
           "react-native": "0.88.1",
         },
         ...manifest,
@@ -135,14 +135,14 @@ test("plans the exact reviewed navigation installation without mutation", async 
   assert.equal(plan.projectRoot, await realpath(project));
   assert.equal(plan.packageManager, "pnpm@12.23.0");
   assert.deepEqual(plan.packages, [
-    { name: "@solidnative-dev/navigation", version: "0.1.0-alpha.0" },
+    { name: "@solidnative-dev/navigation", version: "0.1.0-beta.0" },
     { name: "react-native-screens", version: "4.27.0" },
   ]);
   assert.deepEqual(plan.installCommand.args, [
     "add",
     "--save-exact",
     "--ignore-workspace-root-check",
-    "@solidnative-dev/navigation@0.1.0-alpha.0",
+    "@solidnative-dev/navigation@0.1.0-beta.0",
     "react-native-screens@4.27.0",
   ]);
   assert.deepEqual(plan.finalizeCommand.args, [
@@ -151,7 +151,7 @@ test("plans the exact reviewed navigation installation without mutation", async 
   ]);
   assert.match(
     formatNativePackageAddPlan(plan),
-    /pnpm add --save-exact --ignore-workspace-root-check @solidnative-dev\/navigation@0\.1\.0-alpha\.0 react-native-screens@4\.27\.0[\s\S]*patches\/react-native-screens@4\.27\.0\.patch[\s\S]*pnpm install --no-frozen-lockfile/u,
+    /pnpm add --save-exact --ignore-workspace-root-check @solidnative-dev\/navigation@0\.1\.0-beta\.0 react-native-screens@4\.27\.0[\s\S]*patches\/react-native-screens@4\.27\.0\.patch[\s\S]*pnpm install --no-frozen-lockfile/u,
   );
   const unchanged = JSON.parse(
     await readFile(path.join(project, "package.json"), "utf8"),
@@ -185,7 +185,7 @@ test("installs and reapplies the content-addressed navigation patch", async (t) 
     "add",
     "--save-exact",
     "--ignore-workspace-root-check",
-    "@solidnative-dev/navigation@0.1.0-alpha.0",
+    "@solidnative-dev/navigation@0.1.0-beta.0",
     "react-native-screens@4.27.0",
   ]);
   const commands = [];
@@ -197,10 +197,10 @@ test("installs and reapplies the content-addressed navigation patch", async (t) 
       if (commands.length === 1) {
         const manifestPath = path.join(project, "package.json");
         const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-        manifest.dependencies["@solidnative-dev/navigation"] = "0.1.0-alpha.0";
+        manifest.dependencies["@solidnative-dev/navigation"] = "0.1.0-beta.0";
         manifest.dependencies["react-native-screens"] = "4.27.0";
         await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-        await installNavigationFixture(project, "0.1.0-alpha.0", patchSource);
+        await installNavigationFixture(project, "0.1.0-beta.0", patchSource);
       } else {
         const workspace = await readFile(workspacePath, "utf8");
         assert.match(
@@ -255,8 +255,8 @@ test("fails closed on dependency, package-manager, and patch conflicts", async (
 
   const conflictingWorkspacePatch = await temporaryProject(t, {
     dependencies: {
-      "@solidnative-dev/core": "0.1.0-alpha.0",
-      "@solidnative-dev/navigation": "0.1.0-alpha.0",
+      "@solidnative-dev/core": "0.1.0-beta.0",
+      "@solidnative-dev/navigation": "0.1.0-beta.0",
       "react-native": "0.88.1",
       "react-native-screens": "4.27.0",
     },
@@ -267,7 +267,7 @@ test("fails closed on dependency, package-manager, and patch conflicts", async (
   );
   await installNavigationFixture(
     conflictingWorkspacePatch,
-    "0.1.0-alpha.0",
+    "0.1.0-beta.0",
     "verified patch\n",
   );
   const conflictingWorkspacePlan = await createNativePackageAddPlan({
@@ -283,7 +283,7 @@ test("fails closed on dependency, package-manager, and patch conflicts", async (
 
   const conflictingDependency = await temporaryProject(t, {
     dependencies: {
-      "@solidnative-dev/core": "0.1.0-alpha.0",
+      "@solidnative-dev/core": "0.1.0-beta.0",
       "@solidnative-dev/navigation": "latest",
       "react-native": "0.88.1",
     },
@@ -293,13 +293,13 @@ test("fails closed on dependency, package-manager, and patch conflicts", async (
       capability: "navigation",
       cwd: conflictingDependency,
     }),
-    /must be an exact application dependency at 0\.1\.0-alpha\.0/u,
+    /must be an exact application dependency at 0\.1\.0-beta\.0/u,
   );
 
   const conflictingPatch = await temporaryProject(t, {
     dependencies: {
-      "@solidnative-dev/core": "0.1.0-alpha.0",
-      "@solidnative-dev/navigation": "0.1.0-alpha.0",
+      "@solidnative-dev/core": "0.1.0-beta.0",
+      "@solidnative-dev/navigation": "0.1.0-beta.0",
       "react-native": "0.88.1",
       "react-native-screens": "4.27.0",
     },
@@ -312,7 +312,7 @@ test("fails closed on dependency, package-manager, and patch conflicts", async (
   await writeFile(plan.patch.targetPath, "application-owned different patch\n");
   await installNavigationFixture(
     conflictingPatch,
-    "0.1.0-alpha.0",
+    "0.1.0-beta.0",
     "verified patch\n",
   );
   let calls = 0;
@@ -331,8 +331,8 @@ test("fails closed on dependency, package-manager, and patch conflicts", async (
 test("rejects redirected targets and tampered executable plans", async (t) => {
   const project = await temporaryProject(t, {
     dependencies: {
-      "@solidnative-dev/core": "0.1.0-alpha.0",
-      "@solidnative-dev/navigation": "0.1.0-alpha.0",
+      "@solidnative-dev/core": "0.1.0-beta.0",
+      "@solidnative-dev/navigation": "0.1.0-beta.0",
       "react-native": "0.88.1",
       "react-native-screens": "4.27.0",
     },
@@ -388,7 +388,7 @@ test("rejects redirected targets and tampered executable plans", async (t) => {
   assert.equal(calls, 0);
 
   const patchSource = "verified patch\n";
-  await installNavigationFixture(project, "0.1.0-alpha.0", patchSource);
+  await installNavigationFixture(project, "0.1.0-beta.0", patchSource);
   await mkdir(path.dirname(plan.patch.targetPath), { recursive: true });
   const externalPatch = path.join(project, "external.patch");
   await writeFile(externalPatch, patchSource);
@@ -408,8 +408,8 @@ test("rejects redirected targets and tampered executable plans", async (t) => {
 test("does not report success when pnpm leaves unpatched native bytes", async (t) => {
   const project = await temporaryProject(t, {
     dependencies: {
-      "@solidnative-dev/core": "0.1.0-alpha.0",
-      "@solidnative-dev/navigation": "0.1.0-alpha.0",
+      "@solidnative-dev/core": "0.1.0-beta.0",
+      "@solidnative-dev/navigation": "0.1.0-beta.0",
       "react-native": "0.88.1",
       "react-native-screens": "4.27.0",
     },
@@ -418,7 +418,7 @@ test("does not report success when pnpm leaves unpatched native bytes", async (t
     capability: "navigation",
     cwd: project,
   });
-  await installNavigationFixture(project, "0.1.0-alpha.0", "verified patch\n");
+  await installNavigationFixture(project, "0.1.0-beta.0", "verified patch\n");
   let calls = 0;
   await assert.rejects(
     executeNativePackageAddPlan(plan, {
@@ -447,7 +447,7 @@ test("does not report success when pnpm leaves unpatched native bytes", async (t
 test("exposes a non-mutating machine-readable navigation recipe", async (t) => {
   const project = await temporaryProject(t, {
     dependencies: {
-      "@solidnative-dev/core": "0.1.0-alpha.0",
+      "@solidnative-dev/core": "0.1.0-beta.0",
       "react-native": "0.88.1",
     },
   });
@@ -464,7 +464,7 @@ test("exposes a non-mutating machine-readable navigation recipe", async (t) => {
   const plan = JSON.parse(stdout);
   assert.equal(plan.operation, "add");
   assert.equal(plan.capability, "navigation");
-  assert.equal(plan.packages[0].version, "0.1.0-alpha.0");
+  assert.equal(plan.packages[0].version, "0.1.0-beta.0");
   await assert.rejects(
     readFile(
       path.join(project, "patches", "react-native-screens@4.27.0.patch"),

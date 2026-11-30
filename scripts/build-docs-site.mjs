@@ -1050,7 +1050,7 @@ function renderLandingPage() {
   return `
 <section class="home-hero">
   <div class="home-hero-copy">
-    <div class="hero-badge">Solid 2 · iOS &amp; Android · Technical Preview</div>
+    <div class="hero-badge">Solid 2 · iOS &amp; Android · Beta</div>
     <h1>Solid 2, native to the metal.</h1>
     <p class="home-lead">
       Fine-grained signals compiled straight to native Fabric views—zero React,
@@ -1246,7 +1246,7 @@ function renderLayout({
   <main class="home-shell">
     ${renderLandingPage()}
     <footer class="home-footer">
-      <span>Solid Native · Technical Preview (Solid 2.0.4 · RN 0.88.1 Fabric)</span>
+      <span>Solid Native · Beta (Solid 2.0.4 · RN 0.88.1 Fabric)</span>
       <nav aria-label="Footer">
         <a href="/guides/quickstart/">Guides</a>
         <a href="/guides/architecture/">Architecture</a>

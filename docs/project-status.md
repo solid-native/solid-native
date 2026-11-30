@@ -146,12 +146,11 @@ stacks and tabs, call selected native modules, run bounded UI-thread animation
 graphs, and retain a causal chain from native input through Solid work to a
 Fabric mount and next-frame opportunity.
 
-The repository is not ready to describe as a production SDK. Its strongest
-vertical paths are real and physically exercised, but the public release,
-upgrade, development-client, API-stability, compatibility-coverage, and
-external-adoption gates are still open. Every workspace package is currently
-private and versioned `0.0.0`, and the project has not selected its final
-license or name.
+Solid Native is now in **Beta** (`0.1.0-beta.0`, MIT license) with all 27
+`@solidnative-dev/*` packages published to npm via tokenless GitHub Actions
+OIDC Trusted Publishing. Its strongest vertical paths are real and physically
+exercised, while broader API stability, upgrade cadence, desktop tooling,
+ecosystem coverage, and external-adoption gates remain open before `1.0.0`.
 
 ## What exists and works
 
@@ -563,20 +562,14 @@ supported.
 
 ### 1. Make the repository consumable
 
-- Select the project name, legal entity/organization shape, trademark posture,
-  and open-source license.
-- Replace `private: true`/`0.0.0` package manifests with an intentional public
-  package set, dependency policy, versioning policy, changelog, and release
-  process. A read-only `pnpm packages:release-plan` gate now discovers all 27
-  candidate packages, validates their internal workspace edges, rejects missing
-  packages and runtime dependency cycles, and emits five deterministic
-  publication waves. Its strict mode remains intentionally red on the guarded
-  privacy, placeholder-version, license, repository, and public-access
-  decisions; it neither edits manifests nor contacts a registry.
-- Keep the generated starter and task-oriented source-checkout guide coherent,
-  then turn them into a published quickstart and validate it with external
-  developers. The current E2E application remains evidence infrastructure,
-  not a first-user tutorial.
+- Public package scope (`@solidnative-dev/*`), MIT license, `0.1.0-beta.0`
+  release metadata, `pnpm packages:release-plan --check`, and tokenless GitHub
+  Actions npm Trusted Publishing (OIDC) across all 27 packages in five
+  dependency waves are now in place.
+- Keep the generated starter and published Quickstart coherent, add a
+  changelog/versioning workflow, and validate clean installs directly from npm
+  with external developers. The current E2E application remains evidence
+  infrastructure, not a first-user tutorial.
 - Keep the opt-in packed external-starter gate green as packages become
   publishable and run it from clean release hosts. Its initial same-machine run
   exposed and fixed a whitespace-sensitive doctor check for the generated
@@ -894,11 +887,11 @@ supported.
 
 ## Honest current label
 
-The best current description is **an advanced, physically validated technical
-preview foundation**. It is much more than a renderer experiment, but it is not
-yet a supported production application platform. The next credibility jump
-comes from making it installable and maintainable by people outside this
-checkout—not from adding another isolated native primitive.
+The best current description is **a physically validated Beta** (`0.1.0-beta.0`,
+MIT). All 27 `@solidnative-dev/*` packages are installable from npm and verified
+on physical iOS and Android hardware, while the next credibility jump toward
+`1.0` comes from external adoption, clean-machine builds, ecosystem adapters,
+and ongoing upgrade proof—not from adding another isolated native primitive.
 
 For the detailed evidence trail and acceptance criteria, see
 [Roadmap and validation gates](roadmap.md), [Architecture](architecture.md),

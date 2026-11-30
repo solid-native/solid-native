@@ -33,7 +33,7 @@ Mobile apps need type-safe route params, loaders, blockers, deep links, and URL 
 
 | Approach                | UI Host                           | App Runtime                        | Trade-off                                                     |
 | ----------------------- | --------------------------------- | ---------------------------------- | ------------------------------------------------------------- |
-| **Solid Native**        | Real iOS & Android views (Fabric) | Solid 2 (fine-grained, zero React) | Technical Preview; focused native package set                 |
+| **Solid Native**        | Real iOS & Android views (Fabric) | Solid 2 (fine-grained, zero React) | Beta; focused native package set                              |
 | **React Native**        | Real iOS & Android views (Fabric) | React / Fiber                      | Mature ecosystem, but component re-rendering & Fiber overhead |
 | **NativeScript**        | Real iOS & Android views          | NativeScript runtime & plugins     | Separate runtime and plugin ecosystem                         |
 | **Capacitor / WebView** | Embedded browser DOM              | Web framework                      | WebView UI feel instead of native controls & stacks           |

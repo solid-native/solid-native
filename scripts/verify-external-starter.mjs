@@ -377,7 +377,7 @@ async function createPackedApplication(
 async function installPackedApplication(applicationRoot, overrides) {
   const manifestPath = path.join(applicationRoot, "package.json");
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-  manifest.dependencies["@solidnative-dev/navigation"] = "0.1.0-alpha.0";
+  manifest.dependencies["@solidnative-dev/navigation"] = "0.1.0-beta.0";
   manifest.dependencies["react-native-screens"] = "4.27.0";
   await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   await writePnpmWorkspace(applicationRoot, overrides);
@@ -390,7 +390,7 @@ async function installPackedApplication(applicationRoot, overrides) {
   const configuredManifest = JSON.parse(await readFile(manifestPath, "utf8"));
   invariant(
     configuredManifest.dependencies?.["@solidnative-dev/navigation"] ===
-      "0.1.0-alpha.0" &&
+      "0.1.0-beta.0" &&
       configuredManifest.dependencies?.["react-native-screens"] === "4.27.0",
     "The packed navigation recipe did not retain its exact package identities.",
   );

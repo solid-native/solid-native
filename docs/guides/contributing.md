@@ -1,6 +1,6 @@
 # Contributing
 
-Solid Native is in technical preview. Contributions that strengthen reliability, expand native platform coverage, or improve developer experience are welcome.
+Solid Native is in beta. Contributions that strengthen reliability, expand native platform coverage, or improve developer experience are welcome.
 
 ## Development setup
 

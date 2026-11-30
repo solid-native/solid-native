@@ -1,6 +1,6 @@
 {
   "name": "@solidnative-dev/metro",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-beta.0",
   "description": "OXC Solid universal compilation and source-map composition for Metro.",
   "license": "MIT",
   "homepage": "https://solidnative.dev",

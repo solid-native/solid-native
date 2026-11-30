@@ -1,6 +1,6 @@
 {
   "name": "@solidnative-dev/animation",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-beta.0",
   "type": "module",
   "description": "Bounded UI-worklet protocol and Solid-owned animation sessions.",
   "license": "MIT",
