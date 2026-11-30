@@ -1,7 +1,7 @@
 # `@solidnative-dev/fabric-host`
 
-This private incubation package adapts the repository's pinned React Native
-Fabric and Hermes ABI to the framework-neutral host contract. It owns the
+This framework-neutral package adapts the repository's pinned React Native
+Fabric and Hermes ABI to `@solidnative-dev/host-contract`. It owns the
 JavaScript-side binding validation, transaction encoding, surface adapter, and
 backend compatibility fingerprint. The same package owns the version-pinned
 C++/Objective-C++/JNI adapter, CocoaPods target, and Android Gradle/CMake
@@ -26,9 +26,6 @@ It deliberately does not depend on Solid, the Solid renderer, JSX, owners,
 signals, or computations. Framework integrations consume this package through
 `@solidnative-dev/host-contract`; `@solidnative-dev/runtime` remains the compatible
 Solid application-bootstrap facade.
-
-The package name is literal and provisional. Public naming is independent of
-the architectural boundary.
 
 ## Framework-neutral startup
 
