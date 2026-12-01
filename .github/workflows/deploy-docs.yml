@@ -8,6 +8,7 @@ on:
       - "README.md"
       - "CONTRIBUTING.md"
       - "docs/**"
+      - "packages/*/README.md"
       - "scripts/build-docs-site.mjs"
       - "scripts/build-docs-site.test.mjs"
       - ".github/workflows/deploy-docs.yml"

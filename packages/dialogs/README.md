@@ -1,15 +1,16 @@
 # `@solidnative-dev/dialogs`
 
-This package exposes validated, promise-based native alerts without evaluating
-React Native's `Alert.js` or mounting a React component tree. It has three
-deliberately separate layers:
+Validated, promise-based native alerts for Solid Native. Drives React Native's `DialogManagerAndroid` and `AlertManager` TurboModules directly without evaluating `Alert.js`.
 
-- `@solidnative-dev/dialogs` is the framework-neutral request/result contract and
-  adapter validator.
-- `@solidnative-dev/dialogs/react-native` drives React Native 0.87's pinned
-  `DialogManagerAndroid` and `AlertManager` TurboModules directly.
-- `@solidnative-dev/dialogs/solid` binds pending results to the current Solid owner
-  and records button presses and dismissals as privacy-safe causal inputs.
+## Installation
+
+```sh
+pnpm add @solidnative-dev/dialogs
+```
+
+No extra native dependency is required—uses React Native's built-in alert TurboModules.
+
+## Usage
 
 ```ts
 import { createReactNativeAlertService } from "@solidnative-dev/dialogs/react-native";
@@ -26,44 +27,21 @@ const result = await alerts.show({
 });
 
 if (result.action === "button" && result.buttonId === "remove") {
-  // Perform the application action.
+  // Perform the removal.
 }
 ```
 
-Applications receive stable button identities rather than platform indices.
-Android supports up to three buttons and can report Back/outside-tap dismissal
-when `cancelable` is enabled. iOS supports the bounded package limit of 32
-buttons plus one cancel, destructive, and preferred button and explicit
-appearance metadata.
-Button style metadata has a visual effect only where the native platform
-supports it.
+## Entrypoints
 
-One service permits one native alert at a time. A concurrent call rejects with
-`AlertPresentationInProgressError` instead of silently replacing an Android
-dialog or producing a platform-dependent presentation stack. The React Native
-factory returns one process-local service so repeated factory calls preserve
-that invariant.
+| Import                                  | Key exports                                                                                                            |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `@solidnative-dev/dialogs`              | `createAlertService`, `AlertService`, `AlertRequest`, `AlertButton`, `AlertResult`, `AlertPresentationInProgressError` |
+| `@solidnative-dev/dialogs/react-native` | `createReactNativeAlertService`, `AlertPresentationInProgressError`                                                    |
+| `@solidnative-dev/dialogs/solid`        | `createAlertController`, `SolidAlertController`, `AlertOwnerDisposedError`, `AlertPresentationInProgressError`         |
 
-The Solid controller requires a current Solid owner and rejects still-pending results with
-`AlertOwnerDisposedError` when its owner is disposed. Native alert modules do
-not expose a public programmatic dismissal operation, so owner disposal stops
-delivery to dead application state but does not claim to remove an already
-presented operating-system alert. Dialog titles, messages, button text, and
-button identities are never attached to causal telemetry.
+## Behavior & platform notes
 
-Run the Android physical Release gate on one attached, unlocked device with:
-
-```sh
-pnpm --filter @solidnative-dev/native-e2e android:alert:test
-```
-
-The gate presents two real operating-system dialogs on the Pixel: it taps the
-native destructive button, sends Android system Back to the cancellable dialog,
-and requires the exact stable results to drive user-blocking Solid commits.
-Android themes may capitalize visible button text, so instrumentation compares
-that native label case-insensitively while still requiring the application text
-and button identity. The source map must contain the complete direct
-TurboModule/Solid seam without `Alert.js`, private content must stay out of
-telemetry, and the surface, process, and disposable packages must be gone before
-success is published. The iOS implementation remains Release-compiled and
-awaits an equivalent physical UIKit gate.
+- **Stable button IDs:** Results return `{ action: "button", buttonId }` or `{ action: "dismissed" }` rather than platform-dependent integer indices.
+- **Platform button limits:** Android supports up to 3 buttons and reports Back / outside-tap dismissal when `cancelable` is enabled. iOS supports up to 32 buttons plus one `cancel`, `destructive`, and `preferred` button and appearance metadata.
+- **Single-alert invariant:** Only one native alert may be active at a time per process. Overlapping calls reject with `AlertPresentationInProgressError` instead of silently replacing an Android dialog.
+- **Owner disposal & privacy:** Disposing the Solid owner rejects pending promises with `AlertOwnerDisposedError` (native OS dialogs cannot be dismissed programmatically, so disposal prevents late delivery into retired state). Titles, messages, and button labels are never recorded in causal telemetry.

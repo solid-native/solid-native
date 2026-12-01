@@ -65,6 +65,11 @@ export const SIDEBAR_GROUPS = Object.freeze([
         slug: "guides/native-modules",
         label: "Native Modules",
       },
+      {
+        docPath: "docs/guides/authoring-packages.md",
+        slug: "guides/authoring-packages",
+        label: "Authoring Packages",
+      },
     ]),
   }),
   Object.freeze({
@@ -84,6 +89,153 @@ export const SIDEBAR_GROUPS = Object.freeze([
         docPath: "docs/guides/devtools.md",
         slug: "guides/devtools",
         label: "DevTools & Observability",
+      },
+    ]),
+  }),
+  Object.freeze({
+    title: "Platform Packages",
+    defaultOpen: false,
+    items: Object.freeze([
+      {
+        docPath: "packages/storage/README.md",
+        slug: "packages/storage",
+        label: "storage",
+      },
+      {
+        docPath: "packages/secure-storage/README.md",
+        slug: "packages/secure-storage",
+        label: "secure-storage",
+      },
+      {
+        docPath: "packages/networking/README.md",
+        slug: "packages/networking",
+        label: "networking",
+      },
+      {
+        docPath: "packages/camera/README.md",
+        slug: "packages/camera",
+        label: "camera",
+      },
+      {
+        docPath: "packages/images/README.md",
+        slug: "packages/images",
+        label: "images",
+      },
+      {
+        docPath: "packages/notifications/README.md",
+        slug: "packages/notifications",
+        label: "notifications",
+      },
+      {
+        docPath: "packages/dialogs/README.md",
+        slug: "packages/dialogs",
+        label: "dialogs",
+      },
+      {
+        docPath: "packages/sharing/README.md",
+        slug: "packages/sharing",
+        label: "sharing",
+      },
+      {
+        docPath: "packages/clipboard/README.md",
+        slug: "packages/clipboard",
+        label: "clipboard",
+      },
+      {
+        docPath: "packages/localization/README.md",
+        slug: "packages/localization",
+        label: "localization",
+      },
+      {
+        docPath: "packages/accessibility/README.md",
+        slug: "packages/accessibility",
+        label: "accessibility",
+      },
+      {
+        docPath: "packages/vibration/README.md",
+        slug: "packages/vibration",
+        label: "vibration",
+      },
+    ]),
+  }),
+  Object.freeze({
+    title: "Core & Tooling Packages",
+    defaultOpen: false,
+    items: Object.freeze([
+      {
+        docPath: "packages/core/README.md",
+        slug: "packages/core",
+        label: "core",
+      },
+      {
+        docPath: "packages/navigation/README.md",
+        slug: "packages/navigation",
+        label: "navigation",
+      },
+      {
+        docPath: "packages/animation/README.md",
+        slug: "packages/animation",
+        label: "animation",
+      },
+      {
+        docPath: "packages/runtime/README.md",
+        slug: "packages/runtime",
+        label: "runtime",
+      },
+      {
+        docPath: "packages/renderer/README.md",
+        slug: "packages/renderer",
+        label: "renderer",
+      },
+      {
+        docPath: "packages/fabric-host/README.md",
+        slug: "packages/fabric-host",
+        label: "fabric-host",
+      },
+      {
+        docPath: "packages/host-contract/README.md",
+        slug: "packages/host-contract",
+        label: "host-contract",
+      },
+      {
+        docPath: "packages/cli/README.md",
+        slug: "packages/cli",
+        label: "cli",
+      },
+      {
+        docPath: "packages/testing/README.md",
+        slug: "packages/testing",
+        label: "testing",
+      },
+      {
+        docPath: "packages/devtools/README.md",
+        slug: "packages/devtools",
+        label: "devtools",
+      },
+      {
+        docPath: "packages/observability/README.md",
+        slug: "packages/observability",
+        label: "observability",
+      },
+      {
+        docPath: "packages/codegen/README.md",
+        slug: "packages/codegen",
+        label: "codegen",
+      },
+      {
+        docPath: "packages/compiler/README.md",
+        slug: "packages/compiler",
+        label: "compiler",
+      },
+      {
+        docPath: "packages/metro/README.md",
+        slug: "packages/metro",
+        label: "metro",
+      },
+      {
+        docPath: "packages/react-native-compat/README.md",
+        slug: "packages/react-native-compat",
+        label: "react-native-compat",
       },
     ]),
   }),

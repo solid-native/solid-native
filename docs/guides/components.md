@@ -38,7 +38,7 @@ export function ProfileCard() {
 
 ## Core UI primitives
 
-Exported from `@solidnative-dev/core`:
+Exported from [`@solidnative-dev/core`](../../packages/core/README.md):
 
 | Category               | Primitives                                                                          |
 | ---------------------- | ----------------------------------------------------------------------------------- |
@@ -51,18 +51,19 @@ Exported from `@solidnative-dev/core`:
 
 ## Platform packages
 
-Native device capabilities ship as separate, React-free packages with typed Solid bindings:
+Native device capabilities ship as separate, React-free packages with typed Solid bindings (see [Authoring Packages](./authoring-packages.md) to build and publish your own):
 
-| Package                           | Capability                                               |
-| --------------------------------- | -------------------------------------------------------- |
-| `@solidnative-dev/storage`        | Bounded key-value persistence (`AsyncStorage` 3 backend) |
-| `@solidnative-dev/secure-storage` | iOS Keychain / Android Keystore secrets                  |
-| `@solidnative-dev/networking`     | Bounded HTTP requests, JSON resources, and SSE streams   |
-| `@solidnative-dev/camera`         | Native camera preview and capture                        |
-| `@solidnative-dev/notifications`  | Local & push notification permissions and events         |
-| `@solidnative-dev/dialogs`        | Native platform alerts and confirmation sheets           |
-| `@solidnative-dev/sharing`        | Native iOS/Android share sheet                           |
-| `@solidnative-dev/clipboard`      | Clipboard read/write                                     |
-| `@solidnative-dev/localization`   | Locale, RTL, and currency/region reactivity              |
-| `@solidnative-dev/accessibility`  | Screen-reader state, reduce-motion, and announcements    |
-| `@solidnative-dev/vibration`      | Haptic feedback and vibration patterns                   |
+| Package                                                                      | Capability                                               |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------- |
+| [`@solidnative-dev/storage`](../../packages/storage/README.md)               | Bounded key-value persistence (`AsyncStorage` 3 backend) |
+| [`@solidnative-dev/secure-storage`](../../packages/secure-storage/README.md) | iOS Keychain / Android Keystore secrets                  |
+| [`@solidnative-dev/networking`](../../packages/networking/README.md)         | Bounded HTTP requests, JSON resources, and SSE streams   |
+| [`@solidnative-dev/camera`](../../packages/camera/README.md)                 | Native camera preview and photo capture                  |
+| [`@solidnative-dev/images`](../../packages/images/README.md)                 | Image dimensions, prefetching, and cache inspection      |
+| [`@solidnative-dev/notifications`](../../packages/notifications/README.md)   | Local notification permissions, display, and events      |
+| [`@solidnative-dev/dialogs`](../../packages/dialogs/README.md)               | Native platform alerts and confirmation sheets           |
+| [`@solidnative-dev/sharing`](../../packages/sharing/README.md)               | Native iOS/Android share sheet                           |
+| [`@solidnative-dev/clipboard`](../../packages/clipboard/README.md)           | Bounded, privacy-safe clipboard read/write               |
+| [`@solidnative-dev/localization`](../../packages/localization/README.md)     | Startup locale and native RTL layout direction           |
+| [`@solidnative-dev/accessibility`](../../packages/accessibility/README.md)   | Screen-reader state, reduce-motion, and announcements    |
+| [`@solidnative-dev/vibration`](../../packages/vibration/README.md)           | Owner-scoped vibration patterns and haptic leases        |
