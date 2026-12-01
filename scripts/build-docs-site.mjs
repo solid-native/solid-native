@@ -1198,6 +1198,113 @@ const ICON_SEARCH = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"
 const ICON_GITHUB = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3z"/></svg>`;
 const ICON_THEME = `<svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
 
+function renderSharedFabricDiagramSvg() {
+  return `<svg class="arch-diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 418" fill="none" role="img" aria-labelledby="arch-diagram-title arch-diagram-desc">
+  <title id="arch-diagram-title">Shared React Native Fabric Foundation</title>
+  <desc id="arch-diagram-desc">Diagram showing Solid Native and React Native as peer renderers sitting on top of the shared React Native Fabric, Hermes JSI, TurboModules and Nitro, and Autolinking foundation over native iOS and Android platforms.</desc>
+  <defs>
+    <linearGradient id="arch-sn-bg" x1="16" y1="16" x2="552" y2="158" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="arch-sn-stroke" x1="16" y1="16" x2="552" y2="158" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--accent-strong)"/>
+      <stop offset="100%" stop-color="var(--accent)"/>
+    </linearGradient>
+    <linearGradient id="arch-base-bg" x1="16" y1="212" x2="944" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--bg-elevated)"/>
+      <stop offset="100%" stop-color="var(--bg-subtle)"/>
+    </linearGradient>
+    <marker id="arch-arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1.5 1.5 L8.5 5 L1.5 8.5 Z" fill="var(--accent-strong)"/>
+    </marker>
+    <marker id="arch-arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1.5 1.5 L8.5 5 L1.5 8.5 Z" fill="var(--border-strong)"/>
+    </marker>
+  </defs>
+
+  <!-- Tier 1 Left: Solid Native -->
+  <rect x="16" y="16" width="536" height="142" rx="14" fill="var(--bg-elevated)"/>
+  <rect x="16" y="16" width="536" height="142" rx="14" fill="url(#arch-sn-bg)" stroke="url(#arch-sn-stroke)" stroke-width="1.6"/>
+  <text x="34" y="45" fill="var(--text)" font-size="18" font-weight="750" letter-spacing="-0.02em">Solid Native</text>
+  <rect x="374" y="27" width="162" height="22" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.5" stroke-width="1"/>
+  <text x="455" y="41.5" text-anchor="middle" fill="var(--accent-strong)" font-size="10" font-weight="750" letter-spacing="0.06em">ZERO REACT · ZERO FIBER</text>
+  <text x="34" y="66" fill="var(--text-muted)" font-size="12.5">Fine-grained Solid 2 signals compiled directly to native Fabric mutations</text>
+
+  <rect x="32" y="84" width="160" height="58" rx="10" fill="var(--bg)" fill-opacity="0.72" stroke="var(--accent)" stroke-opacity="0.38" stroke-width="1"/>
+  <text x="112" y="108" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="650">Solid 2 + OXC</text>
+  <text x="112" y="127" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">Universal TSX compiler</text>
+
+  <rect x="204" y="84" width="160" height="58" rx="10" fill="var(--bg)" fill-opacity="0.72" stroke="var(--accent)" stroke-opacity="0.38" stroke-width="1"/>
+  <text x="284" y="108" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="650">Direct Fabric Host</text>
+  <text x="284" y="127" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">C++ UIManager + worklets</text>
+
+  <rect x="376" y="84" width="160" height="58" rx="10" fill="var(--bg)" fill-opacity="0.72" stroke="var(--accent)" stroke-opacity="0.38" stroke-width="1"/>
+  <text x="456" y="108" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="650">Solid Adapters</text>
+  <text x="456" y="127" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">@solidnative-dev/*</text>
+
+  <!-- Tier 1 Right: React Native (Peer Renderer) -->
+  <rect x="576" y="16" width="368" height="142" rx="14" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="594" y="45" fill="var(--text-muted)" font-size="18" font-weight="700" letter-spacing="-0.02em">React Native</text>
+  <rect x="814" y="27" width="114" height="22" rx="11" fill="var(--bg-elevated)" stroke="var(--border)" stroke-width="1"/>
+  <text x="871" y="41.5" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="700" letter-spacing="0.06em">PEER RENDERER</text>
+  <text x="594" y="66" fill="var(--text-muted)" font-size="12.5">React reconciler targeting the same native runtime</text>
+
+  <rect x="592" y="84" width="162" height="58" rx="10" fill="var(--bg-elevated)" stroke="var(--border)" stroke-width="1"/>
+  <text x="673" y="108" text-anchor="middle" fill="var(--text-muted)" font-size="13" font-weight="650">React + Fiber</text>
+  <text x="673" y="127" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">Virtual DOM diffing</text>
+
+  <rect x="766" y="84" width="162" height="58" rx="10" fill="var(--bg-elevated)" stroke="var(--border)" stroke-width="1"/>
+  <text x="847" y="108" text-anchor="middle" fill="var(--text-muted)" font-size="13" font-weight="650">RN JS Wrappers</text>
+  <text x="847" y="127" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">React hooks &amp; components</text>
+
+  <!-- Connectors Tier 1 -> Tier 2 -->
+  <line x1="284" y1="158" x2="284" y2="208" stroke="var(--accent-strong)" stroke-width="2" marker-end="url(#arch-arrow-accent)"/>
+  <rect x="164" y="171" width="240" height="22" rx="11" fill="var(--bg)" stroke="var(--accent)" stroke-opacity="0.55" stroke-width="1"/>
+  <text x="284" y="185.5" text-anchor="middle" fill="var(--accent-strong)" font-size="11" font-weight="650">Direct JSI commits · 120 Hz worklets</text>
+
+  <line x1="760" y1="158" x2="760" y2="208" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arch-arrow-muted)"/>
+  <rect x="702" y="171" width="116" height="22" rx="11" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+  <text x="760" y="185.5" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="600">Fiber commits</text>
+
+  <!-- Tier 2: Shared Native Foundation -->
+  <rect x="16" y="212" width="928" height="108" rx="14" fill="url(#arch-base-bg)" stroke="var(--border-strong)" stroke-width="1.4"/>
+  <rect x="32" y="226" width="166" height="20" rx="10" fill="var(--accent-soft)"/>
+  <text x="115" y="239.5" text-anchor="middle" fill="var(--accent-strong)" font-size="10" font-weight="750" letter-spacing="0.06em">SHARED C++ FOUNDATION</text>
+  <text x="210" y="240.5" fill="var(--text)" font-size="14.5" font-weight="700" letter-spacing="-0.01em">React Native New Architecture</text>
+  <text x="928" y="240" text-anchor="end" fill="var(--text-muted)" font-size="11.5">Shared C++ core · same native module ecosystem</text>
+
+  <rect x="32" y="256" width="215" height="48" rx="9" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+  <text x="139.5" y="276" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="650">Fabric Renderer</text>
+  <text x="139.5" y="293" text-anchor="middle" fill="var(--text-muted)" font-size="11">C++ UIManager · ShadowTree · Yoga</text>
+
+  <rect x="259" y="256" width="215" height="48" rx="9" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+  <text x="366.5" y="276" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="650">Hermes &amp; JSI</text>
+  <text x="366.5" y="293" text-anchor="middle" fill="var(--text-muted)" font-size="11">Synchronous C++ host bindings</text>
+
+  <rect x="486" y="256" width="215" height="48" rx="9" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+  <text x="593.5" y="276" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="650">TurboModules &amp; Nitro</text>
+  <text x="593.5" y="293" text-anchor="middle" fill="var(--text-muted)" font-size="11">VisionCamera · Keychain · Storage</text>
+
+  <rect x="713" y="256" width="215" height="48" rx="9" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+  <text x="820.5" y="276" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="650">Autolinking &amp; Codegen</text>
+  <text x="820.5" y="293" text-anchor="middle" fill="var(--text-muted)" font-size="11">CocoaPods · Gradle · typed specs</text>
+
+  <!-- Connectors Tier 2 -> Tier 3 -->
+  <line x1="242" y1="320" x2="242" y2="346" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arch-arrow-muted)"/>
+  <line x1="718" y1="320" x2="718" y2="346" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arch-arrow-muted)"/>
+
+  <!-- Tier 3: Native OS Platforms -->
+  <rect x="16" y="350" width="452" height="52" rx="12" fill="var(--bg-elevated)" stroke="var(--border)" stroke-width="1.2"/>
+  <text x="242" y="372" text-anchor="middle" fill="var(--text)" font-size="13.5" font-weight="700">iOS Native</text>
+  <text x="242" y="390" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">UIKit · Metal · CADisplayLink (120 Hz) · Keychain</text>
+
+  <rect x="492" y="350" width="452" height="52" rx="12" fill="var(--bg-elevated)" stroke="var(--border)" stroke-width="1.2"/>
+  <text x="718" y="372" text-anchor="middle" fill="var(--text)" font-size="13.5" font-weight="700">Android Native</text>
+  <text x="718" y="390" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">Android Views · Vulkan/Skia · Choreographer (120 Hz) · Keystore</text>
+</svg>`;
+}
+
 function renderLandingPage() {
   return `
 <section class="home-hero">
@@ -1244,6 +1351,27 @@ function renderLandingPage() {
       <h3>120&nbsp;Hz UI-thread worklets</h3>
       <p>Springs, decay, and gestures run directly on CADisplayLink and Choreographer.</p>
     </article>
+  </div>
+</section>
+
+<section class="home-architecture" aria-label="Shared Fabric architecture">
+  <div class="home-arch-header">
+    <div>
+      <div class="home-arch-kicker">Shared Foundation</div>
+      <h2>Same Fabric engine, zero React.</h2>
+      <p>
+        Solid Native connects Solid 2 directly to React Native&rsquo;s C++ Fabric renderer,
+        Hermes JSI, and autolinked native modules—so you skip React and Fiber while keeping
+        the full iOS and Android native ecosystem.
+      </p>
+    </div>
+    <div class="home-arch-actions">
+      <a class="btn btn-secondary" href="/guides/architecture/">Architecture</a>
+      <a class="btn btn-ghost" href="/guides/authoring-packages/">Authoring Packages</a>
+    </div>
+  </div>
+  <div class="home-arch-frame">
+    ${renderSharedFabricDiagramSvg()}
   </div>
 </section>
 
@@ -1833,6 +1961,62 @@ a:hover { text-decoration: underline; }
 .pillar h3 { margin: 0 0 4px; font-size: 15px; letter-spacing: -0.01em; }
 .pillar p { margin: 0; font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
 
+.home-architecture {
+  padding: 28px;
+  border-radius: 18px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+.home-arch-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.home-arch-kicker {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+  margin-bottom: 6px;
+}
+.home-arch-header h2 {
+  margin: 0 0 8px;
+  font-size: clamp(21px, 2.5vw, 27px);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.home-arch-header p {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 14.5px;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+.home-arch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.home-arch-frame {
+  overflow-x: auto;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 12px;
+}
+.arch-diagram-svg {
+  display: block;
+  width: 100%;
+  min-width: 680px;
+  height: auto;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+}
+
 .home-links {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2132,6 +2316,8 @@ a:hover { text-decoration: underline; }
   .hero-emblem { width: 92px; height: 92px; }
   .hero-logo { width: 80px; height: 80px; }
   .home-showcase { grid-template-columns: 1fr; }
+  .home-architecture { padding: 20px 16px; }
+  .home-arch-header { flex-direction: column; align-items: flex-start; gap: 14px; }
   .home-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .search-trigger span { display: none; }
 }

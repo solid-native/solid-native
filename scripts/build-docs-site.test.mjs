@@ -159,6 +159,8 @@ test("builds the complete static docs site for solidnative.dev with zero broken 
     assert.match(homeHtml, /Solid 2, native to the metal\./u);
     assert.match(homeHtml, /class="brand-logo"/u);
     assert.match(homeHtml, /class="hero-logo"/u);
+    assert.match(homeHtml, /class="arch-diagram-svg"/u);
+    assert.match(homeHtml, /SHARED C\+\+ FOUNDATION/u);
     assert.match(homeHtml, /class="tok-kw"/u);
     assert.match(stylesCss, /--bg:\s*#03152c;/u);
     assert.match(stylesCss, /--accent:\s*#0aa0ef;/u);
