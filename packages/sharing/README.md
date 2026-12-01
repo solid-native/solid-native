@@ -1,8 +1,16 @@
 # `@solidnative-dev/sharing`
 
-Validated system sharing for Solid Native applications. The package calls the
-pinned React Native 0.87 native modules directly and does not evaluate
-`Libraries/Share/Share.js`.
+Validated system sharing for Solid Native applications. Drives React Native's Android `ShareModule` and iOS `ActionSheetManager` TurboModules directly without evaluating `Libraries/Share/Share.js`.
+
+## Installation
+
+```sh
+pnpm add @solidnative-dev/sharing
+```
+
+No extra native dependency is required—uses React Native's built-in sharing TurboModules.
+
+## Usage
 
 ```ts
 import { createReactNativeShareService } from "@solidnative-dev/sharing/react-native";
@@ -11,43 +19,24 @@ import { createShareController } from "@solidnative-dev/sharing/solid";
 const sharing = createShareController(createReactNativeShareService());
 const result = await sharing.share({
   message: "A native app rendered by Solid",
-  url: "https://solid-native.dev",
+  url: "https://solidnative.dev",
   subject: "Solid Native",
 });
 ```
 
-The result is deliberately truthful about the native contract:
+## Entrypoints
 
-- Android returns `{ action: "presented" }` when it has launched the chooser.
-  Android's built-in module cannot tell whether the user later completed a
-  share.
-- iOS returns `{ action: "completed", activityType? }` or
-  `{ action: "dismissed" }`.
+| Import                                  | Key exports                                                                                                    |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `@solidnative-dev/sharing`              | `createShareService`, `ShareService`, `ShareRequest`, `ShareResult`, `SharePresentationInProgressError`        |
+| `@solidnative-dev/sharing/react-native` | `createReactNativeShareService`, `SharePresentationInProgressError`                                            |
+| `@solidnative-dev/sharing/solid`        | `createShareController`, `SolidShareController`, `ShareOwnerDisposedError`, `SharePresentationInProgressError` |
 
-On Android, a separate URL is appended to the message so URL-only and
-message-plus-URL requests work consistently instead of being silently dropped
-by React Native's facade. On iOS, message and URL remain separate activity
-items.
+## Behavior & platform notes
 
-The package bounds all strings, validates URLs before native presentation,
-rejects overlapping sheets, and validates every native settlement. The Solid
-controller rejects pending work with `ShareOwnerDisposedError` when its owner
-is disposed. Settlements enter observability as privacy-safe causal event names;
-message, URL, subject, and activity type are never attached to causal metadata.
-
-Run the Android physical Release gate on one attached, unlocked device with:
-
-```sh
-pnpm --filter @solidnative-dev/native-e2e android:sharing:test
-```
-
-The gate opens two real Pixel sharesheets and physically selects a temporary
-receiver contained only in the instrumentation APK. The receiver verifies the
-actual Android `ACTION_SEND` boundary for message-plus-URL with subject and for
-URL-only input; safe result labels cross back into the application, while the
-private payload never enters telemetry or logs. Both Android `presented`
-settlements must produce causal user-blocking Solid commits. The direct
-TurboModule seam must pass its facade-rejecting source-map policy, and success
-is withheld until surface teardown and app/test process and package cleanup are
-complete. iOS remains Release-compiled and awaits physical activity-sheet
-promotion.
+- **Truthful platform results:**
+  - Android returns `{ action: "presented" }` once the system chooser launches (Android does not report whether the user completed or dismissed the share).
+  - iOS returns `{ action: "completed", activityType? }` or `{ action: "dismissed" }`.
+- **URL handling on Android:** When both `message` and `url` (or `url` alone) are provided on Android, the URL is included in the shared text instead of being dropped. On iOS, message and URL stay separate activity items.
+- **Validation & single sheet:** Strings and URLs are bounded and validated before presentation, and overlapping share sheets reject with `SharePresentationInProgressError`.
+- **Owner disposal & privacy:** Disposing the Solid owner rejects pending shares with `ShareOwnerDisposedError`. Message, URL, subject, and activity type are never recorded in causal telemetry.

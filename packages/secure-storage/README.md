@@ -1,8 +1,14 @@
 # `@solidnative-dev/secure-storage`
 
-Bounded credential storage for Solid Native applications. The React Native
-adapter targets the exact native ABI published by `react-native-keychain` 10
-without evaluating its React-facing wrapper or runtime enums.
+Bounded credential storage backed by iOS Keychain and Android Keystore, with owner-scoped Solid settlements. The React Native adapter targets `react-native-keychain` 10's native ABI directly without evaluating its React-facing wrapper.
+
+## Installation
+
+```sh
+pnpm add @solidnative-dev/secure-storage react-native-keychain
+```
+
+## Usage
 
 ```ts
 import { createReactNativeSecureStorage } from "@solidnative-dev/secure-storage/react-native";
@@ -17,28 +23,18 @@ const restored = await storage.getItem("refresh-token");
 await storage.removeItem("refresh-token");
 ```
 
-Every key becomes a separate native generic-password service. Values are
-limited to 65,536 UTF-16 code units and keys to 128. Empty values are encoded
-so Android's non-empty credential ABI can represent them exactly. By default,
-iOS values are available only while the device is unlocked and never migrate
-to another device; Android requires at least software-backed Keystore storage.
-Hardware-backed Android storage is an explicit opt-in because requiring it can
-exclude otherwise supported devices. iCloud Keychain synchronization is always
-disabled by this adapter.
+## Entrypoints
 
-The native dependency currently declares `RNKeychainSpec` but publishes no
-discoverable `Native*` Codegen spec. Solid Native therefore labels this as an
-explicit legacy-native seam. Before constructing `RCTHost`, the package-owned
-Fabric Host enables React Native 0.87's bridgeless legacy-module interop, just
-as that release's standard root factory does. The registry can then expose the
-linked `RNKeychainManager`; this does not turn its empty Codegen declaration
-into a generated TurboModule. All values crossing the fallback are validated
-by the versioned `keychain-10` adapter. The adapter also supplies Keychain 10's
-exact default authentication-prompt object because its iOS read implementation
-cannot accept the missing value even for credentials without access control.
+| Import                                         | Key exports                                                                                                                                          |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@solidnative-dev/secure-storage`              | `createSecureStorage`, `SecureStorage`, `SecureStorageAdapter`, `SECURE_STORAGE_MAX_KEY_LENGTH` (`128`), `SECURE_STORAGE_MAX_VALUE_LENGTH` (`65536`) |
+| `@solidnative-dev/secure-storage/react-native` | `createReactNativeSecureStorage` (resolves `RNKeychainManager` directly)                                                                             |
+| `@solidnative-dev/secure-storage/keychain-10`  | `createKeychain10SecureStorage`, `ReactNativeKeychain10Module`, `Keychain10SecureStorageOptions`                                                     |
+| `@solidnative-dev/secure-storage/solid`        | `createSecureStorageController`, `SecureStorageOwnerDisposedError`                                                                                   |
 
-The Solid controller turns successful reads, writes, and removals into
-default-priority causal platform events without recording keys or values.
-Disposing its owner rejects unsettled application promises and prevents late
-native results from re-entering retired Solid state. A native operation already
-accepted by the platform cannot be canceled and may still complete.
+## Behavior & platform notes
+
+- **Bounds & encoding:** Keys are limited to 128 UTF-16 code units, values to 65,536, and `servicePrefix` to 96. Each key maps to a separate generic-password service, and empty strings are encoded safely for Android's non-empty credential ABI.
+- **Security defaults:** iOS items are accessible only while the device is unlocked and never migrate across devices; iCloud Keychain sync is always disabled. Android requires at least software-backed Keystore by default (hardware-backed storage is opt-in so older devices are not excluded).
+- **Owner disposal & privacy:** Disposing the Solid owner rejects pending promises with `SecureStorageOwnerDisposedError` so late native results cannot write into retired state. Reads, writes, and removals emit default-priority causal events without ever recording keys or values.
+- **Legacy-module seam:** `react-native-keychain` 10 exposes `RNKeychainManager` via React Native's bridgeless legacy-module interop (enabled automatically by `@solidnative-dev/fabric-host`); all values crossing the boundary are validated by the `keychain-10` adapter.

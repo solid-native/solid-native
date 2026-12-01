@@ -65,7 +65,7 @@ then follows rotation, resizing, and foldable-window changes through one removab
 subscription. The same shell registers a TypeScript Codegen spec, mounts its custom
 native view through the public component factory/descriptor helpers, and
 measures it on both devices. See
-[`native/README.md`](native/README.md) and the repository's Fabric spike record.
+[`fabric-host/native/README.md`](../fabric-host/native/README.md) and the repository's Fabric spike record.
 The package allowlist includes that reviewed native directory alongside the
 compiled JavaScript. Repository CI packs the real artifact and requires its
 podspec, portable C++ coordinator, iOS JSI binding, Android CMake seam, JNI

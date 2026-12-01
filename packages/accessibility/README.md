@@ -1,16 +1,16 @@
 # `@solidnative-dev/accessibility`
 
-This package exposes bounded native accessibility preferences and announcements
-without evaluating React Native's `AccessibilityInfo.js` facade. Its three
-layers remain explicit:
+Validated native accessibility preferences, announcements, and owner-scoped fine-grained Solid accessors. Drives React Native's Android `AccessibilityInfo` and iOS `AccessibilityManager` TurboModules directly without evaluating `AccessibilityInfo.js`.
 
-- `@solidnative-dev/accessibility` validates framework-neutral preferences,
-  changes, announcements, subscriptions, and recommended timeouts.
-- `@solidnative-dev/accessibility/react-native` drives React Native 0.87's pinned
-  `AccessibilityInfo` Android and `AccessibilityManager` iOS TurboModules plus
-  the lower-level device event emitter.
-- `@solidnative-dev/accessibility/solid` owns asynchronous loading and the native
-  subscription, exposing independently memoized preference accessors.
+## Installation
+
+```sh
+pnpm add @solidnative-dev/accessibility
+```
+
+No extra native dependency is required—uses React Native's built-in accessibility TurboModules.
+
+## Usage
 
 ```ts
 import { createReactNativeAccessibilityService } from "@solidnative-dev/accessibility/react-native";
@@ -21,15 +21,12 @@ const accessibility = createAccessibilityPreferences(
   createReactNativeAccessibilityService(),
   {
     appState: getReactNativePlatformServices(),
-    onError: reportError,
+    onError: console.error,
   },
 );
 
-await accessibility.ready;
-
-// Each accessor updates downstream computations only when its value changes.
 if (accessibility.reduceMotionEnabled()) {
-  // Select a non-motion transition or update an animation input.
+  // Prefer reduced motion—can also be passed directly to createNativeViewAnimation.
 }
 
 accessibility.announce({
@@ -39,43 +36,17 @@ accessibility.announce({
 });
 ```
 
-The same `reduceMotionEnabled` accessor can be passed directly as the
-`reduceMotion` option to `createNativeViewAnimation`; no effect or duplicated
-preference signal is required.
+## Entrypoints
 
-The common accessors cover screen-reader, reduced-motion, inverted-color, and
-grayscale state. The discriminated Android controller adds high-text-contrast
-and general accessibility-service state. The iOS controller adds bold text,
-darker system colors, reduced transparency, and cross-fade preference. iOS does
-not publish a cross-fade change event through this native ABI. Passing the
-validated platform service as `appState` refreshes the complete snapshot once
-after each inactive-to-active transition. Applications can also call the
-imperative `refresh()` action explicitly.
+| Import                                        | Key exports                                                                                                                                                     |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@solidnative-dev/accessibility`              | `createAccessibilityService`, `AccessibilityService`, `AccessibilityPreferences`, `AccessibilityAnnouncement`, `ACCESSIBILITY_MAX_ANNOUNCEMENT_LENGTH` (`4096`) |
+| `@solidnative-dev/accessibility/react-native` | `createReactNativeAccessibilityService`                                                                                                                         |
+| `@solidnative-dev/accessibility/solid`        | `createAccessibilityPreferences`, `AccessibilityPreferencesController`, `AccessibilityPreferencesOptions`                                                       |
 
-The initial query begins after Solid component construction and is exposed as
-`ready`; this avoids writing inside a Solid 2 owned computation. Native changes
-that race the initial query remain authoritative. Later `refresh()` calls are
-latest-wins actions, and late native callbacks are ignored after owner disposal.
+## Behavior & platform notes
 
-Preference changes enter causal observability only as
-`platform.accessibility.preference`. Preference names and values, announcement
-text, native errors, and timeout values are not telemetry attributes. Android
-does not support announcement queue or priority options, and iOS returns the
-original timeout because its native manager has no recommended-timeout API.
-
-Run the physical Android Release gate on one attached, unlocked device with:
-
-```sh
-pnpm --filter @solidnative-dev/native-e2e android:accessibility:test
-```
-
-The gate changes reduced-motion and high-text-contrast settings away from and
-back to their original values, proving four direct native deliveries through
-the corresponding fine-grained Solid accessors and Fabric commits. Each commit
-must preserve the privacy-safe `platform.accessibility.preference` cause and
-named output computation without recording preference identity or value.
-Android's own UI automation independently captures the exact native
-announcement event after a touchscreen press. The run also verifies the
-recommended timeout, refresh, owner teardown, setting restoration, source-map
-policy, and process/package cleanup. It never enables a user accessibility
-service. iOS remains Release-compiled and awaits equivalent physical coverage.
+- **Fine-grained preference accessors:** Common accessors cover `screenReaderEnabled`, `reduceMotionEnabled`, `invertColorsEnabled`, and `grayscaleEnabled`. The discriminated controller adds Android-specific (`highTextContrastEnabled`, `accessibilityServiceEnabled`) and iOS-specific (`boldTextEnabled`, `darkerSystemColorsEnabled`, `reduceTransparencyEnabled`, `prefersCrossFadeTransitions`) accessors.
+- **Animation integration:** Pass `accessibility.reduceMotionEnabled` directly as the `reduceMotion` option to `createNativeViewAnimation` from `@solidnative-dev/animation`.
+- **Startup & foreground refresh:** Initial loading starts after Solid component construction (tracked via `ready`) to avoid writing inside Solid 2 owned computations. Passing `appState` refreshes the snapshot once whenever the app returns from inactive to active (useful for iOS cross-fade preference, which has no native change event); you can also call `accessibility.refresh()` explicitly.
+- **Platform differences & privacy:** Android ignores announcement `queue` and `priority`, and iOS returns the requested timeout unchanged. Preference changes emit `platform.accessibility.preference` causal events without recording preference names, values, or announcement text.

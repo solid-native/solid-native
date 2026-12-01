@@ -98,12 +98,16 @@ test("builds the complete static docs site for solidnative.dev with zero broken 
       outDir,
       origin: "https://solidnative.dev",
     });
-    assert.equal(summary.pageCount, 12);
+    assert.equal(summary.pageCount, 40);
 
     const [
       homeHtml,
       quickstartHtml,
+      componentsHtml,
+      authoringHtml,
       devtoolsHtml,
+      secureStorageHtml,
+      corePkgHtml,
       searchJson,
       sitemapXml,
       robotsTxt,
@@ -116,7 +120,17 @@ test("builds the complete static docs site for solidnative.dev with zero broken 
     ] = await Promise.all([
       readFile(path.join(outDir, "index.html"), "utf8"),
       readFile(path.join(outDir, "guides", "quickstart", "index.html"), "utf8"),
+      readFile(path.join(outDir, "guides", "components", "index.html"), "utf8"),
+      readFile(
+        path.join(outDir, "guides", "authoring-packages", "index.html"),
+        "utf8",
+      ),
       readFile(path.join(outDir, "guides", "devtools", "index.html"), "utf8"),
+      readFile(
+        path.join(outDir, "packages", "secure-storage", "index.html"),
+        "utf8",
+      ),
+      readFile(path.join(outDir, "packages", "core", "index.html"), "utf8"),
       readFile(path.join(outDir, "search-index.json"), "utf8").then(JSON.parse),
       readFile(path.join(outDir, "sitemap.xml"), "utf8"),
       readFile(path.join(outDir, "robots.txt"), "utf8"),
@@ -145,6 +159,8 @@ test("builds the complete static docs site for solidnative.dev with zero broken 
     assert.match(homeHtml, /Solid 2, native to the metal\./u);
     assert.match(homeHtml, /class="brand-logo"/u);
     assert.match(homeHtml, /class="hero-logo"/u);
+    assert.match(homeHtml, /class="arch-diagram-svg"/u);
+    assert.match(homeHtml, /SHARED C\+\+ FOUNDATION/u);
     assert.match(homeHtml, /class="tok-kw"/u);
     assert.match(stylesCss, /--bg:\s*#03152c;/u);
     assert.match(stylesCss, /--accent:\s*#0aa0ef;/u);
@@ -160,7 +176,32 @@ test("builds the complete static docs site for solidnative.dev with zero broken 
       devtoolsHtml,
       /<link rel="canonical" href="https:\/\/solidnative\.dev\/guides\/devtools\/" \/>/u,
     );
+    assert.match(
+      authoringHtml,
+      /<link rel="canonical" href="https:\/\/solidnative\.dev\/guides\/authoring-packages\/" \/>/u,
+    );
+    assert.match(componentsHtml, /href="\/packages\/storage\/"/u);
+    assert.match(componentsHtml, /href="\/packages\/secure-storage\/"/u);
+    assert.match(componentsHtml, /href="\/packages\/images\/"/u);
+    assert.match(componentsHtml, /href="\/packages\/core\/"/u);
+    assert.match(componentsHtml, /href="\/guides\/authoring-packages\/"/u);
+    assert.match(
+      secureStorageHtml,
+      /<link rel="canonical" href="https:\/\/solidnative\.dev\/packages\/secure-storage\/" \/>/u,
+    );
+    assert.match(
+      secureStorageHtml,
+      /<details class="nav-group nav-collapsible" open><summary>Platform Packages<\/summary>/u,
+    );
+    assert.match(
+      corePkgHtml,
+      /<link rel="canonical" href="https:\/\/solidnative\.dev\/packages\/core\/" \/>/u,
+    );
     assert.equal(searchJson.length, summary.pageCount);
+    assert.match(
+      sitemapXml,
+      /https:\/\/solidnative\.dev\/packages\/secure-storage\//u,
+    );
     assert.match(
       sitemapXml,
       /https:\/\/solidnative\.dev\/guides\/quickstart\//u,

@@ -1,10 +1,28 @@
 # `@solidnative-dev/networking`
 
-Bounded incremental HTTP(S) text transport for Solid Native. The React Native
-adapter resolves the pinned 0.87 `Networking` TurboModule directly and listens
-to its native event channel without importing or routing requests through
-`fetch`, `XMLHttpRequest`, either `RCTNetworking` platform wrapper, or the
-generated JavaScript specs.
+Bounded incremental HTTP(S) text transport, JSON documents, and Server-Sent Events (SSE) for Solid Native. Drives React Native's `Networking` TurboModule directly without evaluating `fetch`, `XMLHttpRequest`, or `RCTNetworking`.
+
+## Installation
+
+```sh
+pnpm add @solidnative-dev/networking
+```
+
+No extra native dependency is required—uses React Native's built-in `Networking` TurboModule.
+
+## Entrypoints
+
+| Import                                            | Key exports                                                                         |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `@solidnative-dev/networking`                     | `createNetworkService`, `NetworkService`, `NetworkTextRequest`, `NetworkTextResult` |
+| `@solidnative-dev/networking/react-native`        | `createReactNativeNetworkService`                                                   |
+| `@solidnative-dev/networking/solid`               | `createNetworkController`                                                           |
+| `@solidnative-dev/networking/json`                | `requestJSON`, `NetworkJSONProtocolError`                                           |
+| `@solidnative-dev/networking/solid-json`          | `createJSONResource`                                                                |
+| `@solidnative-dev/networking/server-events`       | `openServerEventStream`                                                             |
+| `@solidnative-dev/networking/solid-server-events` | `createServerEventStream`                                                           |
+
+## Usage
 
 ```ts
 import { createReactNativeNetworkService } from "@solidnative-dev/networking/react-native";
@@ -219,7 +237,7 @@ integers rather than imposing Android's positive signed 32-bit range. Invalid
 callback IDs settle as a canonical non-timeout transport failure instead of
 creating a malformed completion. Both platforms use native incremental text
 delivery and native abort rather than buffering the entire response through the
-React Native fetch polyfill. React Native 0.87's
+React Native fetch polyfill. React Native's
 completion event can omit its timeout element for success and ordinary transport
 failure. The bridgeless iOS event path can expose the false NSNumber slot as
 `null` or `undefined`, while other native paths can surface booleans as `0` or

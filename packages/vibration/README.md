@@ -1,8 +1,20 @@
 # `@solidnative-dev/vibration`
 
-Bounded, owner-safe vibration for Solid Native applications. The React Native
-adapter calls the pinned 0.87 `Vibration` TurboModule directly without loading
-`Libraries/Vibration/Vibration.js` or its timer state.
+Bounded, owner-safe vibration leases for Solid Native applications. Calls React Native's `Vibration` TurboModule directly without loading `Libraries/Vibration/Vibration.js`.
+
+## Installation
+
+```sh
+pnpm add @solidnative-dev/vibration
+```
+
+On Android, declare the vibration permission in `AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.VIBRATE" />
+```
+
+## Usage
 
 ```ts
 import { createReactNativeVibrationService } from "@solidnative-dev/vibration/react-native";
@@ -13,43 +25,28 @@ const vibration = createVibrationController(
 );
 
 vibration.vibrate({ durationMs: 80 });
-vibration.vibrate({
+
+const lease = vibration.vibrate({
   pattern: [
     { delayMs: 0, durationMs: 60 },
     { delayMs: 90, durationMs: 120 },
   ],
   repeat: true,
 });
+
+lease.cancel();
 ```
 
-Every request returns a revocable lease. Starting a new request cancels the
-previous lease, but cancelling a stale lease cannot stop newer feedback from a
-different Solid owner. Owner disposal cancels only that owner's current lease,
-so repeating native patterns and iOS scheduling timers cannot survive a screen.
+## Entrypoints
 
-Durations, segment counts, and total cycle time are bounded before crossing the
-native boundary. Android receives one native waveform. iOS hardware exposes a
-fixed system pulse, so the adapter schedules pulse timing while treating each
-requested duration as spacing before the following segment. Cancellation can
-prevent future iOS pulses but cannot interrupt a system pulse already playing.
+| Import                                    | Key exports                                                                                                                                                                                                                      |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@solidnative-dev/vibration`              | `createVibrationService`, `VibrationService`, `VibrationRequest`, `VibrationSegment`, `VibrationHandle`, `VIBRATION_DEFAULT_DURATION_MS` (`400`), `VIBRATION_MAX_DURATION_MS` (`60000`), `VIBRATION_MAX_PATTERN_SEGMENTS` (`64`) |
+| `@solidnative-dev/vibration/react-native` | `createReactNativeVibrationService`                                                                                                                                                                                              |
+| `@solidnative-dev/vibration/solid`        | `createVibrationController`, `SolidVibrationController`, `VibrationOwnerDisposedError`                                                                                                                                           |
 
-Android applications must declare:
+## Behavior & platform notes
 
-```xml
-<uses-permission android:name="android.permission.VIBRATE" />
-```
-
-Run the Android physical Release gate on one attached, unlocked device with:
-
-```sh
-pnpm --filter @solidnative-dev/native-e2e android:vibration:test
-```
-
-The gate temporarily enables and always restores the device's vibration
-setting. It requires Android's vibrator service to report a live, package-owned
-infinite waveform with the exact normalized `0/80/160/140 ms` segments and
-repeat index, proves explicit cancellation, then proves Solid owner disposal
-cancels a restarted waveform. The source map must contain only the direct
-owner-safe seam, and success is withheld until surface teardown, preference
-restoration, and process/package cleanup. iOS remains Release-compiled and
-awaits physical scheduled-pulse timing coverage.
+- **Revocable leases & owner cleanup:** Starting a new vibration cancels the previous lease, while cancelling an older lease cannot stop newer feedback from another Solid owner. Disposing the current Solid owner cancels only that owner's active lease so repeating patterns never outlive a screen.
+- **Platform behavior:** Android plays a single native waveform. Because iOS exposes a fixed system pulse, the iOS adapter schedules pulse timing using each segment's duration as spacing before the next pulse; cancellation prevents future pulses but cannot interrupt one already playing.
+- **Bounds:** Single durations (up to 60 s), segment count (up to 64), and total cycle length (up to 300 s) are validated before crossing the native boundary.

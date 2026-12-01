@@ -1,15 +1,16 @@
 # `@solidnative-dev/notifications`
 
-This package owns a bounded, portable local-notification contract. Native
-permission values, displayed IDs, and foreground events are validated before
-they enter application state. Subscription and diagnostic failures are
-isolated from the platform event boundary.
+Validated local notifications and owner-scoped foreground notification events for Solid Native. The first backend targets Notify Kit 10.5 (`NotifeeApiModule`) via injected generated bindings without evaluating its React-facing JavaScript facade.
 
-The first backend is an explicit, wrapper-free New-Architecture Notify Kit
-10.5 adapter. The application resolves its generated `NotifeeApiModule` and
-constructs React Native's low-level native event source; this portable package
-accepts both by injection and never imports React Native or Notify Kit's
-JavaScript facade:
+## Installation
+
+```sh
+pnpm add @solidnative-dev/notifications @notifee/react-native
+```
+
+Generate the native binding for your app and pass the resolved `NotifeeApiModule` and low-level native event source into the adapter (see the checked-in [`NotifeeApiModule` seam](../../apps/native-e2e/adapters/NotifeeApiModule.ts)).
+
+## Usage
 
 ```ts
 import { createNotifyKit10NotificationService } from "@solidnative-dev/notifications/notify-kit-10";
@@ -23,7 +24,10 @@ const notifications = createNotifyKit10NotificationService(
     androidSmallIcon: "solid_native_notification",
   },
 );
-const latestEvent = createNotificationEvent(notifications);
+
+const latestEvent = createNotificationEvent(notifications, {
+  onError: console.error,
+});
 
 await notifications.requestPermission();
 await notifications.display({
@@ -33,61 +37,27 @@ await notifications.display({
 });
 ```
 
-The checked-in E2E
-[`NotifeeApiModule` seam](../../apps/native-e2e/adapters/NotifeeApiModule.ts)
-shows the complete registry and `NativeEventEmitter` wiring. Keeping those two
-React Native details in the application makes native initialization order and
-the exact generated ABI reviewable. The product adapter narrows the native
-module's 48 required methods to seven operations and reproduces the 10.5
-channel, notification, permission, cancellation, and foreground-event
-contract.
+## Entrypoints
 
-`createNotificationEvent` accepts either an available service or an accessor
-whose service is loaded later. It replaces the native subscription when that
-accessor changes and removes the current subscription with its Solid owner.
-Subscription setup and removal failures flow through `onError`; failures in
-that diagnostic hook are isolated so a broken native listener cannot halt the
-reactive graph or prevent a later service handoff.
-Every normalized kind enters the renderer's platform-event boundary under a
-stable semantic name:
+| Import                                         | Key exports                                                                                                                                   |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@solidnative-dev/notifications`               | `createNotificationService`, `NotificationService`, `LocalNotification`, `NotificationChannel`, `NotificationPermission`, `NotificationEvent` |
+| `@solidnative-dev/notifications/notify-kit-10` | `createNotifyKit10NotificationService`, `NotifyKit10NativeModule`, `NotifyKit10NativeEventSource`, `NOTIFY_KIT_10_FOREGROUND_EVENT`           |
+| `@solidnative-dev/notifications/solid`         | `createNotificationEvent`, `NotificationEventSource`, `NotificationEventAccessorOptions`                                                      |
 
-| Kind             | Event name                             | Priority |
-| ---------------- | -------------------------------------- | -------- |
-| `delivered`      | `platform.notification.delivered`      | default  |
-| `pressed`        | `platform.notification.pressed`        | discrete |
-| `action-pressed` | `platform.notification.action-pressed` | discrete |
-| `dismissed`      | `platform.notification.dismissed`      | default  |
-| `unknown`        | `platform.notification.unknown`        | default  |
+## Causal event mapping
 
-Notification and action identifiers remain callback values; the causal event
-records only the semantic name, source, priority, and bounded runtime identity.
-The Notify Kit 10 adapter explicitly installs the portable body action
-`{ id: "default", launchActivity: "default" }` on Android, so a tap reopens the
-application and produces `pressed` without relying on Notify Kit's omission
-default. Rich action buttons and background handlers remain outside this
-minimal contract.
-Background execution, remote push credentials, platform entitlements, and
-application routing remain explicit shell responsibilities; this
-local-delivery proof does not imply those features.
+| Kind             | Causal event name                      | Priority   |
+| ---------------- | -------------------------------------- | ---------- |
+| `delivered`      | `platform.notification.delivered`      | `default`  |
+| `pressed`        | `platform.notification.pressed`        | `discrete` |
+| `action-pressed` | `platform.notification.action-pressed` | `discrete` |
+| `dismissed`      | `platform.notification.dismissed`      | `default`  |
+| `unknown`        | `platform.notification.unknown`        | `default`  |
 
-The wrapper-free adapter is physically qualified on both platforms. Run the
-focused signed iPhone Release proof with a connected, unlocked device:
+## Behavior & platform notes
 
-```sh
-SOLID_NATIVE_IOS_DESTINATION=<core-device-id> \
-SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-  pnpm --filter @solidnative-dev/native-e2e ios:notifications:test
-```
-
-Its source-map gate requires the application adapter, generated ABI, and this
-versioned product adapter exactly once, and rejects every Notify Kit JavaScript
-facade source. The device path proves native permission, foreground delivery,
-displayed-ID query, an exact content-private event/owner/computation
-Solid/Fabric causal commit, cancellation, and non-terminating owner teardown.
-On iOS, authorization and display are intentionally separate user-visible
-operations: wait until the application is active again after the permission
-sheet before calling `display`. An immediate continuation can still observe
-UIKit's `Inactive` state, causing Notify Kit to route that delivery as a
-background event. The Android physical proof additionally
-inspects the operating system's notification content and presses its real body
-action; iOS Notification Center inspection is not yet claimed.
+- **Owner-scoped reactivity:** `createNotificationEvent` accepts either a service or a reactive accessor, automatically swapping subscriptions on change and detaching on owner disposal. Diagnostic errors are isolated via `onError`.
+- **Android body press:** The Notify Kit 10 adapter installs `{ id: "default", launchActivity: "default" }` on Android so tapping a notification reliably reopens the app and emits `pressed`.
+- **iOS permission timing:** Wait until the app returns to the `active` state after the iOS permission prompt before calling `display()`, otherwise UIKit's brief `inactive` state causes Notify Kit to route the event as a background delivery.
+- **Privacy & scope:** Notification IDs, titles, and bodies stay out of causal telemetry. Remote push credentials, rich action buttons, and background execution remain app-shell responsibilities.

@@ -49,7 +49,9 @@ The compatibility check confirms that:
 
 Common mobile capabilities already ship as owner-safe Solid adapters with zero React runtime imports:
 
-- **Storage & secrets:** `@solidnative-dev/storage`, `@solidnative-dev/secure-storage`
-- **Networking & sharing:** `@solidnative-dev/networking`, `@solidnative-dev/sharing` (outgoing deep links live in `@solidnative-dev/core` / `@solidnative-dev/runtime`)
-- **Media & device:** `@solidnative-dev/camera`, `@solidnative-dev/images`, `@solidnative-dev/notifications`, `@solidnative-dev/vibration`
-- **UI & system:** `@solidnative-dev/navigation`, `@solidnative-dev/dialogs`, `@solidnative-dev/clipboard`, `@solidnative-dev/localization`, `@solidnative-dev/accessibility`
+- **Storage & secrets:** [`@solidnative-dev/storage`](../../packages/storage/README.md), [`@solidnative-dev/secure-storage`](../../packages/secure-storage/README.md)
+- **Networking & sharing:** [`@solidnative-dev/networking`](../../packages/networking/README.md), [`@solidnative-dev/sharing`](../../packages/sharing/README.md) (outgoing deep links live in [`@solidnative-dev/core`](../../packages/core/README.md) / [`@solidnative-dev/runtime`](../../packages/runtime/README.md))
+- **Media & device:** [`@solidnative-dev/camera`](../../packages/camera/README.md), [`@solidnative-dev/images`](../../packages/images/README.md), [`@solidnative-dev/notifications`](../../packages/notifications/README.md), [`@solidnative-dev/vibration`](../../packages/vibration/README.md)
+- **UI & system:** [`@solidnative-dev/navigation`](../../packages/navigation/README.md), [`@solidnative-dev/dialogs`](../../packages/dialogs/README.md), [`@solidnative-dev/clipboard`](../../packages/clipboard/README.md), [`@solidnative-dev/localization`](../../packages/localization/README.md), [`@solidnative-dev/accessibility`](../../packages/accessibility/README.md)
+
+To build and publish your own Solid Native package or adapter around a third-party native library, see [Authoring Packages](./authoring-packages.md).

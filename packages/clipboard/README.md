@@ -1,8 +1,16 @@
 # `@solidnative-dev/clipboard`
 
-Bounded, privacy-safe text clipboard access for Solid Native applications. The
-React Native adapter calls the pinned 0.87 `Clipboard` TurboModule directly
-without evaluating `Clipboard.js` or `NativeClipboard.js`.
+Bounded, privacy-safe text clipboard access for Solid Native applications. Drives React Native's `Clipboard` TurboModule directly without evaluating `Clipboard.js` or `NativeClipboard.js`.
+
+## Installation
+
+```sh
+pnpm add @solidnative-dev/clipboard
+```
+
+No extra native dependency is required—uses React Native's built-in `Clipboard` TurboModule.
+
+## Usage
 
 ```ts
 import { createReactNativeClipboardService } from "@solidnative-dev/clipboard/react-native";
@@ -17,38 +25,16 @@ const text = await clipboard.readText();
 clipboard.clear();
 ```
 
-Both application writes and native read results are limited to 1 Mi UTF-16
-code units before entering the other side of the boundary. Empty text is valid
-and `clear()` writes it explicitly.
+## Entrypoints
 
-Reads happen only when application code requests them. A read settlement is a
-default-priority causal platform event so dependent Solid computations can be
-traced through their commit, Fabric mount, and frame. Clipboard content is
-never attached to telemetry. Disposing the current owner rejects every pending
-read and disables later reads and writes from that controller.
+| Import                                    | Key exports                                                                                               |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `@solidnative-dev/clipboard`              | `createClipboardService`, `ClipboardService`, `ClipboardAdapter`, `CLIPBOARD_MAX_TEXT_LENGTH` (`1048576`) |
+| `@solidnative-dev/clipboard/react-native` | `createReactNativeClipboardService`                                                                       |
+| `@solidnative-dev/clipboard/solid`        | `createClipboardController`, `SolidClipboardController`, `ClipboardOwnerDisposedError`                    |
 
-Run the physical Release gates on attached, unlocked devices with:
+## Behavior & platform notes
 
-```sh
-pnpm --filter @solidnative-dev/native-e2e android:clipboard:test
-
-SOLID_NATIVE_IOS_DESTINATION=<core-device-id> \
-SOLID_NATIVE_IOS_TEAM=<development-team-id> \
-pnpm --filter @solidnative-dev/native-e2e ios:clipboard:test
-```
-
-The app writes one private canary that a separate native observer verifies,
-then reads a different native-seeded canary through the pinned TurboModule and
-traces its exact platform-event, named-owner, and named-computation causes into
-the normal-priority Solid commit. The observer independently verifies the
-explicit empty-text clear contract. Neither canary may appear in causal
-telemetry.
-
-Android uses AndroidX and `ClipboardManager`. iOS uses a second separately
-signed, native-only source application so the proof crosses real application
-boundaries and accepts Apple's paste privacy sheets. The source archives every
-original pasteboard item and representation before seeding, restores them in
-XCTest's `defer`, and retains a recovery archive for shell cleanup after an
-interrupted test. Success is withheld until terminal surface teardown, source
-map and signature checks, restoration, and verified process/application
-cleanup.
+- **Size bounds:** Both writes and reads are bounded to 1 Mi UTF-16 code units. Empty text is valid, and `clear()` writes an empty string explicitly.
+- **Explicit reads & privacy:** The clipboard is only read when application code calls `readText()`. Read settlements enter observability as default-priority causal events without ever recording clipboard text.
+- **Owner disposal:** Disposing the current Solid owner rejects pending reads with `ClipboardOwnerDisposedError` and disables further reads and writes on that controller.
