@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="sn-shell" x1="14" y1="3" x2="50" y2="61" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#eef5fc"/>
+      <stop offset="100%" stop-color="#dceaf8"/>
+    </linearGradient>
+    <linearGradient id="sn-sheen-a" x1="22" y1="15" x2="55" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#008EDC"/>
+      <stop offset="100%" stop-color="#0265B2"/>
+    </linearGradient>
+    <linearGradient id="sn-sheen-b" x1="48" y1="31" x2="9" y2="45" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0265B2"/>
+      <stop offset="100%" stop-color="#008EDC"/>
+    </linearGradient>
+  </defs>
+  <rect x="14" y="4" width="36" height="56" rx="9" fill="url(#sn-shell)" stroke="url(#sn-sheen-a)" stroke-opacity="0.45" stroke-width="1.8"/>
+  <rect x="17" y="7" width="30" height="50" rx="6.4" fill="#ffffff"/>
+  <rect x="26.5" y="8.4" width="11" height="2.2" rx="1.1" fill="#b4cbe4"/>
+  <rect x="25" y="53.4" width="14" height="2.1" rx="1.05" fill="#b4cbe4"/>
+  <path d="M55.5 21.0C45.8 13.8 33.4 13.2 24.4 16.4C21.8 17.4 19.8 18.8 18.5 20.6L14.4 27.6L26.0 29.2C31.4 31.2 38.0 31.4 44.2 30.2L50.6 28.8L55.5 21.0Z" fill="url(#sn-sheen-a)"/>
+  <path d="M19.2 21.0L17.6 21.5C12.4 23.2 11.2 28.0 14.6 31.6C18.6 35.6 26.8 37.2 33.4 35.2L50.6 28.8C41.4 21.4 28.6 18.4 19.2 21.0Z" fill="#0A4593"/>
+  <path d="M47.4 33.2C44.6 30.4 39.6 29.0 34.0 30.2L13.8 35.2L8.5 43.2L40.2 48.0L47.2 39.8C49.2 37.4 49.2 35.0 47.4 33.2Z" fill="url(#sn-sheen-b)"/>
+  <path d="M41.2 41.2C38.4 38.4 33.2 37.2 27.6 38.4L8.5 43.4C17.8 50.8 30.2 52.0 38.4 49.4C43.6 47.6 44.8 44.4 41.2 41.2Z" fill="#0A4593"/>
+</svg>

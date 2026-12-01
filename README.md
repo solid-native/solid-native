@@ -1,8 +1,30 @@
-# Solid Native
+<p align="center">
+  <a href="https://solidnative.dev">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg" />
+      <img src="docs/assets/logo-dark.svg" alt="Solid Native" width="84" height="84" />
+    </picture>
+  </a>
+</p>
 
-Solid Native is an experimental Solid 2 platform for building real iOS and
-Android applications. Solid owns the component, reactive, async, and resource
-lifetime model; a versioned host contract connects it to native renderers.
+<h1 align="center">Solid Native</h1>
+
+<p align="center">
+  Solid 2, native to the metal — fine-grained signals compiled straight to native Fabric views on iOS and Android, with zero React and zero Fiber.
+</p>
+
+<p align="center">
+  <a href="https://solidnative.dev"><strong>Documentation</strong></a> &middot;
+  <a href="https://solidnative.dev/guides/quickstart/">Quickstart</a> &middot;
+  <a href="https://solidnative.dev/guides/components/#platform-packages">Platform Packages</a> &middot;
+  <a href="https://solidnative.dev/guides/authoring-packages/">Authoring Packages</a> &middot;
+  <a href="https://www.npmjs.com/org/solidnative-dev">npm</a>
+</p>
+
+Solid Native is a Solid 2 platform for building real iOS and Android
+applications. Solid owns the component, reactive, async, and resource lifetime
+model; a versioned host contract connects it to native renderers.
 
 The first backend reuses the lower half of React Native—Fabric, Yoga, Hermes,
 JSI, native views, and native-module infrastructure—without using React or
@@ -34,25 +56,13 @@ for the closest prior art.
 
 ## Architecture
 
-```text
-Solid 2 TSX + OXC compiler
-            │
-            ▼
-     @solidjs/universal
-            │
-            ▼
-  @solidnative-dev/renderer
-            │
-            ▼
-  versioned host contract
-            │
-            ▼
- React Native lower-half backend
- Fabric + Yoga + Hermes + JSI
-            │
-            ▼
- UIKit / Android native views
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/shared-fabric-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/shared-fabric-light.svg" />
+    <img src="docs/assets/shared-fabric-dark.svg" alt="Solid Native and React Native sharing the React Native New Architecture C++ foundation (Fabric, Hermes JSI, TurboModules &amp; Nitro, Autolinking &amp; Codegen) over iOS and Android." width="960" />
+  </picture>
+</p>
 
 Solid reactive writes enter a logical transaction. The backend updates the
 affected shadow-node paths, runs native layout when required, and mounts one
@@ -84,10 +94,10 @@ on physical Pixel and iPhone hardware.
 | Tooling     | Project creation, OXC/Metro setup, Codegen, doctor, native builds, logs, source maps, upgrade audits, and release/device evidence                             |
 | Diagnostics | Privacy-safe causal tracing from native input through Solid work, Fabric commit, native mount, and next-frame opportunity                                     |
 
-Important remaining gates include choosing a license and final name, publishing
-an intentional package set, validating installation on independent machines,
-qualifying stable backend upgrades, closing remaining interaction and
-accessibility gaps, and proving representative long-running workloads.
+Important remaining gates before `1.0.0` include validating installation across
+more independent machines, qualifying future React Native backend upgrades,
+closing remaining interaction and accessibility gaps, and proving
+representative long-running workloads.
 
 The detailed, evidence-linked inventory lives in
 [Current project status](docs/project-status.md). Planned acceptance gates live
