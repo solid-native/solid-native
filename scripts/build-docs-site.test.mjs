@@ -105,6 +105,7 @@ test("builds the complete static docs site for solidnative.dev with zero broken 
       quickstartHtml,
       componentsHtml,
       authoringHtml,
+      architectureHtml,
       devtoolsHtml,
       secureStorageHtml,
       corePkgHtml,
@@ -123,6 +124,10 @@ test("builds the complete static docs site for solidnative.dev with zero broken 
       readFile(path.join(outDir, "guides", "components", "index.html"), "utf8"),
       readFile(
         path.join(outDir, "guides", "authoring-packages", "index.html"),
+        "utf8",
+      ),
+      readFile(
+        path.join(outDir, "guides", "architecture", "index.html"),
         "utf8",
       ),
       readFile(path.join(outDir, "guides", "devtools", "index.html"), "utf8"),
@@ -180,11 +185,27 @@ test("builds the complete static docs site for solidnative.dev with zero broken 
       authoringHtml,
       /<link rel="canonical" href="https:\/\/solidnative\.dev\/guides\/authoring-packages\/" \/>/u,
     );
-    assert.match(componentsHtml, /href="\/packages\/storage\/"/u);
-    assert.match(componentsHtml, /href="\/packages\/secure-storage\/"/u);
-    assert.match(componentsHtml, /href="\/packages\/images\/"/u);
-    assert.match(componentsHtml, /href="\/packages\/core\/"/u);
+    assert.match(
+      componentsHtml,
+      /<a href="\/packages\/storage\/"><code>@solidnative-dev\/storage<\/code><\/a>/u,
+    );
+    assert.match(
+      componentsHtml,
+      /<a href="\/packages\/secure-storage\/"><code>@solidnative-dev\/secure-storage<\/code><\/a>/u,
+    );
+    assert.match(
+      componentsHtml,
+      /<a href="\/packages\/images\/"><code>@solidnative-dev\/images<\/code><\/a>/u,
+    );
+    assert.match(
+      componentsHtml,
+      /<a href="\/packages\/core\/"><code>@solidnative-dev\/core<\/code><\/a>/u,
+    );
     assert.match(componentsHtml, /href="\/guides\/authoring-packages\/"/u);
+    assert.doesNotMatch(componentsHtml, /<a\b[^>]*><\/a>/u);
+    assert.match(architectureHtml, /class="doc-diagram-svg"/u);
+    assert.match(architectureHtml, /Solid Native System Layers/u);
+    assert.doesNotMatch(architectureHtml, /<a\b[^>]*><\/a>/u);
     assert.match(
       secureStorageHtml,
       /<link rel="canonical" href="https:\/\/solidnative\.dev\/packages\/secure-storage\/" \/>/u,

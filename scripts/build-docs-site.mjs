@@ -379,8 +379,9 @@ export function resolveMarkdownHref(rawHref, sourceDocPath, docPathToSlug) {
   return trimmed;
 }
 
-function renderInlineMarkdown(text, context) {
-  const tokens = [];
+function renderInlineMarkdown(text, context, sharedTokens = null) {
+  const isRoot = sharedTokens === null;
+  const tokens = sharedTokens ?? [];
   const stash = (html) => {
     const id = `\u0000T${String(tokens.length)}\u0000`;
     tokens.push(html);
@@ -438,7 +439,7 @@ function renderInlineMarkdown(text, context) {
         : "";
       const titleAttr =
         title === undefined ? "" : ` title="${escapeHtml(title)}"`;
-      const renderedLabel = renderInlineMarkdown(label, context);
+      const renderedLabel = renderInlineMarkdown(label, context, tokens);
       return stash(
         `<a href="${escapeHtml(resolvedHref)}"${titleAttr}${attrs}>${renderedLabel}</a>`,
       );
@@ -468,10 +469,18 @@ function renderInlineMarkdown(text, context) {
     "$1<em>$2</em>",
   );
 
-  // 7. Restore stashed inline HTML tokens.
-  return working.replace(/\u0000T(\d+)\u0000/gu, (_match, index) => {
-    return tokens[Number(index)] ?? "";
-  });
+  // 7. Restore stashed inline HTML tokens at the root call, expanding nested
+  // tokens such as inline code spans inside link labels.
+  if (!isRoot) {
+    return working;
+  }
+  let output = working;
+  for (let pass = 0; pass < 8 && /\u0000T\d+\u0000/u.test(output); pass += 1) {
+    output = output.replace(/\u0000T(\d+)\u0000/gu, (_match, index) => {
+      return tokens[Number(index)] ?? "";
+    });
+  }
+  return output;
 }
 
 function splitTableCells(line) {
@@ -795,6 +804,31 @@ export function renderMarkdown(markdown, options) {
 
     if (trimmed.length === 0) {
       index += 1;
+      continue;
+    }
+
+    // Inline architecture SVG diagram (replaces the following ASCII fallback block on the web site).
+    if (trimmed === "<!-- diagram:architecture-stack -->") {
+      index += 1;
+      while (index < lines.length && lines[index].trim().length === 0) {
+        index += 1;
+      }
+      const fallbackFence = lines[index]?.trim().match(/^(`{3,}|~{3,})/u);
+      if (fallbackFence !== null && fallbackFence !== undefined) {
+        const fenceChar = fallbackFence[1][0];
+        const fenceLen = fallbackFence[1].length;
+        index += 1;
+        while (index < lines.length) {
+          const closeMatch = lines[index]
+            .trim()
+            .match(new RegExp(`^${fenceChar}{${String(fenceLen)},}$`, "u"));
+          index += 1;
+          if (closeMatch !== null) break;
+        }
+      }
+      htmlParts.push(
+        `<figure class="doc-diagram-frame">${renderArchitectureLayersSvg()}</figure>`,
+      );
       continue;
     }
 
@@ -1302,6 +1336,82 @@ function renderSharedFabricDiagramSvg() {
   <rect x="492" y="350" width="452" height="52" rx="12" fill="var(--bg-elevated)" stroke="var(--border)" stroke-width="1.2"/>
   <text x="718" y="372" text-anchor="middle" fill="var(--text)" font-size="13.5" font-weight="700">Android Native</text>
   <text x="718" y="390" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">Android Views · Vulkan/Skia · Choreographer (120 Hz) · Keystore</text>
+</svg>`;
+}
+
+function renderArchitectureLayersSvg() {
+  return `<svg class="doc-diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 464" fill="none" role="img" aria-labelledby="layers-diagram-title layers-diagram-desc">
+  <title id="layers-diagram-title">Solid Native System Layers</title>
+  <desc id="layers-diagram-desc">Five-layer stack from Solid 2 Application through OXC Universal Compiler, Transactional Renderer, Versioned Host Contract, to the Native Host Backend running on React Native 0.88.1 Fabric.</desc>
+  <defs>
+    <linearGradient id="layers-app-bg" x1="16" y1="16" x2="744" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="layers-app-stroke" x1="16" y1="16" x2="744" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--accent-strong)"/>
+      <stop offset="100%" stop-color="var(--accent)"/>
+    </linearGradient>
+    <linearGradient id="layers-native-bg" x1="16" y1="376" x2="744" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--bg-elevated)"/>
+      <stop offset="100%" stop-color="var(--bg-subtle)"/>
+    </linearGradient>
+    <marker id="layers-arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1.5 1.5 L8.5 5 L1.5 8.5 Z" fill="var(--accent-strong)"/>
+    </marker>
+    <marker id="layers-arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1.5 1.5 L8.5 5 L1.5 8.5 Z" fill="var(--border-strong)"/>
+    </marker>
+  </defs>
+
+  <!-- Layer 01: Solid 2 Application -->
+  <rect x="16" y="16" width="728" height="64" rx="12" fill="var(--bg-elevated)"/>
+  <rect x="16" y="16" width="728" height="64" rx="12" fill="url(#layers-app-bg)" stroke="url(#layers-app-stroke)" stroke-width="1.5"/>
+  <rect x="30" y="34" width="28" height="28" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="44" y="52" text-anchor="middle" fill="var(--accent-strong)" font-size="11.5" font-weight="750">01</text>
+  <text x="72" y="43" fill="var(--text)" font-size="15" font-weight="700" letter-spacing="-0.01em">Solid 2 Application</text>
+  <text x="728" y="42" text-anchor="end" fill="var(--accent-strong)" font-size="11.5" font-weight="650" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">.tsx · solid-js · TanStack Router</text>
+  <text x="72" y="63" fill="var(--text-muted)" font-size="12.5">createSignal · createMemo · createAsync · owner-scoped effects</text>
+
+  <line x1="380" y1="80" x2="380" y2="102" stroke="var(--accent-strong)" stroke-width="1.8" marker-end="url(#layers-arrow-accent)"/>
+
+  <!-- Layer 02: OXC Universal Compiler -->
+  <rect x="16" y="106" width="728" height="64" rx="12" fill="var(--bg-elevated)" stroke="var(--border)" stroke-width="1.2"/>
+  <rect x="30" y="124" width="28" height="28" rx="8" fill="var(--bg-subtle)" stroke="var(--border)" stroke-width="1"/>
+  <text x="44" y="142" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-weight="700">02</text>
+  <text x="72" y="133" fill="var(--text)" font-size="15" font-weight="700" letter-spacing="-0.01em">OXC Universal Compiler</text>
+  <text x="728" y="132" text-anchor="end" fill="var(--text-muted)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">@solidnative-dev/compiler · metro</text>
+  <text x="72" y="153" fill="var(--text-muted)" font-size="12.5">Babel-free universal TSX transform with composed Metro source maps</text>
+
+  <line x1="380" y1="170" x2="380" y2="192" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#layers-arrow-muted)"/>
+
+  <!-- Layer 03: Transactional Renderer -->
+  <rect x="16" y="196" width="728" height="64" rx="12" fill="var(--bg-elevated)" stroke="var(--border)" stroke-width="1.2"/>
+  <rect x="30" y="214" width="28" height="28" rx="8" fill="var(--bg-subtle)" stroke="var(--border)" stroke-width="1"/>
+  <text x="44" y="232" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-weight="700">03</text>
+  <text x="72" y="223" fill="var(--text)" font-size="15" font-weight="700" letter-spacing="-0.01em">Transactional Renderer</text>
+  <text x="728" y="222" text-anchor="end" fill="var(--text-muted)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">@solidnative-dev/renderer</text>
+  <text x="72" y="243" fill="var(--text-muted)" font-size="12.5">Fine-grained node, prop, and text operations coalesced into atomic commits</text>
+
+  <line x1="380" y1="260" x2="380" y2="282" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#layers-arrow-muted)"/>
+
+  <!-- Layer 04: Versioned Host Contract -->
+  <rect x="16" y="286" width="728" height="64" rx="12" fill="var(--bg-subtle)" stroke="var(--accent)" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <rect x="30" y="304" width="28" height="28" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="44" y="322" text-anchor="middle" fill="var(--accent-strong)" font-size="11.5" font-weight="750">04</text>
+  <text x="72" y="313" fill="var(--text)" font-size="15" font-weight="700" letter-spacing="-0.01em">Versioned Host Contract</text>
+  <text x="728" y="312" text-anchor="end" fill="var(--accent-strong)" font-size="11.5" font-weight="650" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">@solidnative-dev/host-contract</text>
+  <text x="72" y="333" fill="var(--text-muted)" font-size="12.5">Platform-neutral commit, event, measurement, and UI-thread worklet protocol</text>
+
+  <line x1="380" y1="350" x2="380" y2="372" stroke="var(--accent-strong)" stroke-width="1.8" marker-end="url(#layers-arrow-accent)"/>
+
+  <!-- Layer 05: Native Host Backend -->
+  <rect x="16" y="376" width="728" height="72" rx="12" fill="url(#layers-native-bg)" stroke="var(--border-strong)" stroke-width="1.4"/>
+  <rect x="30" y="398" width="28" height="28" rx="8" fill="var(--bg)" stroke="var(--border-strong)" stroke-width="1"/>
+  <text x="44" y="416" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="750">05</text>
+  <text x="72" y="405" fill="var(--text)" font-size="15" font-weight="700" letter-spacing="-0.01em">Native Host Backend</text>
+  <text x="728" y="404" text-anchor="end" fill="var(--text-muted)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">@solidnative-dev/fabric-host → RN 0.88.1</text>
+  <text x="72" y="427" fill="var(--text-muted)" font-size="12.5">Hermes JSI · C++ Fabric ShadowTree · Yoga · TurboModules &amp; Nitro · UIKit / Android Views</text>
 </svg>`;
 }
 
@@ -2095,6 +2205,30 @@ a:hover { text-decoration: underline; }
   white-space: nowrap;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+.prose a code {
+  color: var(--accent-strong);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+.prose a:hover code {
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+.doc-diagram-frame {
+  margin: 22px 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+}
+.doc-diagram-svg {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
 }
 
 .code-block {
