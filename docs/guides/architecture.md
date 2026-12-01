@@ -4,6 +4,8 @@ Solid Native separates **application semantics** (owned by Solid 2) from **nativ
 
 ## System layers
 
+<!-- diagram:architecture-stack -->
+
 ```text
 Solid 2 Application (.tsx)
   │  createSignal / createMemo / createAsync / TanStack Router
