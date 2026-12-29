@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  Button,
   CausalComputation,
   CORE_COMPONENT_DESCRIPTORS,
   Pressable,
@@ -246,6 +247,37 @@ test("renders, queries, presses, flushes, and cleans up one native application",
     () => screen.snapshot(),
     /Cannot inspect a disposed native test render/u,
   );
+});
+
+test("mounts an initially disabled Button and accepts presses once enabled", async () => {
+  const [disabled, setDisabled] = createSignal(true);
+  let presses = 0;
+  const screen = await renderNative(() =>
+    createComponent(Button, {
+      title: "Save",
+      get disabled() {
+        return disabled();
+      },
+      style: ({ pressed }) => ({ opacity: pressed ? 0.5 : 1 }),
+      onPress: () => presses++,
+    }),
+  );
+  try {
+    const button = () => screen.getByRole("button", { name: "Save" });
+    await screen.press(button());
+    assert.equal(presses, 0);
+
+    await screen.act(() => setDisabled(false));
+    await screen.press(button());
+    assert.equal(presses, 1);
+
+    await screen.fireEvent(button(), "pressIn");
+    assert.equal(button().props.style.opacity, 0.5);
+    await screen.act(() => setDisabled(true));
+    assert.equal(button().props.style.opacity, 1);
+  } finally {
+    await screen.cleanup();
+  }
 });
 
 test("matches render-scoped commits and structural mutations after explicit checkpoints", async () => {

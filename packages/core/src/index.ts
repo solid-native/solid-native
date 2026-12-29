@@ -3375,8 +3375,8 @@ function createPressable(props: PressableProps): NativeNode {
 
   effect(
     () => props.disabled === true,
-    (disabled) => {
-      if (!disabled) return;
+    (disabled, previous) => {
+      if (!disabled || previous === undefined) return;
       clearPressInTimer();
       clearLongPressTimer();
       longPressFired = false;
