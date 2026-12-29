@@ -317,8 +317,10 @@ Current executable status:
   accessible button role and title-derived label, familiar Android/iOS visual
   defaults, Android ripple, iOS pressed feedback, reactive disabled/color/title
   state, and root/text style escape hatches without adding a Fabric descriptor.
-  Production and strict-Diagnostics tests cover both platform presentations,
-  while the packed external starter type-checks, tests, doctors, and produces
+  Production and strict-Diagnostics tests cover both platform presentations.
+  A Button that starts disabled must ignore the first press and accept the
+  next one after being enabled without emitting a Solid diagnostic.
+  The packed external starter type-checks, tests, doctors, and produces
   verified Android/iOS bundles with all three starter actions using the public
   composition.
 - Complete deterministically and Release-compiled: ScrollView exposes the

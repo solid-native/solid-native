@@ -2855,7 +2855,7 @@ function createPressable(props: PressableProps): NativeNode {
       ? normalizedAndroidRipple(props.android_ripple)
       : undefined,
   );
-  const [pressed, setPressed] = createSignal(false);
+  const [pressed, setPressed] = createSignal(false, { ownedWrite: true });
   const state = Object.freeze({
     get pressed() {
       return pressed();
