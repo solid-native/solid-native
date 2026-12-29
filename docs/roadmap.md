@@ -317,9 +317,8 @@ Current executable status:
   accessible button role and title-derived label, familiar Android/iOS visual
   defaults, Android ripple, iOS pressed feedback, reactive disabled/color/title
   state, and root/text style escape hatches without adding a Fabric descriptor.
-  Production and strict-Diagnostics tests cover both platform presentations.
-  A Button that starts disabled must ignore the first press and accept the
-  next one after being enabled without emitting a Solid diagnostic.
+  Production and strict-Diagnostics tests cover both platform presentations
+  and verify that an initially disabled Button ignores presses until enabled.
   The packed external starter type-checks, tests, doctors, and produces
   verified Android/iOS bundles with all three starter actions using the public
   composition.

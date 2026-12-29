@@ -258,17 +258,23 @@ test("mounts an initially disabled Button and accepts presses once enabled", asy
       get disabled() {
         return disabled();
       },
+      style: ({ pressed }) => ({ opacity: pressed ? 0.5 : 1 }),
       onPress: () => presses++,
     }),
   );
   try {
-    const button = screen.getByRole("button", { name: "Save" });
-    await screen.press(button);
+    const button = () => screen.getByRole("button", { name: "Save" });
+    await screen.press(button());
     assert.equal(presses, 0);
 
     await screen.act(() => setDisabled(false));
-    await screen.press(button);
+    await screen.press(button());
     assert.equal(presses, 1);
+
+    await screen.fireEvent(button(), "pressIn");
+    assert.equal(button().props.style.opacity, 0.5);
+    await screen.act(() => setDisabled(true));
+    assert.equal(button().props.style.opacity, 1);
   } finally {
     await screen.cleanup();
   }

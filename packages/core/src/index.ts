@@ -2855,7 +2855,7 @@ function createPressable(props: PressableProps): NativeNode {
       ? normalizedAndroidRipple(props.android_ripple)
       : undefined,
   );
-  const [pressed, setPressed] = createSignal(false, { ownedWrite: true });
+  const [pressed, setPressed] = createSignal(false);
   const state = Object.freeze({
     get pressed() {
       return pressed();
@@ -3375,8 +3375,8 @@ function createPressable(props: PressableProps): NativeNode {
 
   effect(
     () => props.disabled === true,
-    (disabled) => {
-      if (!disabled) return;
+    (disabled, previous) => {
+      if (!disabled || previous === undefined) return;
       clearPressInTimer();
       clearLongPressTimer();
       longPressFired = false;
